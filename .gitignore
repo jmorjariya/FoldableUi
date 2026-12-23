@@ -1,0 +1,11 @@
+*.iml
+.gradle
+.kotlin
+# Android Studio writes account and device details in here, so none of it is shared.
+/.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
