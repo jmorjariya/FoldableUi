@@ -31,9 +31,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import com.example.foldableui.feature.calendar.CalendarScreen
+import com.example.foldableui.feature.kitchen.KitchenScreen
 import com.example.foldableui.feature.mail.MailScreen
 import com.example.foldableui.feature.music.MusicScreen
-import com.example.foldableui.feature.music.Playback
 import com.example.foldableui.feature.reader.ReaderScreen
 import com.example.foldableui.feature.today.TodayScreen
 import com.example.foldableui.feature.wallet.WalletScreen
@@ -67,7 +67,7 @@ fun OrimeApp(
     val swap = rememberFoldSwap()
     val scope = rememberCoroutineScope()
     val controls = ShellControls(navigator, isDark) { dark -> scope.launch { swap.change { darkChoice = dark } } }
-    Playback(model.music)
+    RunningClocks(model)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val window = DpSize(maxWidth, maxHeight)
         val insets = systemInsets()
@@ -137,6 +137,7 @@ private fun Screen(destination: Destination, controls: ShellControls, model: Ori
         Destination.Music -> MusicScreen(model.music)
         Destination.Calendar -> CalendarScreen(model.calendar)
         Destination.Wallet -> WalletScreen(model.wallet)
+        Destination.Kitchen -> KitchenScreen(model.kitchen)
         Destination.Weather -> WeatherScreen(model.weather)
         Destination.Mail -> MailScreen(model.mail)
         Destination.Reader -> ReaderScreen(model.reader, navigator::back)

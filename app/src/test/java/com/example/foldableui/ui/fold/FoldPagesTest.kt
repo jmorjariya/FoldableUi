@@ -55,6 +55,14 @@ class FoldPagesTest {
     }
 
     @Test
+    fun `on a phone the first page takes as much of the height as it asks for`() = runComposeUiTest {
+        setContent { Pages(TestWindow.GalaxyS26Ultra.environment(), share = 1 / 3f) }
+
+        assertEquals(297.dp, onNodeWithTag("first").getUnclippedBoundsInRoot().bottom)
+        assertEquals(297.dp, onNodeWithTag("second").getUnclippedBoundsInRoot().top)
+    }
+
+    @Test
     fun `a page keeps its state while the device moves from flat to tabletop`() = runComposeUiTest {
         var environment by mutableStateOf(TestWindow.Unfolded.environment())
         setContent { Pages(environment) }
@@ -70,12 +78,13 @@ class FoldPagesTest {
     private fun TestWindow.environment() = foldEnvironment(size, hinge, hasDock = false)
 
     @Composable
-    private fun Pages(environment: FoldEnvironment) {
+    private fun Pages(environment: FoldEnvironment, share: Float = 0.5f) {
         CompositionLocalProvider(LocalFold provides environment) {
             Box(Modifier.requiredSize(environment.window)) {
                 FoldPages(
                     first = { Box(Modifier.fillMaxSize().testTag("first")) { Counter() } },
                     second = { Box(Modifier.fillMaxSize().testTag("second")) },
+                    share = share,
                 )
             }
         }

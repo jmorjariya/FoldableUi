@@ -32,11 +32,11 @@ class MusicScreenTest {
         onNode(hasStateDescription("1:52 of 4:44")).assertExists()
 
         play().performClick()
-        mainClock.advanceTimeBy(5_200)
+        mainClock.advanceTimeBy(5_600)
         onNode(hasStateDescription("1:57 of 4:44")).assertExists()
 
         play().performClick()
-        mainClock.advanceTimeBy(5_200)
+        mainClock.advanceTimeBy(5_600)
         onNode(hasStateDescription("1:57 of 4:44")).assertExists()
     }
 

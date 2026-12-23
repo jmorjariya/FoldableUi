@@ -3,6 +3,7 @@ package com.example.foldableui.app
 import androidx.lifecycle.ViewModel
 import com.example.foldableui.day.Agenda
 import com.example.foldableui.feature.calendar.CalendarState
+import com.example.foldableui.feature.kitchen.KitchenState
 import com.example.foldableui.feature.mail.MailState
 import com.example.foldableui.feature.music.MusicState
 import com.example.foldableui.feature.reader.ReaderState
@@ -20,12 +21,15 @@ class OrimeViewModel : ViewModel() {
     val music = MusicState()
     val wallet = WalletState()
     val weather = WeatherState()
+    val kitchen = KitchenState()
 
     /** What the tiles on Today say. Every value comes from the screen that its tile opens. */
     val glance: Glance
         get() = Glance(
             temperature = weather.now,
             sky = "${weekAhead.first().sky.label} all day",
+            dish = kitchen.recipe.name,
+            dinner = kitchen.progress,
             track = music.track.title,
             isPlaying = music.isPlaying,
             leftToday = wallet.leftToday,

@@ -119,7 +119,7 @@ private fun ColumnScope.LowerTiles(
     }
     TwoTiles(height(TileRow.Home).unfoldIn(9)) {
         WhiteTile(Destination.Rooms, onOpen, Modifier.weight(1f), "${glance.lampsOn} lamps on", "and ${glance.roomTemperature}° in the tatami room")
-        WhiteTile(Destination.Kitchen, onOpen, Modifier.weight(1f), "Nasu dengaku", "tonight, ready in 35 minutes")
+        WhiteTile(Destination.Kitchen, onOpen, Modifier.weight(1f), glance.dish, glance.dinner)
     }
 }
 

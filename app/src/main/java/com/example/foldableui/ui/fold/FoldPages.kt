@@ -38,19 +38,22 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.ui.motion.Motion
 import com.example.foldableui.ui.theme.Orime
+import kotlin.math.roundToInt
 
 /** Space between a page's edge, or the crease, and what is printed on it. */
 val PageMargin = 20.dp
 
 /**
  * Two pages laid out around the crease: side by side when unfolded, one above the other on a
- * tabletop. Both keep their state, and glide to their new places, when the posture changes.
+ * tabletop. A phone has no crease, so there the first takes up [share] of the height. Both keep
+ * their state, and glide to their new places, when the posture changes.
  */
 @Composable
 fun FoldPages(
     first: @Composable () -> Unit,
     second: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    share: Float = 0.5f,
 ) {
     val fold = LocalFold.current
     val (firstInsets, secondInsets) = fold.pageInsets
@@ -62,7 +65,7 @@ fun FoldPages(
             },
             modifier = modifier.fillMaxSize(),
         ) { slots, constraints ->
-            val bounds = pageBounds(fold.spread, constraints.maxWidth, constraints.maxHeight)
+            val bounds = pageBounds(fold.spread, share, constraints.maxWidth, constraints.maxHeight)
             val pages = slots.zip(bounds) { slot, box -> slot.measure(Constraints.fixed(box.width, box.height)) }
             layout(constraints.maxWidth, constraints.maxHeight) {
                 pages.zip(bounds) { page, box -> page.place(box.topLeft) }
@@ -71,7 +74,7 @@ fun FoldPages(
     }
 }
 
-private fun Density.pageBounds(spread: Spread, width: Int, height: Int): List<IntRect> = when (spread) {
+private fun Density.pageBounds(spread: Spread, share: Float, width: Int, height: Int): List<IntRect> = when (spread) {
     is Spread.Facing -> {
         val crease = spread.first.roundToPx().coerceIn(0, width)
         val rest = (crease + spread.gutter.roundToPx()).coerceAtMost(width)
@@ -84,7 +87,10 @@ private fun Density.pageBounds(spread: Spread, width: Int, height: Int): List<In
         listOf(IntRect(0, 0, width, crease), IntRect(0, rest, width, height))
     }
 
-    Spread.Single -> listOf(IntRect(0, 0, width, height / 2), IntRect(0, height / 2, width, height))
+    Spread.Single -> {
+        val rest = (height * share).roundToInt()
+        listOf(IntRect(0, 0, width, rest), IntRect(0, rest, width, height))
+    }
 }
 
 /** Moves to a new size and place inside [scope] whenever the layout puts it somewhere else. */

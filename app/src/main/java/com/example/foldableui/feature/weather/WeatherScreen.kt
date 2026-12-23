@@ -21,13 +21,12 @@ import com.example.foldableui.day.clock
 import com.example.foldableui.day.long
 import com.example.foldableui.day.timeAt
 import com.example.foldableui.ui.components.PagePanel
+import com.example.foldableui.ui.components.isPageFullWidth
 import com.example.foldableui.ui.components.RollingText
 import com.example.foldableui.ui.fold.FoldPages
-import com.example.foldableui.ui.fold.LocalFold
 import com.example.foldableui.ui.fold.LocalPage
 import com.example.foldableui.ui.fold.Page
 import com.example.foldableui.ui.fold.PageMargin
-import com.example.foldableui.ui.fold.Spread
 import com.example.foldableui.ui.fold.WideColumns
 import com.example.foldableui.ui.fold.hasWidePages
 import com.example.foldableui.ui.motion.Replacing
@@ -40,37 +39,23 @@ private const val SKY_SHARE = 0.43f
 /** A window onto Kyoto, and the hours and days that change what can be seen through it. */
 @Composable
 fun WeatherScreen(weather: WeatherState) {
-    val spread = LocalFold.current.spread
     // The sky is always dark enough at the top for white icons, whatever the hour.
-    StatusBarOver(if (spread is Spread.Facing) null else Orime.sheet.front)
-    when (spread) {
-        Spread.Single -> Column(Modifier.fillMaxSize()) {
-            SkyPage(weather, Modifier.weight(SKY_SHARE))
-            Box(Modifier.weight(1f - SKY_SHARE)) {
-                CompositionLocalProvider(LocalPage provides LocalPage.current.copy(top = 0.dp)) { ForecastPage(weather) }
-            }
-        }
-
-        is Spread.Facing -> FoldPages(
-            first = { PagePanel(Modifier) { SkyPage(weather) } },
-            second = { ForecastPage(weather) },
-        )
-
-        is Spread.Stacked -> FoldPages(
-            first = { SkyPage(weather) },
-            second = { if (hasWidePages) WideForecastPage(weather) else ForecastPage(weather) },
-        )
-    }
+    StatusBarOver(if (isPageFullWidth) Orime.sheet.front else null)
+    FoldPages(
+        first = { PagePanel(Modifier) { SkyPage(weather) } },
+        second = { if (hasWidePages) WideForecastPage(weather) else ForecastPage(weather) },
+        share = SKY_SHARE,
+    )
 }
 
 /** The picture with the weather written on its sky. Dragging across it takes the sun along. */
 @Composable
-private fun SkyPage(weather: WeatherState, modifier: Modifier = Modifier) {
+private fun SkyPage(weather: WeatherState) {
     val page = LocalPage.current
     val sky = weather.forecast.sky
     val time = timeAt(weather.minute.toInt()).clock()
     Box(
-        modifier
+        Modifier
             .fillMaxSize()
             .pointerInput(weather) {
                 detectHorizontalDragGestures { change, across ->
