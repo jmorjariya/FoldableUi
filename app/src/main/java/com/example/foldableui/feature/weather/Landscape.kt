@@ -15,14 +15,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.util.lerp
@@ -31,6 +29,8 @@ import com.example.foldableui.ui.motion.LocalEntrance
 import com.example.foldableui.ui.motion.Motion
 import com.example.foldableui.ui.paper.Figures
 import com.example.foldableui.ui.paper.drawFacets
+import com.example.foldableui.ui.paper.drawMoon
+import com.example.foldableui.ui.paper.drawStars
 import com.example.foldableui.ui.theme.Orime
 import com.example.foldableui.ui.theme.SheetColors
 import kotlin.math.PI
@@ -78,10 +78,10 @@ internal fun Landscape(weather: WeatherState, modifier: Modifier = Modifier) {
         val now = lerp(minutesAt(sunrise).toFloat(), minute, Motion.Unfold.transform(entrance()))
         val colors = SceneColors(lightAt(now), cloud)
         drawSky(path, colors)
-        drawStars(path, colors)
+        drawStars(path, Size(size.width, landY(HORIZON) * 0.82f), colors.moon, colors.light.night * (1f - cloud))
         drawArc(path, colors)
         drawSun(path, sunAt(now), sheet, colors)
-        drawMoon(path, moonAt(now), colors)
+        drawMoon(path, placeUnder(cloud, moonAt(now)), size.minDimension * 0.07f, colors.moon, colors.sky(0), colors.light.night * (1f - cloud * 0.8f))
         drawLand(path, colors, sunX = placeOf(sunAt(now)).x) { drawClouds(path, colors, now) }
         if (rain > 0f) drawRain(path, fall, rain)
     }
@@ -145,44 +145,6 @@ private fun DrawScope.drawSun(path: Path, sun: Place, sheet: SheetColors, colors
     }
     rotate(sun.across * 90f, middle) {
         drawFacets(Figures.Sun.facets, sheet.turnedOver(), light = 0f, path, middle - Offset(radius, radius) * 1.15f, radius * 2.3f)
-    }
-}
-
-/** Six days before it is full: lit on the right, with a sliver missing on the left. */
-private fun DrawScope.drawMoon(path: Path, moon: Place, colors: SceneColors) {
-    val shown = colors.light.night * (1f - colors.cloud * 0.8f)
-    if (shown <= 0f) return
-    val middle = placeUnder(colors.cloud, moon)
-    val radius = size.minDimension * 0.07f
-    drawCircle(colors.moon, radius * 1.7f, middle, alpha = 0.08f * shown)
-    drawCircle(colors.moon, radius, middle, alpha = shown)
-    path.rewind()
-    path.addOval(Rect(middle, radius))
-    clipPath(path) { drawCircle(colors.sky(0), radius * 1.1f, middle - Offset(radius * 1.72f, 0f), alpha = 0.8f * shown) }
-}
-
-private class Star(val x: Float, val y: Float, val size: Float)
-
-/** Always the same stars, and none behind the numbers. Their height is a share of the sky. */
-private val stars: List<Star> = Random(seed = 11).let { random ->
-    generateSequence { Star(random.nextFloat(), random.nextFloat() * 0.82f, 1f + random.nextFloat() * 1.6f) }
-        .filterNot { it.x < 0.42f && it.y < 0.76f }
-        .take(26).toList()
-}
-
-private fun DrawScope.drawStars(path: Path, colors: SceneColors) {
-    val shown = colors.light.night * (1f - colors.cloud)
-    if (shown <= 0f) return
-    stars.forEach { star ->
-        val half = star.size * density
-        val middle = Offset(star.x * size.width, star.y * landY(HORIZON))
-        path.rewind()
-        path.moveTo(middle.x, middle.y - half)
-        path.lineTo(middle.x + half * 0.7f, middle.y)
-        path.lineTo(middle.x, middle.y + half)
-        path.lineTo(middle.x - half * 0.7f, middle.y)
-        path.close()
-        drawPath(path, colors.moon, alpha = shown * 0.9f)
     }
 }
 

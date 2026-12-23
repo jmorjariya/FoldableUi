@@ -1,4 +1,4 @@
-package com.example.foldableui.feature.music
+package com.example.foldableui.ui.components
 
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.unit.IntSize
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -13,12 +14,16 @@ import kotlin.math.atan2
 private const val HALF_TURN = PI.toFloat()
 
 /**
- * Reports how far a finger moves around the middle, in radians and clockwise. Only a movement that
- * goes around it counts: one that goes through the middle is left for the page, which can scroll.
+ * Reports how far a finger moves around the [axis], in radians and clockwise. Only a movement that
+ * goes around it counts: one that goes through it is left for the page, which can scroll.
  */
-internal suspend fun PointerInputScope.detectTurning(onHold: (Boolean) -> Unit, onTurn: (Float) -> Unit) =
+internal suspend fun PointerInputScope.detectTurning(
+    onHold: (Boolean) -> Unit,
+    axis: (IntSize) -> Offset = { Offset(it.width / 2f, it.height / 2f) },
+    onTurn: (Float) -> Unit,
+) =
     awaitEachGesture {
-        val middle = Offset(size.width / 2f, size.height / 2f)
+        val middle = axis(size)
         val down = awaitFirstDown(requireUnconsumed = false)
         val start = awaitTouchSlopOrCancellation(down.id) { change, moved ->
             if (moved.goesAround(change.position - middle)) change.consume()

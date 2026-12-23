@@ -2,8 +2,10 @@ package com.example.foldableui.ui.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.util.lerp
 
 /** The desk everything lies on: cool white paper with blue shadows, or the same desk at night. */
 @Immutable
@@ -178,11 +180,15 @@ private const val MARK_STEPS = 20
 private fun Sheet.inkOn(surface: Color): Color =
     if (contrast(Color.White, surface) >= contrast(deep, surface)) Color.White else deep
 
-/** [front], taken no further towards [ink] than it has to be to show on every one of [papers]. */
-private fun markOn(front: Color, ink: Color, papers: List<Color>): Color =
-    (0 until MARK_STEPS).map { lerp(front, ink, it / MARK_STEPS.toFloat()) }
+/** [front] in its own hue, only as much darker or lighter as it takes to show on every one of [papers]. */
+private fun markOn(front: Color, ink: Color, papers: List<Color>): Color {
+    val (lightness, a, b) = front.convert(ColorSpaces.Oklab)
+    val end = if (ink.luminance() < papers.first().luminance()) 0f else 1f
+    return (0 until MARK_STEPS).asSequence()
+        .map { step -> Color(lerp(lightness, end, step / MARK_STEPS.toFloat()), a, b, colorSpace = ColorSpaces.Oklab).convert(ColorSpaces.Srgb) }
         .firstOrNull { mark -> papers.all { contrast(mark, it) >= LEAST_MARK_CONTRAST } }
         ?: ink
+}
 
 private fun contrast(a: Color, b: Color): Float {
     val lighter = maxOf(a.luminance(), b.luminance())

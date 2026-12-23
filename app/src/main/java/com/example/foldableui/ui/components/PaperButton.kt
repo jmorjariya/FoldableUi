@@ -45,7 +45,7 @@ enum class ActionPhase { Idle, Working, Done }
 /** How loudly a button speaks: the front of the sheet, its back, or a quiet tint of the ground. */
 enum class ButtonTone { Front, Back, Quiet }
 
-private const val DISABLED_ALPHA = 0.45f
+internal const val DISABLED_ALPHA = 0.45f
 
 /** On a narrow page a label gets smaller, down to this, rather than losing its end. */
 private val SMALLEST_LABEL = 10.sp

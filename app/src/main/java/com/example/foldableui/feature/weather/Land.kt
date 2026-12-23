@@ -7,6 +7,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.util.lerp
+import com.example.foldableui.ui.paper.drawHalves
+import com.example.foldableui.ui.paper.drawPaperTree
 import kotlin.math.min
 
 /** Land is never taller than this for its width. In a tall picture there is more sky, not steeper hills. */
@@ -79,28 +81,10 @@ private fun DrawScope.drawSlope(path: Path, start: Offset, end: Offset, color: C
     drawPath(path, color)
 }
 
-/** Folded once down the middle: the left half in the light, the right half in shade. */
 private fun DrawScope.drawTree(path: Path, tree: Tree, colors: SceneColors) {
     val foot = Offset(tree.x * size.width, landY(foreground.heightAt(tree.x)))
-    val height = tree.height * landHeight
     val (left, right) = colors.leaves(tree.red)
-    drawLine(colors.dark, foot, foot - Offset(0f, height * 0.3f), height * 0.05f)
-    drawHalves(path, left, right) { side ->
-        moveTo(foot.x, foot.y - height)
-        lineTo(foot.x + side * height * 0.27f, foot.y - height * 0.72f)
-        lineTo(foot.x + side * height * 0.34f, foot.y - height * 0.4f)
-        lineTo(foot.x, foot.y - height * 0.16f)
-    }
-}
-
-/** Draws a figure that is the same on both sides, once for the left (-1) and once for the right (1). */
-private fun DrawScope.drawHalves(path: Path, left: Color, right: Color, half: Path.(side: Float) -> Unit) {
-    listOf(-1f to left, 1f to right).forEach { (side, color) ->
-        path.rewind()
-        path.half(side)
-        path.close()
-        drawPath(path, color)
-    }
+    drawPaperTree(path, foot, tree.height * landHeight, left, right, trunk = colors.dark)
 }
 
 /** Five storeys, each a little narrower than the one below. Lamps are lit behind the windows at night. */

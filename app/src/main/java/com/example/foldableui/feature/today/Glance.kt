@@ -7,6 +7,8 @@ import androidx.compose.runtime.Immutable
 data class Glance(
     val temperature: Int,
     val sky: String,
+    val lamps: String,
+    val warmth: String,
     val dish: String,
     val dinner: String,
     val track: String,
@@ -18,6 +20,4 @@ data class Glance(
     val artist: String = "Low Tide Ensemble",
     val steps: Int = 14_208,
     val stepGoal: Int = 12_000,
-    val lampsOn: Int = 3,
-    val roomTemperature: Int = 21,
 )

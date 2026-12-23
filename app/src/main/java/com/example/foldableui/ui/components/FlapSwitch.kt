@@ -8,6 +8,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -35,21 +36,27 @@ private val TrackSize = DpSize(56.dp, 32.dp)
 
 /** A switch with a paper flap hinged in the middle. Turning it on folds the flap over to the other side. */
 @Composable
-fun FlapSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, label: String, modifier: Modifier = Modifier) {
+fun FlapSwitch(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
     val sheet = Orime.sheet
     val haptics = LocalHapticFeedback.current
     val turn = animateFloatAsState(if (checked) 1f else 0f, Motion.settle(), label = "flap")
     Box(
         modifier = modifier
             .size(width = 64.dp, height = 48.dp)
-            .toggleable(checked, role = Role.Switch) {
+            .toggleable(checked, enabled = enabled, role = Role.Switch) {
                 haptics.performHapticFeedback(if (it) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
                 onCheckedChange(it)
             }
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(TrackSize)) { drawSwitch(turn.value.coerceIn(0f, 1f), sheet) }
+        Canvas(Modifier.size(TrackSize).alpha(if (enabled) 1f else DISABLED_ALPHA)) { drawSwitch(turn.value.coerceIn(0f, 1f), sheet) }
     }
 }
 

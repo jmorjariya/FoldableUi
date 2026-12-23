@@ -118,7 +118,7 @@ private fun ColumnScope.LowerTiles(
         WhiteTile(Destination.Move, onOpen, Modifier.weight(1f), glance.steps.grouped(), "steps, ${glance.pastGoal} past your goal")
     }
     TwoTiles(height(TileRow.Home).unfoldIn(9)) {
-        WhiteTile(Destination.Rooms, onOpen, Modifier.weight(1f), "${glance.lampsOn} lamps on", "and ${glance.roomTemperature}° in the tatami room")
+        WhiteTile(Destination.Rooms, onOpen, Modifier.weight(1f), glance.lamps, glance.warmth)
         WhiteTile(Destination.Kitchen, onOpen, Modifier.weight(1f), glance.dish, glance.dinner)
     }
 }

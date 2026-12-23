@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.ui.components.paperShadow
+import com.example.foldableui.ui.components.detectTurning
 import com.example.foldableui.ui.motion.Motion
 import com.example.foldableui.ui.motion.rememberTurning
 import com.example.foldableui.ui.paper.Figures
