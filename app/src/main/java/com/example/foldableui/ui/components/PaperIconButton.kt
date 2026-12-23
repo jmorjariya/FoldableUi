@@ -36,7 +36,8 @@ import com.example.foldableui.ui.motion.Motion
 import com.example.foldableui.ui.theme.ControlShape
 import com.example.foldableui.ui.theme.Orime
 
-private val IconSize = 24.dp
+/** How much of the button its icon fills. */
+private const val ICON_SHARE = 0.5f
 private const val HALF_TURN = 180f
 private const val DISABLED = 0.38f
 
@@ -62,7 +63,7 @@ fun PaperIconButton(
             .background(interactions.pressedTint(container)),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(icon), contentDescription = null, Modifier.size(IconSize * (size / 48.dp)), tint = tint)
+        Icon(painterResource(icon), contentDescription = null, Modifier.size(size * ICON_SHARE), tint = tint)
     }
 }
 
@@ -108,7 +109,7 @@ fun PaperIconToggle(
         Icon(
             painter = painterResource(if (showsBack) checkedIcon else icon),
             contentDescription = null,
-            modifier = Modifier.size(IconSize).graphicsLayer { rotationY = if (showsBack) turn.value - HALF_TURN else turn.value },
+            modifier = Modifier.size(size * ICON_SHARE).graphicsLayer { rotationY = if (showsBack) turn.value - HALF_TURN else turn.value },
             tint = color,
         )
     }

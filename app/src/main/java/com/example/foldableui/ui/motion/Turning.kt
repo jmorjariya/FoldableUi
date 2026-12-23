@@ -1,10 +1,10 @@
 package com.example.foldableui.ui.motion
 
+import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.withFrameNanos
 
 private const val DEGREES_PER_SECOND = 70f
 private const val FULL_TURN = 360f
@@ -22,9 +22,9 @@ fun rememberTurning(isTurning: Boolean): () -> Float {
     val angle = remember { mutableFloatStateOf(0f) }
     val speed = remember { mutableFloatStateOf(0f) }
     LaunchedEffect(isTurning) {
-        var last = withFrameNanos { it }
+        var last = withInfiniteAnimationFrameNanos { it }
         while (isTurning || speed.floatValue > 0f) {
-            withFrameNanos { now ->
+            withInfiniteAnimationFrameNanos { now ->
                 val seconds = (now - last) / NANOS
                 last = now
                 val step = DEGREES_PER_SECOND / INERTIA * seconds * if (isTurning) 1f else -1f

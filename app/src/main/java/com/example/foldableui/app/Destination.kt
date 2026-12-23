@@ -17,6 +17,8 @@ enum class Destination(
     val isImmersive: Boolean = false,
     /** Lies on the neutral desk instead of its own tinted ground. */
     val isOnDesk: Boolean = false,
+    /** Lies with the coloured side of its paper up. */
+    val isColourSideUp: Boolean = false,
 ) {
     Welcome("Welcome", "Fold the paper to begin.", Figures.Crane, Sheet.Vermilion, isImmersive = true),
     Pack("Pack", "Twelve sheets, one for each part of the day.", Figures.Square, Sheet.Vermilion, isOnDesk = true),
@@ -31,7 +33,7 @@ enum class Destination(
     Mail("Mail", "Letters from the people you meet this week.", Figures.Plane, Sheet.Cobalt),
     Reader("Reader", "The Book of Tea, page by page.", Figures.Book, Sheet.Indigo, isImmersive = true),
     Kirigami("Kirigami", "Fold, cut, and open it to see what you made.", Figures.Butterfly, Sheet.Violet),
-    Music("Music", "One album in eight folds.", Figures.Pinwheel, Sheet.Plum),
+    Music("Music", "One album in eight folds.", Figures.Pinwheel, Sheet.Plum, isColourSideUp = true),
     Move("Move", "Steps, stairs and the climb to the summit.", Figures.Fox, Sheet.Azalea);
 
     companion object {

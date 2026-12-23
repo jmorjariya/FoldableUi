@@ -3,6 +3,7 @@ package com.example.foldableui.app
 import androidx.lifecycle.ViewModel
 import com.example.foldableui.day.Agenda
 import com.example.foldableui.feature.mail.MailState
+import com.example.foldableui.feature.music.MusicState
 import com.example.foldableui.feature.reader.ReaderState
 import com.example.foldableui.feature.today.Glance
 
@@ -11,10 +12,13 @@ class OrimeViewModel : ViewModel() {
     val agenda = Agenda()
     val reader = ReaderState()
     val mail = MailState()
+    val music = MusicState()
 
     /** What the tiles on Today say. Every value comes from the screen that its tile opens. */
     val glance: Glance
         get() = Glance(
+            track = music.track.title,
+            isPlaying = music.isPlaying,
             unread = mail.unread,
             newestLetter = mail.newest?.let { "${it.from.name}: ${it.subject}" } ?: "The letter box is empty",
         )

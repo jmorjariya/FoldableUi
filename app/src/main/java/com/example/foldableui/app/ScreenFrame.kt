@@ -50,7 +50,12 @@ private const val CLOSE_MILLIS = 420
 fun ScreenFrame(destination: Destination, navigator: Navigator, fold: FoldEnvironment, content: @Composable () -> Unit) {
     val paper = Orime.paper
     val colors = remember(destination, paper) {
-        destination.sheet.colors(paper.isDark).let { if (destination.isOnDesk) it.onDesk(paper) else it }
+        val sheet = destination.sheet.colors(paper.isDark)
+        when {
+            destination.isOnDesk -> sheet.onDesk(paper)
+            destination.isColourSideUp -> sheet.colourSideUp()
+            else -> sheet
+        }
     }
     val transition = LocalNavAnimatedContentScope.current.transition
     val open = transition.openness(destination, navigator)

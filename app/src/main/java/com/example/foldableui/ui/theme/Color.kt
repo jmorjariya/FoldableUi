@@ -101,6 +101,23 @@ data class SheetColors(
         onGroundSoft = paper.inkSoft,
     )
 
+    /** The same sheet lying with its coloured side up. The back of the paper is now what stands out. */
+    fun colourSideUp(): SheetColors {
+        val pale = if (isDark) onGround else ground
+        val coloured = if (isDark) lerp(front, deep, DIMMED) else front
+        return copy(
+            front = back,
+            onFront = onBack,
+            back = pale,
+            onBack = deep,
+            ground = coloured,
+            raised = lerp(coloured, deep, 0.2f),
+            line = lerp(coloured, pale, 0.24f),
+            onGround = pale,
+            onGroundSoft = lerp(pale, coloured, 0.14f),
+        )
+    }
+
     private fun lerpAmount(front: Float, back: Float, t: Float) = front + (back - front) * t
 
     private companion object {
@@ -109,6 +126,7 @@ data class SheetColors(
         const val FRONT_SHADE = 0.55f
         const val BACK_SHADE = 0.34f
         const val LINING_WHITENESS = 0.66f
+        const val DIMMED = 0.5f
     }
 }
 

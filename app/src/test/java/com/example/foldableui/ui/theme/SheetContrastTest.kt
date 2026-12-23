@@ -2,6 +2,7 @@ package com.example.foldableui.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import com.example.foldableui.app.Destination
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
@@ -29,6 +30,15 @@ class SheetContrastTest {
     fun `text on every sheet is readable in light and dark`() {
         val failures = Sheet.entries.flatMap { sheet ->
             listOf(false, true).flatMap { dark -> sheet.colors(dark).textPairs().map { Triple(sheet, dark, it) } }
+        }.filter { (_, _, pair) -> contrast(pair.text, pair.behind) < READABLE }
+
+        assertTrue(failures.joinToString("\n") { (s, dark, p) -> "$s dark=$dark ${p.name}" }, failures.isEmpty())
+    }
+
+    @Test
+    fun `text on sheets that lie coloured side up is readable in light and dark`() {
+        val failures = Destination.entries.filter { it.isColourSideUp }.flatMap { screen ->
+            listOf(false, true).flatMap { dark -> screen.sheet.colors(dark).colourSideUp().textPairs().map { Triple(screen, dark, it) } }
         }.filter { (_, _, pair) -> contrast(pair.text, pair.behind) < READABLE }
 
         assertTrue(failures.joinToString("\n") { (s, dark, p) -> "$s dark=$dark ${p.name}" }, failures.isEmpty())
