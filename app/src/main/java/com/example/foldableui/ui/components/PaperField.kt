@@ -43,7 +43,7 @@ fun PaperField(state: TextFieldState, label: String, modifier: Modifier = Modifi
         textStyle = Orime.type.body.copy(color = sheet.onGround),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         lineLimits = if (lines == 1) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(lines, lines),
-        cursorBrush = SolidColor(sheet.front),
+        cursorBrush = SolidColor(sheet.mark),
         interactionSource = interactions,
         decorator = { field ->
             Box(
@@ -55,7 +55,7 @@ fun PaperField(state: TextFieldState, label: String, modifier: Modifier = Modifi
                         val y = size.height - 1.dp.toPx()
                         drawLine(sheet.line, Offset(0f, y), Offset(size.width, y), 2.dp.toPx())
                         val reach = size.width / 2 * crease.value
-                        drawLine(sheet.front, Offset(center.x - reach, y), Offset(center.x + reach, y), 2.dp.toPx())
+                        drawLine(sheet.mark, Offset(center.x - reach, y), Offset(center.x + reach, y), 2.dp.toPx())
                     }
                     .padding(horizontal = 14.dp, vertical = 12.dp),
             ) {

@@ -29,8 +29,8 @@ import androidx.compose.ui.unit.Dp
 import com.example.foldableui.ui.motion.Motion
 
 /**
- * A number whose digits roll to their next value. Every digit has a cell as wide as the widest one,
- * so nothing beside it moves while it changes.
+ * A number whose digits roll to their next value. For a running clock set [isClock]: every digit then
+ * has a cell as wide as the widest one, so the time does not fidget while it runs.
  */
 @Composable
 fun RollingText(
@@ -38,12 +38,9 @@ fun RollingText(
     style: TextStyle,
     modifier: Modifier = Modifier,
     color: Color = LocalContentColor.current,
+    isClock: Boolean = false,
 ) {
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val cell = remember(style, density) {
-        with(density) { ('0'..'9').maxOf { measurer.measure(it.toString(), style).size.width }.toDp() }
-    }
+    val cell = if (isClock) Modifier.width(widestDigit(style)) else Modifier
     Row(modifier.clearAndSetSemantics { this.text = AnnotatedString(text) }) {
         text.forEachIndexed { index, char ->
             // Keyed from the right, so units stay units when a number gains a digit.
@@ -55,10 +52,19 @@ fun RollingText(
 }
 
 @Composable
-private fun RollingDigit(digit: Char, style: TextStyle, color: Color, cell: Dp) {
+private fun widestDigit(style: TextStyle): Dp {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(style, density) {
+        with(density) { ('0'..'9').maxOf { measurer.measure(it.toString(), style).size.width }.toDp() }
+    }
+}
+
+@Composable
+private fun RollingDigit(digit: Char, style: TextStyle, color: Color, cell: Modifier) {
     AnimatedContent(
         targetState = digit,
-        modifier = Modifier.width(cell),
+        modifier = cell,
         transitionSpec = { roll() },
         contentAlignment = Alignment.Center,
         label = "digit",

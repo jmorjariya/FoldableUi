@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredWidthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +28,7 @@ import com.example.foldableui.R
 import com.example.foldableui.day.Day
 import com.example.foldableui.ui.components.PaperIconButton
 import com.example.foldableui.ui.components.paperShadow
+import com.example.foldableui.ui.fold.sevenAcross
 import com.example.foldableui.ui.motion.LeafPad
 import com.example.foldableui.ui.motion.Replacing
 import com.example.foldableui.ui.theme.CardShape
@@ -39,8 +39,6 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.abs
 
-/** Seven days that are each wide enough to touch. On a narrow page the month reaches into the margins. */
-private val NarrowestMonth = 336.dp
 private val SwipeDistance = 48.dp
 private const val MONTHS_IN_YEAR = 12L
 private val weekdays = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
@@ -66,7 +64,7 @@ internal fun MonthHeader(calendar: CalendarState, modifier: Modifier = Modifier)
 /** Six weeks of days. Dragging sideways turns to the month before or after. */
 @Composable
 internal fun MonthDays(calendar: CalendarState, dayHeight: Dp, modifier: Modifier = Modifier) {
-    val size = modifier.requiredWidthIn(min = NarrowestMonth).turnBySwiping(calendar)
+    val size = modifier.sevenAcross().turnBySwiping(calendar)
     LeafPad(calendar.month, ::orderOf, Orime.sheet.shadow, size) { month ->
         Column(Modifier.fillMaxWidth().paperShadow().clip(CardShape).background(Orime.sheet.raised).padding(vertical = 10.dp)) {
             Weekdays()

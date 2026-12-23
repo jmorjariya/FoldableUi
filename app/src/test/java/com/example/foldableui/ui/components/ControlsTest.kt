@@ -111,9 +111,9 @@ class ControlsTest {
     }
 
     @Test
-    fun `changing digits keep the number exactly as wide`() = runComposeUiTest {
+    fun `a running clock always stays exactly as wide`() = runComposeUiTest {
         var time by mutableStateOf("11:11")
-        setContent { OrimeTheme { RollingText(time, Orime.type.title, Modifier.testTag("time")) } }
+        setContent { OrimeTheme { RollingText(time, Orime.type.title, Modifier.testTag("time"), isClock = true) } }
         fun width() = onNodeWithTag("time").getUnclippedBoundsInRoot().let { it.right - it.left }
         val before = width()
 

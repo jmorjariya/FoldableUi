@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -133,6 +134,11 @@ fun Modifier.pagePadding(horizontal: Dp = PageMargin, vertical: Dp = PageMargin)
 @Composable
 fun Modifier.keepClearOfKeyboard(): Modifier =
     consumeWindowInsets(PaddingValues(bottom = LocalPage.current.bottom)).imePadding()
+
+private val NarrowestWeek = 336.dp
+
+/** Room for the seven days of a week, each wide enough to touch. On a narrow page that reaches into the margins. */
+fun Modifier.sevenAcross(): Modifier = requiredWidthIn(min = NarrowestWeek)
 
 private val FadeLength = 14.dp
 

@@ -3,11 +3,13 @@ package com.example.foldableui.ui.theme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import com.example.foldableui.app.Destination
+import com.example.foldableui.app.colors
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
 
 private const val READABLE = 4.5f
+private const val VISIBLE = 3f
 
 class SheetContrastTest {
 
@@ -42,6 +44,20 @@ class SheetContrastTest {
         }.filter { (_, _, pair) -> contrast(pair.text, pair.behind) < READABLE }
 
         assertTrue(failures.joinToString("\n") { (s, dark, p) -> "$s dark=$dark ${p.name}" }, failures.isEmpty())
+    }
+
+    @Test
+    fun `icons and thin marks stand out from the paper on every screen in light and dark`() {
+        val failures = Destination.entries.flatMap { screen ->
+            listOf(LightPaper, DarkPaper).flatMap { paper ->
+                val sheet = screen.colors(paper)
+                listOf("ground" to sheet.ground, "raised" to sheet.raised)
+                    .filter { (_, behind) -> contrast(sheet.mark, behind) < VISIBLE }
+                    .map { (name, _) -> "$screen dark=${paper.isDark} $name" }
+            }
+        }
+
+        assertTrue(failures.joinToString("\n"), failures.isEmpty())
     }
 
     @Test

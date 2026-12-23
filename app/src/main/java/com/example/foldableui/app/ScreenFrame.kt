@@ -41,6 +41,8 @@ import com.example.foldableui.ui.motion.coveredBy
 import com.example.foldableui.ui.motion.openFromCrease
 import com.example.foldableui.ui.theme.OnSheet
 import com.example.foldableui.ui.theme.Orime
+import com.example.foldableui.ui.theme.PaperColors
+import com.example.foldableui.ui.theme.SheetColors
 import com.example.foldableui.ui.theme.colors
 
 private const val CLOSE_MILLIS = 420
@@ -49,14 +51,7 @@ private const val CLOSE_MILLIS = 420
 @Composable
 fun ScreenFrame(destination: Destination, navigator: Navigator, fold: FoldEnvironment, content: @Composable () -> Unit) {
     val paper = Orime.paper
-    val colors = remember(destination, paper) {
-        val sheet = destination.sheet.colors(paper.isDark)
-        when {
-            destination.isOnDesk -> sheet.onDesk(paper)
-            destination.isColourSideUp -> sheet.colourSideUp()
-            else -> sheet
-        }
-    }
+    val colors = remember(destination, paper) { destination.colors(paper) }
     val transition = LocalNavAnimatedContentScope.current.transition
     val open = transition.openness(destination, navigator)
     val cover = transition.cover(destination, navigator)
@@ -74,6 +69,16 @@ fun ScreenFrame(destination: Destination, navigator: Navigator, fold: FoldEnviro
                 StatusBarIcons(isInFront = navigator.current == destination, colors.ground) { ScreenEntrance(content) }
             }
         }
+    }
+}
+
+/** The screen's sheet the way it lies on the desk. */
+internal fun Destination.colors(paper: PaperColors): SheetColors {
+    val colors = sheet.colors(paper.isDark)
+    return when {
+        isOnDesk -> colors.onDesk(paper)
+        isColourSideUp -> colors.colourSideUp()
+        else -> colors
     }
 }
 

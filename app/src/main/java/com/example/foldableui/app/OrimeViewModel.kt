@@ -7,6 +7,7 @@ import com.example.foldableui.feature.mail.MailState
 import com.example.foldableui.feature.music.MusicState
 import com.example.foldableui.feature.reader.ReaderState
 import com.example.foldableui.feature.today.Glance
+import com.example.foldableui.feature.wallet.WalletState
 
 /** Holds the work people do in the app, so folding, rotating or recreating the activity never loses it. */
 class OrimeViewModel : ViewModel() {
@@ -15,12 +16,15 @@ class OrimeViewModel : ViewModel() {
     val reader = ReaderState()
     val mail = MailState()
     val music = MusicState()
+    val wallet = WalletState()
 
     /** What the tiles on Today say. Every value comes from the screen that its tile opens. */
     val glance: Glance
         get() = Glance(
             track = music.track.title,
             isPlaying = music.isPlaying,
+            leftToday = wallet.leftToday,
+            budget = wallet.dailyBudget,
             unread = mail.unread,
             newestLetter = mail.newest?.let { "${it.from.name}: ${it.subject}" } ?: "The letter box is empty",
         )

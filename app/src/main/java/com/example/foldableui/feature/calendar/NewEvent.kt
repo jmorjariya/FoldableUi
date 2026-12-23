@@ -166,7 +166,7 @@ private fun DayRibbon(calendar: CalendarState, draft: EventDraft) {
             )
             block(0f, 1f, sheet.line, inset = 9.dp.toPx())
             planned.forEach { (from, to) -> block(from, to, sheet.onGroundSoft, inset = 9.dp.toPx()) }
-            block(start, end, sheet.front, inset = 0f)
+            block(start, end, sheet.mark, inset = 0f)
         }
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
             hoursShown.forEach { Text("$it:00", color = sheet.onGroundSoft, style = Orime.type.small) }

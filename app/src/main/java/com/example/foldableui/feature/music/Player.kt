@@ -56,7 +56,7 @@ internal fun Player(music: MusicState, modifier: Modifier = Modifier) {
                 pleatHeight = { loudness(music.index, it) },
             )
             Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, Arrangement.SpaceBetween) {
-                RollingText(seconds.asClock(), Orime.type.small, color = Orime.sheet.onGroundSoft)
+                RollingText(seconds.asClock(), Orime.type.small, color = Orime.sheet.onGroundSoft, isClock = true)
                 RollingText(music.track.seconds.asClock(), Orime.type.small, color = Orime.sheet.onGroundSoft)
             }
         }
@@ -106,7 +106,7 @@ private fun Transport(music: MusicState) {
             label = "Repeat",
             onClick = { music.repeat = Repeat.entries[(music.repeat.ordinal + 1) % Repeat.entries.size] },
             modifier = Modifier.semantics { stateDescription = music.repeat.label },
-            tint = if (music.repeat == Repeat.Off) sheet.onGround else sheet.front,
+            tint = if (music.repeat == Repeat.Off) sheet.onGround else sheet.mark,
         )
     }
 }

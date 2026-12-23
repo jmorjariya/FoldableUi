@@ -74,7 +74,7 @@ private val beats = listOf(420, 610, 500)
 /** Three pleats that dance while the track plays and lie low when it does not. */
 @Composable
 private fun Levels(isPlaying: Boolean) {
-    val color = Orime.sheet.front
+    val color = Orime.sheet.mark
     val dance = rememberInfiniteTransition(label = "levels")
     val levels = beats.map { millis ->
         dance.animateFloat(LOWEST, 1f, infiniteRepeatable(tween(millis, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "level")

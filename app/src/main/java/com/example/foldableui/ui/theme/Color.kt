@@ -73,6 +73,9 @@ data class SheetColors(
     /** Folded with its back outside, for figures that lie on the front of their own sheet. */
     val isTurnedOver: Boolean = false,
 ) {
+    /** The front, darkened or lightened just enough for icons, thin lines and bars to stand out from the paper. */
+    val mark: Color = markOn(front, onGround, listOf(ground, raised))
+
     /** The colour of the shade inside a fold. */
     val shadow: Color get() = if (isDark) Color.Black else deep
 
@@ -168,10 +171,21 @@ fun lerp(start: SheetColors, stop: SheetColors, fraction: Float): SheetColors = 
 )
 
 private const val LUMINANCE_OFFSET = 0.05f
+private const val LEAST_MARK_CONTRAST = 3f
+private const val MARK_STEPS = 20
 
 /** White or the sheet's own deep ink, whichever stands out more on [surface]. */
-private fun Sheet.inkOn(surface: Color): Color {
-    val white = (1f + LUMINANCE_OFFSET) / (surface.luminance() + LUMINANCE_OFFSET)
-    val ink = (surface.luminance() + LUMINANCE_OFFSET) / (deep.luminance() + LUMINANCE_OFFSET)
-    return if (white >= ink) Color.White else deep
+private fun Sheet.inkOn(surface: Color): Color =
+    if (contrast(Color.White, surface) >= contrast(deep, surface)) Color.White else deep
+
+/** [front], taken no further towards [ink] than it has to be to show on every one of [papers]. */
+private fun markOn(front: Color, ink: Color, papers: List<Color>): Color =
+    (0 until MARK_STEPS).map { lerp(front, ink, it / MARK_STEPS.toFloat()) }
+        .firstOrNull { mark -> papers.all { contrast(mark, it) >= LEAST_MARK_CONTRAST } }
+        ?: ink
+
+private fun contrast(a: Color, b: Color): Float {
+    val lighter = maxOf(a.luminance(), b.luminance())
+    val darker = minOf(a.luminance(), b.luminance())
+    return (lighter + LUMINANCE_OFFSET) / (darker + LUMINANCE_OFFSET)
 }

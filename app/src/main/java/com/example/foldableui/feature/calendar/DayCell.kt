@@ -62,7 +62,7 @@ internal fun DayCell(
             }
             .semantics { contentDescription = "${date.long()}, ${countOf(events).replaceFirstChar(Char::lowercase)}" }
             .drawBehind {
-                if (date == Day.date) drawSlip(Rect(Offset.Zero, size), sheet.front, Stroke(2.dp.toPx()))
+                if (date == Day.date) drawSlip(Rect(Offset.Zero, size), sheet.mark, Stroke(2.dp.toPx()))
                 drawMarks(marks)
             },
         contentAlignment = Alignment.Center,

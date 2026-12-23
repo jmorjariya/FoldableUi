@@ -87,7 +87,7 @@ fun PaperIconToggle(
     size: Dp = 48.dp,
     container: Color = Color.Transparent,
     tint: Color = LocalContentColor.current,
-    checkedTint: Color = Orime.sheet.front,
+    checkedTint: Color = Orime.sheet.mark,
 ) {
     val haptics = LocalHapticFeedback.current
     val turn = animateFloatAsState(if (checked) HALF_TURN else 0f, Motion.settle(), label = "turn")

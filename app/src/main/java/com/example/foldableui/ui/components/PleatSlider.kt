@@ -102,7 +102,7 @@ private fun DrawScope.drawPleat(index: Int, count: Int, value: Float, lift: Floa
     val distance = ((index + 0.5f) / count - value) / LIFT_REACH
     val rise = LIFT * lift * exp(-distance * distance / 2)
     val height = size.height * (CLOSED_HEIGHT + (OPEN_HEIGHT - CLOSED_HEIGHT) * open) * shape + size.height * rise
-    val color = lerp(sheet.line, sheet.front, open)
+    val color = lerp(sheet.line, sheet.mark, open)
     val gap = width * 0.12f
     val half = Size((width - gap) / 2, height.coerceAtMost(size.height))
     val left = index * width + gap / 2

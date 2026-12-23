@@ -81,7 +81,7 @@ private fun Marker(text: String, icon: Int) {
         Arrangement.spacedBy(8.dp),
         Alignment.CenterVertically,
     ) {
-        Icon(painterResource(icon), contentDescription = null, Modifier.size(18.dp), tint = Orime.sheet.front)
+        Icon(painterResource(icon), contentDescription = null, Modifier.size(18.dp), tint = Orime.sheet.mark)
         Text(text, style = Orime.type.label)
     }
 }

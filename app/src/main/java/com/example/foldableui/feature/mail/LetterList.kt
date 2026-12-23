@@ -112,7 +112,7 @@ private fun LetterRow(letter: Letter, isSelected: Boolean, onOpen: () -> Unit, o
         Column(Modifier.weight(1f)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(letter.from.name, Modifier.weight(1f, fill = false), soft, style = Orime.type.label)
-                if (letter.isUnread) UnreadDot(if (isSelected) ink else sheet.front)
+                if (letter.isUnread) UnreadDot(if (isSelected) ink else sheet.mark)
             }
             Text(letter.subject, color = ink, style = Orime.type.heading)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
