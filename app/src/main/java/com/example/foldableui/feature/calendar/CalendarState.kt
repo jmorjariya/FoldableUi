@@ -10,6 +10,7 @@ import com.example.foldableui.day.Agenda
 import com.example.foldableui.day.Day
 import com.example.foldableui.day.Event
 import com.example.foldableui.day.FreeTime
+import com.example.foldableui.day.minutesAt
 import com.example.foldableui.ui.components.PendingAction
 import java.time.DayOfWeek
 import java.time.LocalDate

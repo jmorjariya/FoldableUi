@@ -3,14 +3,11 @@ package com.example.foldableui.feature.calendar
 import androidx.compose.runtime.Immutable
 import com.example.foldableui.day.Event
 import com.example.foldableui.day.EventKind
+import com.example.foldableui.day.timeAt
 import java.time.LocalDate
 import java.time.LocalTime
 
 private const val MINUTES_IN_HOUR = 60
-
-internal fun minutesAt(time: LocalTime): Int = time.hour * MINUTES_IN_HOUR + time.minute
-
-internal fun timeAt(minutes: Int): LocalTime = LocalTime.of(minutes / MINUTES_IN_HOUR, minutes % MINUTES_IN_HOUR)
 
 internal fun nextQuarter(minutes: Int): Int = (minutes + EventDraft.QUARTER - 1) / EventDraft.QUARTER * EventDraft.QUARTER
 

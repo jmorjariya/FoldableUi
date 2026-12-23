@@ -2,16 +2,12 @@ package com.example.foldableui.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.progressSemantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -21,13 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.PointerInputScope
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.setProgress
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.ui.motion.Motion
 import com.example.foldableui.ui.theme.Orime
@@ -61,40 +51,16 @@ fun PleatSlider(
     val haptics = LocalHapticFeedback.current
     var isHeld by remember { mutableStateOf(false) }
     val lift by animateFloatAsState(if (isHeld) 1f else 0f, Motion.settle(), label = "lift")
-    val move by rememberUpdatedState { next: Float ->
-        val target = next.coerceIn(0f, 1f)
-        if ((target * pleats).toInt() != (value * pleats).toInt()) {
-            haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
-        }
-        onValueChange(target)
-    }
     Canvas(
-        modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .pointerInput(Unit) { detectTapGestures { move(it.x / size.width) } }
-            .pointerInput(Unit) { detectSlide(onHold = { isHeld = it }, onMove = { move(it) }) }
-            .progressSemantics(value)
-            .semantics {
-                contentDescription = label
-                stateDescription = valueText
-                setProgress { move(it); true }
-            },
+        modifier.fillMaxWidth().height(48.dp).slideAlong(value, label, valueText, onHold = { isHeld = it }) { target ->
+            if ((target * pleats).toInt() != (value * pleats).toInt()) haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+            onValueChange(target)
+        },
     ) {
         repeat(pleats) { drawPleat(it, pleats, value, lift, pleatHeight(it), sheet) }
         drawThumb(value, lift, sheet.onGround)
     }
 }
-
-private suspend fun PointerInputScope.detectSlide(onHold: (Boolean) -> Unit, onMove: (Float) -> Unit) =
-    detectHorizontalDragGestures(
-        onDragStart = { onHold(true) },
-        onDragEnd = { onHold(false) },
-        onDragCancel = { onHold(false) },
-    ) { change, _ ->
-        change.consume()
-        onMove(change.position.x / size.width)
-    }
 
 private fun DrawScope.drawPleat(index: Int, count: Int, value: Float, lift: Float, shape: Float, sheet: SheetColors) {
     val width = size.width / count

@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.example.foldableui.day.Event
 import com.example.foldableui.day.EventKind
 import com.example.foldableui.day.long
+import com.example.foldableui.day.minutesAt
 import com.example.foldableui.ui.motion.LeafPad
 import com.example.foldableui.ui.paper.Creases
 import com.example.foldableui.ui.paper.Figures

@@ -28,3 +28,10 @@ fun LocalTime.clock(): String = format(clock)
 
 /** Thursday 19 November */
 fun LocalDate.long(): String = format(longDate)
+
+private const val MINUTES_IN_HOUR = 60
+
+/** 13:20 as 800, for everything that is laid out along the day. */
+fun minutesAt(time: LocalTime): Int = time.hour * MINUTES_IN_HOUR + time.minute
+
+fun timeAt(minutes: Int): LocalTime = LocalTime.of(minutes / MINUTES_IN_HOUR, minutes % MINUTES_IN_HOUR)

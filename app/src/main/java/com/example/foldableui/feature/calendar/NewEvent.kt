@@ -32,6 +32,8 @@ import com.example.foldableui.day.EventKind
 import com.example.foldableui.day.asClock
 import com.example.foldableui.day.clock
 import com.example.foldableui.day.long
+import com.example.foldableui.day.minutesAt
+import com.example.foldableui.day.timeAt
 import com.example.foldableui.ui.components.PagePanel
 import com.example.foldableui.ui.components.PaperButton
 import com.example.foldableui.ui.components.PaperField
