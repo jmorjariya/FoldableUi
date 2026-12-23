@@ -1,11 +1,124 @@
 package com.example.foldableui.ui.theme
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+/** The desk everything lies on: cool white paper with blue shadows, or the same desk at night. */
+@Immutable
+data class PaperColors(
+    val desk: Color,
+    val paper: Color,
+    val shade: Color,
+    val ink: Color,
+    val inkSoft: Color,
+    val inkFaint: Color,
+    val isDark: Boolean,
+)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+val LightPaper = PaperColors(
+    desk = Color(0xFFEDF0F6),
+    paper = Color(0xFFFFFFFF),
+    shade = Color(0xFFDCE2EE),
+    ink = Color(0xFF141A2A),
+    inkSoft = Color(0xFF525D78),
+    inkFaint = Color(0xFF737E99),
+    isDark = false,
+)
+
+val DarkPaper = PaperColors(
+    desk = Color(0xFF0C101A),
+    paper = Color(0xFF171D2C),
+    shade = Color(0xFF252E42),
+    ink = Color(0xFFEEF2FA),
+    inkSoft = Color(0xFFA3AEC7),
+    inkFaint = Color(0xFF76829E),
+    isDark = true,
+)
+
+/**
+ * A sheet of two-sided origami paper. [front] fills large shapes, [back] answers it wherever the
+ * paper folds over, [deep] is its ink and [wash] its palest tint. Never set small text in [front].
+ */
+enum class Sheet(val front: Color, val back: Color, val deep: Color, val wash: Color) {
+    Vermilion(Color(0xFFD93A24), Color(0xFFFFD9CC), Color(0xFF3D0E08), Color(0xFFFFF3EF)),
+    Indigo(Color(0xFF3243B8), Color(0xFFF8DB8C), Color(0xFF111640), Color(0xFFF0F1FC)),
+    Plum(Color(0xFF8A2167), Color(0xFFFFA183), Color(0xFF2E0A22), Color(0xFFFCEFF6)),
+    Cobalt(Color(0xFF1767D2), Color(0xFFBFE1FF), Color(0xFF06244C), Color(0xFFEDF5FF)),
+    Persimmon(Color(0xFFF2721D), Color(0xFFFFE0B8), Color(0xFF3E1802), Color(0xFFFFF4E9)),
+    Pine(Color(0xFF0D6B53), Color(0xFFCBEF8C), Color(0xFF05281F), Color(0xFFEBF7F1)),
+    Cerulean(Color(0xFF0A7A9B), Color(0xFFFFD257), Color(0xFF042C39), Color(0xFFE9F6FA)),
+    Matcha(Color(0xFF587416), Color(0xFFFBD5E1), Color(0xFF212D05), Color(0xFFF4F8E8)),
+    Marigold(Color(0xFFF4A409), Color(0xFF343A73), Color(0xFF1A1D40), Color(0xFFFFF6E3)),
+    Teal(Color(0xFF177466), Color(0xFFFF8264), Color(0xFF072E28), Color(0xFFE8F6F3)),
+    Violet(Color(0xFF6A4CE0), Color(0xFFEAF07A), Color(0xFF1D1250), Color(0xFFF2EFFE)),
+    Azalea(Color(0xFFD0246A), Color(0xFFFFD0DE), Color(0xFF450A22), Color(0xFFFFF0F5)),
+}
+
+/** A [Sheet] resolved for the current theme, with a readable ink for every surface. */
+@Immutable
+data class SheetColors(
+    val front: Color,
+    val onFront: Color,
+    val back: Color,
+    val onBack: Color,
+    val deep: Color,
+    val ground: Color,
+    val raised: Color,
+    val line: Color,
+    val onGround: Color,
+    val onGroundSoft: Color,
+    val isDark: Boolean,
+) {
+    /** Paper at [tone] (-1 in full shade, 1 in full light); [backness] 0 shows the front, 1 the back. */
+    fun facet(tone: Float, backness: Float): Color {
+        val base = lerp(front, back, backness)
+        return if (tone >= 0f) {
+            lerp(base, Color.White, tone * lerpAmount(FRONT_LIGHT, BACK_LIGHT, backness))
+        } else {
+            lerp(base, deep, -tone * lerpAmount(FRONT_SHADE, BACK_SHADE, backness))
+        }
+    }
+
+    /** The same sheet lying on the neutral desk instead of its own tinted ground. */
+    fun onDesk(paper: PaperColors): SheetColors = copy(
+        ground = paper.desk,
+        raised = paper.paper,
+        line = paper.shade,
+        onGround = paper.ink,
+        onGroundSoft = paper.inkSoft,
+    )
+
+    private fun lerpAmount(front: Float, back: Float, t: Float) = front + (back - front) * t
+
+    private companion object {
+        const val FRONT_LIGHT = 0.42f
+        const val BACK_LIGHT = 0.7f
+        const val FRONT_SHADE = 0.55f
+        const val BACK_SHADE = 0.34f
+    }
+}
+
+fun Sheet.colors(dark: Boolean): SheetColors = SheetColors(
+    front = front,
+    onFront = inkOn(front),
+    back = back,
+    onBack = inkOn(back),
+    deep = deep,
+    ground = if (dark) lerp(deep, Color.Black, 0.25f) else wash,
+    raised = if (dark) lerp(deep, Color.White, 0.07f) else Color.White,
+    line = if (dark) lerp(deep, Color.White, 0.18f) else lerp(wash, deep, 0.13f),
+    onGround = if (dark) wash else deep,
+    onGroundSoft = if (dark) lerp(wash, deep, 0.28f) else lerp(wash, deep, 0.7f),
+    isDark = dark,
+)
+
+private const val LUMINANCE_OFFSET = 0.05f
+
+/** White or the sheet's own deep ink, whichever stands out more on [surface]. */
+private fun Sheet.inkOn(surface: Color): Color {
+    val white = (1f + LUMINANCE_OFFSET) / (surface.luminance() + LUMINANCE_OFFSET)
+    val ink = (surface.luminance() + LUMINANCE_OFFSET) / (deep.luminance() + LUMINANCE_OFFSET)
+    return if (white >= ink) Color.White else deep
+}

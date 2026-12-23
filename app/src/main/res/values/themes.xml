@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.FoldableUi" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- The desk colour is behind the first frame, so launching never flashes white. -->
+    <style name="Theme.FoldableUi" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/desk</item>
+    </style>
 </resources>

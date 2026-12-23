@@ -6,12 +6,15 @@ plugins {
 android {
     namespace = "com.example.foldableui"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 2
+        }
     }
 
     defaultConfig {
         applicationId = "com.example.foldableui"
-        minSdk = 24
+        // Variable fonts and java.time both need API 26. Every foldable ships with 29 or later.
+        minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -20,6 +23,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Coverage slows every test run, so it is opt-in:
+            // ./gradlew createDebugUnitTestCoverageReport -Pcoverage
+            enableUnitTestCoverage = providers.gradleProperty("coverage").isPresent
+        }
         release {
             optimization {
                 enable = true
@@ -34,18 +42,44 @@ android {
     buildFeatures {
         compose = true
     }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                // Gradle passes the class path to java in an @argfile, where an apostrophe in the checkout
+                // path opens a quote and hides every test class. Gradle only quotes the argument when it
+                // contains a space, so this folder supplies one.
+                it.classpath += files("src/test/class path")
+                it.maxParallelForks = 3
+                it.maxHeapSize = "1536m"
+                it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+            }
+        }
+    }
 }
 
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material3.adaptive)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.junit)
+    testImplementation(libs.androidx.window.testing)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
+
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
