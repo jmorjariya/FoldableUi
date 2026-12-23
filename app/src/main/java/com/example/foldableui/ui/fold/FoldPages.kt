@@ -72,10 +72,15 @@ private fun Density.pageBounds(spread: Spread, width: Int, height: Int): List<In
     Spread.Single -> listOf(IntRect(0, 0, width, height / 2), IntRect(0, height / 2, width, height))
 }
 
+/** Moves to a new size and place inside [scope] whenever the layout puts it somewhere else. */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
+fun Modifier.glide(scope: LookaheadScope): Modifier =
+    animateBounds(scope, boundsTransform = BoundsTransform { _, _ -> Motion.glide() })
+
+@Composable
 private fun PageSlot(insets: PageInsets, scope: LookaheadScope, content: @Composable () -> Unit) {
-    Box(Modifier.animateBounds(scope, boundsTransform = BoundsTransform { _, _ -> Motion.settle() })) {
+    Box(Modifier.glide(scope)) {
         CompositionLocalProvider(LocalPage provides insets, content = content)
     }
 }

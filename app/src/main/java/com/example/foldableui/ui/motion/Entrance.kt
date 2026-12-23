@@ -25,7 +25,8 @@ private const val CAMERA_DISTANCE = 16f
 /** Share of the opening after which a flap is fully opaque; it only fades while nearly edge-on. */
 private const val FADE_SHARE = 0.35f
 
-private val LocalEntrance = compositionLocalOf { { 1f } }
+/** How far the current screen's entrance has got, from 0 to 1. Read it while drawing, not composing. */
+internal val LocalEntrance = compositionLocalOf { { 1f } }
 
 /**
  * Plays once when a screen is first opened, never again when it is scrolled, refolded or returned to.

@@ -70,16 +70,27 @@ data class SheetColors(
     val onGround: Color,
     val onGroundSoft: Color,
     val isDark: Boolean,
+    /** Folded with its back outside, for figures that lie on the front of their own sheet. */
+    val isTurnedOver: Boolean = false,
 ) {
+    /** The colour of the shade inside a fold. */
+    val shadow: Color get() = if (isDark) Color.Black else deep
+
+    fun turnedOver(): SheetColors = copy(isTurnedOver = !isTurnedOver)
+
     /** Paper at [tone] (-1 in full shade, 1 in full light); [backness] 0 shows the front, 1 the back. */
     fun facet(tone: Float, backness: Float): Color {
-        val base = lerp(front, back, backness)
+        val base = if (isTurnedOver) lerp(back, lining, backness) else lerp(front, back, backness)
+        val paleness = if (isTurnedOver) 1f else backness
         return if (tone >= 0f) {
-            lerp(base, Color.White, tone * lerpAmount(FRONT_LIGHT, BACK_LIGHT, backness))
+            lerp(base, Color.White, tone * lerpAmount(FRONT_LIGHT, BACK_LIGHT, paleness))
         } else {
-            lerp(base, deep, -tone * lerpAmount(FRONT_SHADE, BACK_SHADE, backness))
+            lerp(base, deep, -tone * lerpAmount(FRONT_SHADE, BACK_SHADE, paleness))
         }
     }
+
+    /** What shows inside the folds of turned-over paper. Never the front, which it would vanish into. */
+    private val lining: Color get() = lerp(back, Color.White, LINING_WHITENESS)
 
     /** The same sheet lying on the neutral desk instead of its own tinted ground. */
     fun onDesk(paper: PaperColors): SheetColors = copy(
@@ -97,6 +108,7 @@ data class SheetColors(
         const val BACK_LIGHT = 0.7f
         const val FRONT_SHADE = 0.55f
         const val BACK_SHADE = 0.34f
+        const val LINING_WHITENESS = 0.66f
     }
 }
 
@@ -112,6 +124,29 @@ fun Sheet.colors(dark: Boolean): SheetColors = SheetColors(
     onGround = if (dark) wash else deep,
     onGroundSoft = if (dark) lerp(wash, deep, 0.28f) else lerp(wash, deep, 0.7f),
     isDark = dark,
+)
+
+/** The same sheet before it was dyed: plain grey paper. */
+fun SheetColors.undyed(paper: PaperColors): SheetColors = copy(
+    front = lerp(paper.shade, paper.inkFaint, 0.42f),
+    back = lerp(paper.shade, paper.paper, 0.35f),
+    deep = lerp(paper.inkFaint, paper.ink, if (isDark) 0f else 0.35f),
+)
+
+/** Blends every colour of two sheets, for paper that changes from one to the other. */
+fun lerp(start: SheetColors, stop: SheetColors, fraction: Float): SheetColors = SheetColors(
+    front = lerp(start.front, stop.front, fraction),
+    onFront = lerp(start.onFront, stop.onFront, fraction),
+    back = lerp(start.back, stop.back, fraction),
+    onBack = lerp(start.onBack, stop.onBack, fraction),
+    deep = lerp(start.deep, stop.deep, fraction),
+    ground = lerp(start.ground, stop.ground, fraction),
+    raised = lerp(start.raised, stop.raised, fraction),
+    line = lerp(start.line, stop.line, fraction),
+    onGround = lerp(start.onGround, stop.onGround, fraction),
+    onGroundSoft = lerp(start.onGroundSoft, stop.onGroundSoft, fraction),
+    isDark = stop.isDark,
+    isTurnedOver = stop.isTurnedOver,
 )
 
 private const val LUMINANCE_OFFSET = 0.05f

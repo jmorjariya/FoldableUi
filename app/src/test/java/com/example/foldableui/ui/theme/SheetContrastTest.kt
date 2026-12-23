@@ -4,10 +4,26 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
 
 private const val READABLE = 4.5f
 
 class SheetContrastTest {
+
+    @Test
+    fun `paper turned over never shows the colour of the sheet it lies on`() {
+        val tones = listOf(-0.8f, -0.4f, 0f, 0.4f, 0.8f)
+        Sheet.entries.forEach { sheet ->
+            val colors = sheet.colors(dark = false).turnedOver()
+            for (tone in tones) for (backness in listOf(0f, 1f)) {
+                val facet = colors.facet(tone, backness)
+                assertTrue("$sheet $tone $backness", distance(facet, sheet.front) > 0.18f)
+            }
+        }
+    }
+
+    private fun distance(a: Color, b: Color) =
+        maxOf(abs(a.red - b.red), abs(a.green - b.green), abs(a.blue - b.blue))
 
     @Test
     fun `text on every sheet is readable in light and dark`() {

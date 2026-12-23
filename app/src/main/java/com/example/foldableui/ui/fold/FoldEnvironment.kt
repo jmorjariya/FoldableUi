@@ -13,6 +13,10 @@ import androidx.compose.ui.unit.dp
 /** Width of the dock when it stands at the side of an unfolded device. */
 val RailWidth = 84.dp
 
+/** Height of the dock along the bottom of a phone or tabletop, and the gap around it. */
+val DockHeight = 68.dp
+val DockGap = 10.dp
+
 enum class DockSide { None, Bottom, Start }
 
 /** Space that system bars and the dock take from the edges of a page. */
@@ -57,7 +61,12 @@ fun foldEnvironment(
     } else {
         spread
     }
-    return FoldEnvironment(window, besideDock, dock, insets)
+    val aboveDock = if (dock == DockSide.Bottom) {
+        insets.copy(bottom = insets.bottom + DockHeight + DockGap * 2)
+    } else {
+        insets
+    }
+    return FoldEnvironment(window, besideDock, dock, aboveDock)
 }
 
 val LocalFold = compositionLocalOf {

@@ -4,8 +4,9 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 
-/** The app moves in three ways, and every animation picks one of them. */
+/** The app moves in a few ways, and every animation picks one of them. */
 object Motion {
 
     /** Anything under a finger: presses, switches, digits. */
@@ -14,8 +15,15 @@ object Motion {
     /** Anything that travels: selections, panes, sheets of paper sliding over the desk. */
     fun <T> settle(): FiniteAnimationSpec<T> = spring(dampingRatio = 0.86f, stiffness = 300f)
 
+    /**
+     * Boxes that change size or place on the page. Unlike the springs this never overshoots, because
+     * a box that is asked to be smaller than nothing crashes the layout.
+     */
+    fun <T> glide(): FiniteAnimationSpec<T> = tween(GLIDE_MILLIS, easing = Unfold)
+
     /** Paper opening: quick to lift, slow to lie flat. */
     val Unfold: Easing = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
 
     const val UNFOLD_MILLIS = 640
+    private const val GLIDE_MILLIS = 520
 }
