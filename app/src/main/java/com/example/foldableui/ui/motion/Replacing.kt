@@ -1,6 +1,7 @@
 package com.example.foldableui.ui.motion
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -16,8 +17,9 @@ fun <T> Replacing(value: T, modifier: Modifier = Modifier, content: @Composable 
         targetState = value,
         modifier = modifier,
         transitionSpec = {
+            // Without a clip, a longer text is not cut off while the box still grows to its width.
             slideInVertically(Motion.glide()) { it / 2 } + fadeIn(Motion.settle()) togetherWith
-                slideOutVertically(Motion.glide()) { -it / 2 } + fadeOut(Motion.crisp())
+                slideOutVertically(Motion.glide()) { -it / 2 } + fadeOut(Motion.crisp()) using SizeTransform(clip = false)
         },
         label = "replacing",
     ) { content(it) }

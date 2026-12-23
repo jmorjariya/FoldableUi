@@ -7,6 +7,9 @@ import com.example.foldableui.feature.calendar.CalendarState
 import com.example.foldableui.feature.kirigami.KirigamiState
 import com.example.foldableui.feature.kitchen.KitchenState
 import com.example.foldableui.feature.mail.MailState
+import com.example.foldableui.feature.move.Measure
+import com.example.foldableui.feature.move.MoveState
+import com.example.foldableui.feature.music.BAND
 import com.example.foldableui.feature.music.MusicState
 import com.example.foldableui.feature.reader.ReaderState
 import com.example.foldableui.feature.rooms.RoomsState
@@ -28,6 +31,7 @@ class OrimeViewModel : ViewModel() {
     val rooms = RoomsState()
     val atlas = AtlasState()
     val kirigami = KirigamiState()
+    val move = MoveState()
 
     /** What the tiles on Today say. Every value comes from the screen that its tile opens. */
     val glance: Glance
@@ -39,10 +43,13 @@ class OrimeViewModel : ViewModel() {
             dish = kitchen.recipe.name,
             dinner = kitchen.progress,
             track = music.track.title,
+            artist = BAND,
             isPlaying = music.isPlaying,
             leftToday = wallet.leftToday,
             budget = wallet.dailyBudget,
             unread = mail.unread,
             newestLetter = mail.newest?.let { "${it.from.name}: ${it.subject}" } ?: "The letter box is empty",
+            steps = move.count(Measure.Steps),
+            stepsNote = move.remark(Measure.Steps),
         )
 }

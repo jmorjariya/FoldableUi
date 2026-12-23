@@ -35,6 +35,7 @@ import com.example.foldableui.feature.calendar.CalendarScreen
 import com.example.foldableui.feature.kirigami.KirigamiScreen
 import com.example.foldableui.feature.kitchen.KitchenScreen
 import com.example.foldableui.feature.mail.MailScreen
+import com.example.foldableui.feature.move.MoveScreen
 import com.example.foldableui.feature.music.MusicScreen
 import com.example.foldableui.feature.reader.ReaderScreen
 import com.example.foldableui.feature.rooms.RoomsScreen
@@ -154,6 +155,6 @@ private fun Screen(destination: Destination, controls: ShellControls, model: Ori
         Destination.Weather -> WeatherScreen(model.weather)
         Destination.Mail -> MailScreen(model.mail)
         Destination.Reader -> ReaderScreen(model.reader, navigator::back)
-        else -> BlankSheet(destination, navigator::back)
+        Destination.Move -> MoveScreen(model.move)
     }
 }

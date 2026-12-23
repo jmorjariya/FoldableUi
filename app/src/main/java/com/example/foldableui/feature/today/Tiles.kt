@@ -115,15 +115,13 @@ private fun ColumnScope.LowerTiles(
         WhiteTile(Destination.Wallet, onOpen, Modifier.weight(1f), glance.leftToday.yen(), "left for today") {
             Meter(1f - glance.leftToday / glance.budget.toFloat(), "Budget used today", Modifier.padding(top = 8.dp))
         }
-        WhiteTile(Destination.Move, onOpen, Modifier.weight(1f), glance.steps.grouped(), "steps, ${glance.pastGoal} past your goal")
+        WhiteTile(Destination.Move, onOpen, Modifier.weight(1f), glance.steps.grouped(), glance.stepsNote)
     }
     TwoTiles(height(TileRow.Home).unfoldIn(9)) {
         WhiteTile(Destination.Rooms, onOpen, Modifier.weight(1f), glance.lamps, glance.warmth)
         WhiteTile(Destination.Kitchen, onOpen, Modifier.weight(1f), glance.dish, glance.dinner)
     }
 }
-
-private val Glance.pastGoal: String get() = (steps - stepGoal).coerceAtLeast(0).grouped()
 
 @Composable
 private fun TwoTiles(modifier: Modifier, content: @Composable RowScope.() -> Unit) =

@@ -11,13 +11,14 @@ private const val TICK_MILLIS = 250L
 private const val NANOS_IN_SECOND = 1_000_000_000f
 
 /**
- * Lets time pass for the music and the kitchen timer. Both belong to the app and not to a screen, so
- * they go on while another one is open. The music makes no sound: only its time is real.
+ * Lets time pass for the music, the kitchen timer and a walk. They belong to the app and not to a
+ * screen, so they go on while another one is open. The music makes no sound: only its time is real.
  */
 @Composable
 internal fun RunningClocks(model: OrimeViewModel) {
     Clock(model.music.isPlaying, model.music::advance)
     Clock(model.kitchen.isRunning, model.kitchen::advance)
+    Clock(model.move.isRunning, model.move::advance)
 }
 
 /** Passes on the time that really went by, which is more than a tick whenever the app was in the background. */
