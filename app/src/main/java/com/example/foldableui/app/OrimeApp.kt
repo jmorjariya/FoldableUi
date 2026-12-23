@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
+import com.example.foldableui.feature.atlas.AtlasScreen
 import com.example.foldableui.feature.calendar.CalendarScreen
 import com.example.foldableui.feature.kitchen.KitchenScreen
 import com.example.foldableui.feature.mail.MailScreen
@@ -140,6 +141,7 @@ private fun Screen(destination: Destination, controls: ShellControls, model: Ori
         Destination.Wallet -> WalletScreen(model.wallet)
         Destination.Rooms -> RoomsScreen(model.rooms)
         Destination.Kitchen -> KitchenScreen(model.kitchen)
+        Destination.Atlas -> AtlasScreen(model.atlas)
         Destination.Weather -> WeatherScreen(model.weather)
         Destination.Mail -> MailScreen(model.mail)
         Destination.Reader -> ReaderScreen(model.reader, navigator::back)
