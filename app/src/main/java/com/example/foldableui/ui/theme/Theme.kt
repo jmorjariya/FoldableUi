@@ -1,5 +1,6 @@
 package com.example.foldableui.ui.theme
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalContentColor
@@ -12,6 +13,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.example.foldableui.ui.motion.CreaseIndication
 
 private val LocalPaper = staticCompositionLocalOf { LightPaper }
 private val LocalSheet = staticCompositionLocalOf { Sheet.Vermilion.colors(dark = false) }
@@ -46,6 +48,7 @@ fun OnSheet(colors: SheetColors, content: @Composable () -> Unit) {
         CompositionLocalProvider(
             LocalSheet provides colors,
             LocalContentColor provides colors.onGround,
+            LocalIndication provides CreaseIndication,
             content = content,
         )
     }

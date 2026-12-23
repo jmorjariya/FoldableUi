@@ -1,0 +1,78 @@
+package com.example.foldableui.ui.components
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
+import com.example.foldableui.ui.motion.Motion
+
+/**
+ * A number whose digits roll to their next value. Every digit has a cell as wide as the widest one,
+ * so nothing beside it moves while it changes.
+ */
+@Composable
+fun RollingText(
+    text: String,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    color: Color = LocalContentColor.current,
+) {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val cell = remember(style, density) {
+        with(density) { ('0'..'9').maxOf { measurer.measure(it.toString(), style).size.width }.toDp() }
+    }
+    Row(modifier.clearAndSetSemantics { this.text = AnnotatedString(text) }) {
+        text.forEachIndexed { index, char ->
+            // Keyed from the right, so units stay units when a number gains a digit.
+            key(text.length - index) {
+                if (char.isDigit()) RollingDigit(char, style, color, cell) else Glyph(char, style, color)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RollingDigit(digit: Char, style: TextStyle, color: Color, cell: Dp) {
+    AnimatedContent(
+        targetState = digit,
+        modifier = Modifier.width(cell),
+        transitionSpec = { roll() },
+        contentAlignment = Alignment.Center,
+        label = "digit",
+    ) { Glyph(it, style, color) }
+}
+
+/** Larger digits arrive from below, smaller ones from above, like a counter. */
+private fun AnimatedContentTransitionScope<Char>.roll(): ContentTransform {
+    val direction = if (targetState > initialState) 1 else -1
+    val enter = slideInVertically(Motion.settle()) { it * direction * 2 / 3 } + fadeIn(Motion.settle())
+    val exit = slideOutVertically(Motion.settle()) { -it * direction * 2 / 3 } + fadeOut(Motion.settle())
+    return enter togetherWith exit using SizeTransform(clip = false)
+}
+
+@Composable
+private fun Glyph(char: Char, style: TextStyle, color: Color) =
+    Text(char.toString(), style = style, color = color, softWrap = false, maxLines = 1)
