@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
+import com.example.foldableui.feature.calendar.CalendarScreen
 import com.example.foldableui.feature.mail.MailScreen
 import com.example.foldableui.feature.music.MusicScreen
 import com.example.foldableui.feature.music.Playback
@@ -132,6 +133,7 @@ private fun Screen(destination: Destination, controls: ShellControls, model: Ori
         Destination.Today ->
             TodayScreen(model.agenda, model.glance, controls.isDark, controls.setDark, navigator::open) { model.music.isPlaying = it }
         Destination.Music -> MusicScreen(model.music)
+        Destination.Calendar -> CalendarScreen(model.calendar)
         Destination.Mail -> MailScreen(model.mail)
         Destination.Reader -> ReaderScreen(model.reader, navigator::back)
         else -> BlankSheet(destination, navigator::back)

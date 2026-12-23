@@ -4,14 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -47,6 +44,7 @@ import com.example.foldableui.ui.fold.PageMargin
 import com.example.foldableui.ui.fold.Spread
 import com.example.foldableui.ui.fold.fadeUnderBars
 import com.example.foldableui.ui.fold.hasWidePages
+import com.example.foldableui.ui.fold.keepClearOfKeyboard
 import com.example.foldableui.ui.motion.unfoldIn
 import com.example.foldableui.ui.paper.Creases
 import com.example.foldableui.ui.paper.creased
@@ -144,7 +142,9 @@ private fun LetterAndReply(
 ) {
     val scroll = rememberScrollState()
     LaunchedEffect(letter.reply) { if (letter.reply != null) scroll.animateScrollTo(scroll.maxValue) }
-    Column(modifier.keepsClearOfKeyboard()) {
+    // On a tabletop the keyboard has the lower half to itself, so the letter above it stays as it is.
+    val isAboveKeyboard = LocalFold.current.spread is Spread.Stacked
+    Column(if (isAboveKeyboard) modifier else modifier.keepClearOfKeyboard()) {
         val fade = Modifier.fadeUnderBars({ 0f }, { (scroll.maxValue - scroll.value).toFloat() }, PageInsets())
         Column(Modifier.weight(1f).then(fade).verticalScroll(scroll)) {
             header()
@@ -176,13 +176,6 @@ private fun YourReply(text: String) {
             Text(text, style = Orime.type.body)
         }
     }
-}
-
-/** On a tabletop the keyboard has the lower half to itself, so the letter above it stays as it is. */
-@Composable
-private fun Modifier.keepsClearOfKeyboard(): Modifier {
-    if (LocalFold.current.spread is Spread.Stacked) return this
-    return consumeWindowInsets(PaddingValues(bottom = LocalPage.current.bottom)).imePadding()
 }
 
 @Composable

@@ -1,11 +1,5 @@
 package com.example.foldableui.feature.music
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +21,7 @@ import com.example.foldableui.ui.components.PaperIconButton
 import com.example.foldableui.ui.components.PaperIconToggle
 import com.example.foldableui.ui.components.PleatSlider
 import com.example.foldableui.ui.components.RollingText
-import com.example.foldableui.ui.motion.Motion
+import com.example.foldableui.ui.motion.Replacing
 import com.example.foldableui.ui.theme.Orime
 import kotlin.math.abs
 import kotlin.math.sin
@@ -73,14 +67,7 @@ internal fun Player(music: MusicState, modifier: Modifier = Modifier) {
 /** One line whatever the title, set smaller if it has to be, so what lies below never moves. */
 @Composable
 private fun TrackTitle(title: String) {
-    AnimatedContent(
-        targetState = title,
-        transitionSpec = {
-            slideInVertically(Motion.glide()) { it / 2 } + fadeIn(Motion.settle()) togetherWith
-                slideOutVertically(Motion.glide()) { -it / 2 } + fadeOut(Motion.crisp())
-        },
-        label = "title",
-    ) {
+    Replacing(title) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
             // An empty line at full size, which holds the height for titles that are set smaller.
             Text("", Modifier.clearAndSetSemantics {}, style = Orime.type.display)

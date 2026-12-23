@@ -45,6 +45,7 @@ import com.example.foldableui.ui.fold.PageInsets
 import com.example.foldableui.ui.fold.RailWidth
 import com.example.foldableui.ui.fold.glide
 import com.example.foldableui.ui.motion.Motion
+import com.example.foldableui.ui.paper.DyedFigure
 import com.example.foldableui.ui.theme.CardShape
 import com.example.foldableui.ui.theme.ControlShape
 import com.example.foldableui.ui.theme.Orime
@@ -129,7 +130,7 @@ private fun DockTab(
         if (destination == Destination.Pack) {
             PackFigure(isActive, current.sheet, Modifier.size(30.dp))
         } else {
-            DockFigure(destination, isActive, Modifier.size(30.dp))
+            DyedFigure(destination.figure, destination.sheet, isActive, Modifier.size(30.dp))
         }
         CapFontScale { Text(destination.title, color = ink, style = Orime.type.small.copy(fontSize = 11.5.sp), maxLines = 1, softWrap = false) }
     }

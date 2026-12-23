@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -126,6 +128,11 @@ fun Modifier.pagePadding(horizontal: Dp = PageMargin, vertical: Dp = PageMargin)
         bottom = insets.bottom + vertical,
     )
 }
+
+/** Keeps a page that is being written on above the keyboard, which already covers the dock. */
+@Composable
+fun Modifier.keepClearOfKeyboard(): Modifier =
+    consumeWindowInsets(PaddingValues(bottom = LocalPage.current.bottom)).imePadding()
 
 private val FadeLength = 14.dp
 

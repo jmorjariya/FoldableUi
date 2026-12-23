@@ -49,4 +49,48 @@ class AgendaTest {
         assertEquals("In 2 hours 5 minutes", waitingTime(125))
         assertEquals("Now", waitingTime(0))
     }
+
+    @Test
+    fun `free times are the gaps of an hour or more that are still to come`() {
+        val wholeDay = agenda.freeTimes(Day.date, after = LocalTime.MIN)
+        assertEquals(listOf("11:30 to 14:00", "16:00 to 17:45"), wholeDay.map { "${it.start.clock()} to ${it.end.clock()}" })
+
+        val afterLunch = agenda.freeTimes(Day.date, after = Day.now)
+        assertEquals(listOf("16:00 to 17:45"), afterLunch.map { "${it.start.clock()} to ${it.end.clock()}" })
+    }
+
+    @Test
+    fun `an event that lies inside another one does not leave a gap behind it`() {
+        agenda.add(Event(Day.date, LocalTime.of(14, 30), LocalTime.of(14, 45), "Tea", "", "", EventKind.Meal))
+
+        assertEquals(listOf(LocalTime.of(16, 0)), agenda.freeTimes(Day.date, after = Day.now).map { it.start })
+    }
+
+    @Test
+    fun `an event clashes with whatever it overlaps, but not with its neighbours`() {
+        fun clash(start: String, end: String) = agenda.clash(Day.date, LocalTime.parse(start), LocalTime.parse(end))?.title
+
+        assertEquals("Paper workshop", clash("13:30", "14:15"))
+        assertEquals("Paper workshop", clash("14:30", "15:00"))
+        assertNull(clash("11:30", "14:00"))
+        assertNull(clash("16:00", "17:45"))
+    }
+
+    @Test
+    fun `an event can be added and taken back`() {
+        val stamps = Event(Day.date, LocalTime.of(16, 0), LocalTime.of(16, 30), "Buy stamps", "", "", EventKind.Market)
+
+        agenda.add(stamps)
+        assertEquals(listOf("Paper workshop", "Buy stamps"), agenda.on(Day.date).drop(2).take(2).map { it.title })
+
+        agenda.remove(stamps)
+        assertEquals(5, agenda.on(Day.date).size)
+    }
+
+    @Test
+    fun `lengths of time read like speech`() {
+        assertEquals("1 hour 45 minutes", timeSpan(105))
+        assertEquals("1 hour", timeSpan(60))
+        assertEquals("15 minutes", timeSpan(15))
+    }
 }

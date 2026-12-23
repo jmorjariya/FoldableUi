@@ -45,6 +45,12 @@ data class Event(
     fun minutesFrom(time: LocalTime): Int = Duration.between(time, start).toMinutes().toInt()
 }
 
+/** Time with nothing planned in it. */
+@Immutable
+data class FreeTime(val start: LocalTime, val end: LocalTime) {
+    val minutes: Int get() = Duration.between(start, end).toMinutes().toInt()
+}
+
 /** Everything planned for the trip, shared by Today and the calendar. */
 @Stable
 class Agenda(events: List<Event> = tripPlan) {
@@ -55,6 +61,28 @@ class Agenda(events: List<Event> = tripPlan) {
     fun on(date: LocalDate): List<Event> = events.filter { it.date == date }.sortedBy { it.start }
 
     fun next(date: LocalDate, time: LocalTime): Event? = on(date).firstOrNull { it.start > time }
+
+    fun after(date: LocalDate): List<Event> = events.filter { it.date > date }.sortedWith(compareBy({ it.date }, { it.start }))
+
+    /** Whatever else is going on for some of the time from [start] to [end]. */
+    fun clash(date: LocalDate, start: LocalTime, end: LocalTime): Event? =
+        on(date).firstOrNull { it.start < end && start < it.end }
+
+    /** Gaps of an hour or more between the events of a day that begin no earlier than [after]. */
+    fun freeTimes(date: LocalDate, after: LocalTime): List<FreeTime> {
+        val day = on(date)
+        return day.drop(1)
+            .mapIndexed { index, next -> FreeTime(day.take(index + 1).maxOf { it.end }, next.start) }
+            .filter { it.start >= after && it.minutes >= HOUR }
+    }
+
+    fun add(event: Event) {
+        events = events + event
+    }
+
+    fun remove(event: Event) {
+        events = events - event
+    }
 }
 
 private const val HOUR = 60
@@ -62,8 +90,11 @@ private const val HOUR = 60
 /** "In 2 hours 5 minutes", the way somebody would say it. */
 fun waitingTime(minutes: Int): String {
     if (minutes <= 0) return "Now"
-    val parts = listOf(minutes / HOUR to "hour", minutes % HOUR to "minute")
+    return "In ${timeSpan(minutes)}"
+}
+
+/** "1 hour 45 minutes" */
+fun timeSpan(minutes: Int): String =
+    listOf(minutes / HOUR to "hour", minutes % HOUR to "minute")
         .filter { (count, _) -> count > 0 }
         .joinToString(" ") { (count, unit) -> "$count $unit" + if (count == 1) "" else "s" }
-    return "In $parts"
-}

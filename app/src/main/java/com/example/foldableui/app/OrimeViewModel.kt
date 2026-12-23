@@ -2,6 +2,7 @@ package com.example.foldableui.app
 
 import androidx.lifecycle.ViewModel
 import com.example.foldableui.day.Agenda
+import com.example.foldableui.feature.calendar.CalendarState
 import com.example.foldableui.feature.mail.MailState
 import com.example.foldableui.feature.music.MusicState
 import com.example.foldableui.feature.reader.ReaderState
@@ -10,6 +11,7 @@ import com.example.foldableui.feature.today.Glance
 /** Holds the work people do in the app, so folding, rotating or recreating the activity never loses it. */
 class OrimeViewModel : ViewModel() {
     val agenda = Agenda()
+    val calendar = CalendarState(agenda)
     val reader = ReaderState()
     val mail = MailState()
     val music = MusicState()
