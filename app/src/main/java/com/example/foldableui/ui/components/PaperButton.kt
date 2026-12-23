@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.ui.motion.Motion
+import com.example.foldableui.ui.motion.foldAway
 import com.example.foldableui.ui.paper.Creases
 import com.example.foldableui.ui.paper.creased
 import com.example.foldableui.ui.theme.ControlShape
@@ -90,16 +91,9 @@ fun PaperButton(
         contentAlignment = Alignment.Center,
     ) {
         val away = animateFloatAsState(if (phase == ActionPhase.Idle) 0f else 1f, Motion.crisp(), label = "label")
-        ButtonLabel(text, icon, content, Modifier.foldAway(away))
+        ButtonLabel(text, icon, content, Modifier.foldAway { away.value })
         ButtonProgress(phase, content)
     }
-}
-
-/** Folds content up and out of sight as [away] goes from 0 to 1, without giving up its space. */
-private fun Modifier.foldAway(away: State<Float>) = graphicsLayer {
-    alpha = 1f - away.value
-    rotationX = 90f * away.value
-    translationY = -size.height / 2 * away.value
 }
 
 @Composable

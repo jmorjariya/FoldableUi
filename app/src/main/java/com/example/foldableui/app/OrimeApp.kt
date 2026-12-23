@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.DpSize
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
+import com.example.foldableui.feature.welcome.WelcomeScreen
 import com.example.foldableui.ui.fold.FoldEnvironment
 import com.example.foldableui.ui.fold.Hinge
 import com.example.foldableui.ui.fold.PageInsets
@@ -40,7 +41,7 @@ import com.example.foldableui.ui.theme.Orime
 import com.example.foldableui.ui.theme.OrimeTheme
 
 @Composable
-fun OrimeApp(start: List<Destination> = listOf(Destination.Today), hinge: Hinge? = currentHinge()) {
+fun OrimeApp(start: List<Destination> = listOf(Destination.Welcome), hinge: Hinge? = currentHinge()) {
     val navigator = rememberNavigator(start)
     val systemDark = isSystemInDarkTheme()
     var darkChoice by rememberSaveable { mutableStateOf<Boolean?>(null) }
@@ -94,6 +95,7 @@ private fun systemInsets(): PageInsets {
 
 @Composable
 private fun Screen(destination: Destination, navigator: Navigator) = when (destination) {
+    Destination.Welcome -> WelcomeScreen(onStart = { navigator.open(Destination.Today) })
     Destination.Pack -> PackScreen(navigator::open)
     else -> BlankSheet(destination, navigator::back)
 }

@@ -179,7 +179,7 @@ private fun sunRay(index: Int): List<Facet> {
     fun half(tone: Float, side: Float): Facet {
         val centre = Offset(GRID / 2, GRID / 2)
         val valley = Offset(GRID / 2, SUN_VALLEY).turned(side * 360f / SUN_RAYS / 2)
-        return Facet(listOf(centre, valley, Offset(GRID / 2, tip), Offset(GRID / 2, tip)), tone, backness)
+        return Facet(listOf(centre, valley, Offset(GRID / 2, tip)), tone, backness)
     }
     return listOf(half(0.3f + light, -1f), half(-0.45f + light, 1f)).map { it.turned(angle) }
 }
@@ -200,8 +200,8 @@ private fun mapleLobe(lobe: Lobe): List<Facet> {
         base + Offset(cos(degrees.toRadians()), sin(degrees.toRadians())) * distance
     val tip = at(lobe.angle, lobe.length)
     return listOf(
-        Facet(listOf(base, at(lobe.angle - lobe.spread, lobe.length / 2), tip, tip), lobe.tone + 0.3f, 0f),
-        Facet(listOf(base, tip, at(lobe.angle + lobe.spread, lobe.length / 2)).padded(), lobe.tone - 0.35f, 0f),
+        Facet(listOf(base, at(lobe.angle - lobe.spread, lobe.length / 2), tip), lobe.tone + 0.3f, 0f),
+        Facet(listOf(base, tip, at(lobe.angle + lobe.spread, lobe.length / 2)), lobe.tone - 0.35f, 0f),
     )
 }
 
@@ -213,20 +213,10 @@ private fun back(tone: Float, vararg xy: Int) = facet(tone, 1f, xy)
 
 private fun facet(tone: Float, backness: Float, xy: IntArray): Facet {
     val corners = xy.toList().chunked(2) { (x, y) -> Offset(x.toFloat(), y.toFloat()) }
-    return Facet(corners.padded(), tone, backness)
+    return Facet(corners, tone, backness)
 }
-
-private fun List<Offset>.padded() = if (size == 3) this + last() else this
 
 private fun Float.toRadians() = this * PI.toFloat() / 180f
-
-private fun Offset.turned(degrees: Float): Offset {
-    val centre = Offset(GRID / 2, GRID / 2)
-    val (dx, dy) = this - centre
-    val c = cos(degrees.toRadians())
-    val s = sin(degrees.toRadians())
-    return centre + Offset(dx * c - dy * s, dx * s + dy * c)
-}
 
 private fun Facet.turned(degrees: Float) = Facet(corners.map { it.turned(degrees) }, tone, backness)
 

@@ -17,40 +17,48 @@ class PaperFigureTest {
     }
 
     @Test
-    fun `every figure uses the whole square so any two can morph`() {
-        Figures.all.forEach { (name, figure) -> assertEquals(name, SLOT_COUNT, figure.slots.size) }
-        assertEquals(SLOT_COUNT, Figures.Square.slots.size)
+    fun `folding starts as a flat square and ends as the figure`() {
+        assertEquals(Figures.Square.facets, facetsBetween(Figures.Square, Figures.Crane, 0f))
+        assertEquals(Figures.Crane.facets, facetsBetween(Figures.Square, Figures.Crane, 1f))
+        assertEquals(Figures.Fox.facets, facetsBetween(Figures.Crane, Figures.Fox, 1f))
     }
 
     @Test
-    fun `morphing starts as the first figure and ends as the second`() {
-        val start = facetsBetween(Figures.Square, Figures.Crane, 0f)
-        val end = facetsBetween(Figures.Square, Figures.Crane, 1f)
+    fun `the sheet is folded in half and then in half again`() {
+        val flat = Figures.Square.facets.extent()
 
-        assertEquals(Figures.Square.area(), start.area(), AREA_TOLERANCE)
-        assertEquals(Figures.Crane.area(), end.area(), AREA_TOLERANCE)
+        val once = facetsBetween(Figures.Square, Figures.Crane, PACKED / 2).extent()
+        val twice = facetsBetween(Figures.Square, Figures.Crane, PACKED).extent()
+
+        assertEquals("half as wide", flat.x / 2, once.x, TOLERANCE)
+        assertEquals("just as tall", flat.y, once.y, TOLERANCE)
+        val quarterStandingOnItsCorner = flat.x / 2 * SQUARE_ROOT_OF_2
+        assertEquals(quarterStandingOnItsCorner, twice.x, TOLERANCE)
+        assertEquals(quarterStandingOnItsCorner, twice.y, TOLERANCE)
     }
 
     @Test
-    fun `halfway through a morph every corner is between its start and its end`() {
-        val from = Figures.Square.slots
-        val to = Figures.Fox.slots
-        val middle = facetsBetween(Figures.Square, Figures.Fox, 0.5f).flatMap { it.corners }.toSet()
+    fun `corners that meet in a figure stay together while it opens`() {
+        Figures.all.forEach { (name, figure) ->
+            listOf(0.1f, 0.4f, 0.8f).forEach { step ->
+                val opening = facetsBetween(Figures.Square, figure, PACKED + (1f - PACKED) * step)
+                val moved = opening.takeLast(figure.facets.size)
+                val places = figure.facets.zip(moved).flatMap { (before, after) -> before.corners.zip(after.corners) }
 
-        val expected = from.zip(to).flatMap { (a, b) ->
-            a.corners.zip(b.corners) { p, q -> Offset((p.x + q.x) / 2, (p.y + q.y) / 2) }
-        }.toSet()
-        assertEquals(expected, middle)
+                val torn = places.groupBy({ it.first }, { it.second }).filterValues { it.toSet().size > 1 }
+                assertTrue("$name tears at $step: $torn", torn.isEmpty())
+            }
+        }
     }
 
     @Test
-    fun `splitting a facet covers exactly the same paper`() {
-        val facet = Facet(listOf(Offset(0f, 0f), Offset(80f, 0f), Offset(80f, 30f), Offset(0f, 30f)), 0.2f, 0f)
+    fun `one figure turns into another through the same small packet`() {
+        val packet = facetsBetween(Figures.Square, Figures.Crane, PACKED).extent()
 
-        val (left, right) = facet.split()
+        val middle = facetsBetween(Figures.Crane, Figures.Fox, 0.5f).extent()
 
-        assertEquals(facet.area, left.area + right.area, AREA_TOLERANCE)
-        assertEquals(left.area, right.area, AREA_TOLERANCE)
+        assertEquals(packet.x, middle.x, TOLERANCE)
+        assertEquals(packet.y, middle.y, TOLERANCE)
     }
 
     @Test
@@ -63,10 +71,16 @@ class PaperFigureTest {
         assertTrue(lit.all { abs(it) <= 1f })
     }
 
-    private fun PaperFigure.area() = facets.area()
-    private fun List<Facet>.area() = sumOf { it.area.toDouble() }.toFloat()
+    private fun List<Facet>.extent(): Offset {
+        val corners = flatMap { it.corners }
+        return Offset(
+            corners.maxOf { it.x } - corners.minOf { it.x },
+            corners.maxOf { it.y } - corners.minOf { it.y },
+        )
+    }
 
     private companion object {
-        const val AREA_TOLERANCE = 0.5f
+        const val TOLERANCE = 0.2f
+        const val SQUARE_ROOT_OF_2 = 1.41421f
     }
 }

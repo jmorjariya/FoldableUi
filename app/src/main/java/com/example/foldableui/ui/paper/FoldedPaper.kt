@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -34,30 +33,34 @@ fun FoldedPaper(
     Canvas(modifier) {
         val side = size.minDimension
         val topLeft = Offset((size.width - side) / 2, (size.height - side) / 2)
-        drawFacets(facetsBetween(from, figure, progress()), colors, light(), path, topLeft, Size(side, side))
+        drawFacets(facetsBetween(from, figure, progress()), colors, light(), path, topLeft, side)
     }
 }
 
-/** Paints [facets] into the box at [topLeft]. [path] is scratch space so animation does not allocate one per facet. */
+/** Paints [facets] into the square at [topLeft]. [path] is scratch space so animation does not allocate one per facet. */
 fun DrawScope.drawFacets(
     facets: List<Facet>,
     colors: SheetColors,
     light: Float,
     path: Path,
     topLeft: Offset = Offset.Zero,
-    box: Size = size,
+    side: Float = size.minDimension,
 ) {
     val outline = Stroke(width = seam.toPx(), join = StrokeJoin.Round)
     facets.forEach { facet ->
-        path.rewind()
-        facet.corners.forEachIndexed { i, corner ->
-            val x = topLeft.x + corner.x / GRID * box.width
-            val y = topLeft.y + corner.y / GRID * box.height
-            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-        }
-        path.close()
+        path.trace(facet, topLeft, side)
         val color = colors.facet(facet.litBy(light), facet.backness)
         drawPath(path, color)
         drawPath(path, color, style = outline)
     }
+}
+
+/** Replaces this path with the outline of [facet] on a sheet [side] wide whose corner is at [topLeft]. */
+internal fun Path.trace(facet: Facet, topLeft: Offset, side: Float) {
+    rewind()
+    facet.corners.forEachIndexed { i, corner ->
+        val point = topLeft + corner * (side / GRID)
+        if (i == 0) moveTo(point.x, point.y) else lineTo(point.x, point.y)
+    }
+    close()
 }

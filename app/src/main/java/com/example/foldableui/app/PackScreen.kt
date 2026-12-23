@@ -35,6 +35,7 @@ import com.example.foldableui.ui.components.isPageFullWidth
 import com.example.foldableui.ui.fold.FoldPages
 import com.example.foldableui.ui.fold.pagePadding
 import com.example.foldableui.ui.motion.LocalEntrance
+import com.example.foldableui.ui.paper.FigureShadow
 import com.example.foldableui.ui.paper.Figures
 import com.example.foldableui.ui.paper.FoldedPaper
 import com.example.foldableui.ui.theme.Orime
@@ -78,7 +79,13 @@ private fun LargeSheet(pager: PagerState, onOpen: (Destination) -> Unit) {
     val settled = sheets[pager.currentPage]
     if (isPageFullWidth) StatusBarOver(settled.front) else StatusBarOver(null)
     SheetPanel(color = { blend(pager.position).front }) {
-        RefoldingFigure(pager, Modifier.align(BiasAlignment(0f, FIGURE_BIAS)))
+        RefoldingFigure(
+            pager = pager,
+            modifier = Modifier
+                .align(BiasAlignment(0f, FIGURE_BIAS))
+                .fillMaxWidth(SHARE_OF_WIDTH)
+                .fillMaxHeight(SHARE_OF_HEIGHT),
+        )
         HorizontalPager(pager, Modifier.fillMaxSize(), key = { Destination.packed[it].name }) { page ->
             SheetPage(Destination.packed[page], pager, page, onOpen)
         }
@@ -93,27 +100,21 @@ private const val SHARE_OF_WIDTH = 0.82f
 private const val SHARE_OF_HEIGHT = 0.6f
 private const val TILT = 10f
 
-/** One piece of paper that opens flat between two sheets and folds into the next figure. */
+/** One piece of paper that closes between two sheets and opens again as the next figure. */
 @Composable
 private fun RefoldingFigure(pager: PagerState, modifier: Modifier) {
     val dark = Orime.paper.isDark
     val sheets = remember(dark) { Destination.packed.map { it.sheet.colors(dark).turnedOver() } }
     val left by remember { derivedStateOf { floor(pager.position).toInt().coerceAtMost(sheets.lastIndex - 1) } }
-    val isPastMiddle by remember { derivedStateOf { pager.position - left > 0.5f } }
-    val figure = Destination.packed[if (isPastMiddle) left + 1 else left].figure
-    val colors by remember(sheets) { derivedStateOf { lerp(sheets[left], sheets[left + 1], pager.position - left) } }
     val entrance = LocalEntrance.current
-    FoldedPaper(
-        figure = figure,
-        modifier = modifier
-            .fillMaxWidth(SHARE_OF_WIDTH)
-            .fillMaxHeight(SHARE_OF_HEIGHT)
-            .graphicsLayer { rotationZ = TILT * sin((pager.position - left) * PI.toFloat() * 2) },
-        colors = colors,
-        from = Figures.Square,
-    ) {
-        val awayFromMiddle = ((pager.position - left) - 0.5f).absoluteValue * 2
-        awayFromMiddle * entrance()
+    val isArriving by remember { derivedStateOf { entrance() < 1f } }
+    val from = if (isArriving) Figures.Square else Destination.packed[left].figure
+    val to = if (isArriving) Destination.packed[pager.currentPage].figure else Destination.packed[left + 1].figure
+    val colors by remember(sheets) { derivedStateOf { lerp(sheets[left], sheets[left + 1], pager.position - left) } }
+    val progress = { if (isArriving) entrance() else pager.position - left }
+    Box(modifier.graphicsLayer { rotationZ = TILT * sin((pager.position - left) * PI.toFloat() * 2) }) {
+        FigureShadow(to, Modifier.fillMaxSize(), colors.shadow, from, progress = progress)
+        FoldedPaper(to, Modifier.fillMaxSize(), colors, from, progress = progress)
     }
 }
 

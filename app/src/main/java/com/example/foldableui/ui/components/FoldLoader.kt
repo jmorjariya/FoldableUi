@@ -12,13 +12,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.ui.paper.Figures
-import com.example.foldableui.ui.paper.GRID
 import com.example.foldableui.ui.paper.facetsBetween
+import com.example.foldableui.ui.paper.trace
 import kotlin.math.abs
 
 private const val CYCLE_MILLIS = 1300
@@ -39,13 +40,7 @@ fun FoldLoader(color: Color, modifier: Modifier = Modifier) {
         val fold = FastOutSlowInEasing.transform(1f - abs(cycle * 2f - 1f))
         rotate(QUARTER_TURN * FastOutSlowInEasing.transform(cycle)) {
             facetsBetween(Figures.Square, Figures.Pinwheel, fold).forEach { facet ->
-                path.rewind()
-                facet.corners.forEachIndexed { i, corner ->
-                    val x = corner.x / GRID * size.width
-                    val y = corner.y / GRID * size.height
-                    if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-                }
-                path.close()
+                path.trace(facet, Offset.Zero, size.width)
                 drawPath(path, color, alpha = (0.68f + facet.tone * 0.4f).coerceIn(0.3f, 1f))
             }
         }

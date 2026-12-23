@@ -21,13 +21,12 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.ui.motion.Motion
 import com.example.foldableui.ui.paper.FoldedPaper
+import com.example.foldableui.ui.paper.PACKED
 import com.example.foldableui.ui.theme.Orime
 import com.example.foldableui.ui.theme.Sheet
 import com.example.foldableui.ui.theme.colors
 import com.example.foldableui.ui.theme.lerp
 import com.example.foldableui.ui.theme.undyed
-
-private const val HALF_UNFOLDED = 0.2f
 
 /** A figure in plain paper that takes on its colour, and folds itself afresh, when its screen opens. */
 @Composable
@@ -40,14 +39,14 @@ internal fun DockFigure(destination: Destination, isActive: Boolean, modifier: M
     FoldedPaper(destination.figure, modifier, colors = lerp(plain, dyed, dye)) { fold.value }
 }
 
-/** Opens the paper part way and folds it again each time [isActive] becomes true after the first frame. */
+/** Closes the figure into a packet and opens it again each time [isActive] becomes true after the first frame. */
 @Composable
 private fun rememberRefold(isActive: Boolean): Animatable<Float, *> {
     val fold = remember { Animatable(1f) }
     var wasActive by remember { mutableStateOf(isActive) }
     LaunchedEffect(isActive) {
         if (isActive && !wasActive) {
-            fold.snapTo(HALF_UNFOLDED)
+            fold.snapTo(PACKED)
             fold.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = 220f))
         }
         wasActive = isActive
