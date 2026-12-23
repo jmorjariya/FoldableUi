@@ -30,6 +30,10 @@ class WelcomeState(isFolded: Boolean = false) {
     var isFolded by mutableStateOf(isFolded)
         private set
 
+    /** True once the device has been flat. Only from then on does bending it fold the paper as well. */
+    var canBend by mutableStateOf(false)
+        private set
+
     fun grab() {
         foldBeforeDrag = fold.value
     }
@@ -41,9 +45,11 @@ class WelcomeState(isFolded: Boolean = false) {
 
     suspend fun letGo() = if (fold.value >= LET_GO) finish() else fallOpen()
 
+    /** Folds the paper as far as the device is bent, but never one that has been bent since before it was looked at. */
     suspend fun bend(degrees: Float) {
         val bent = foldForHinge(degrees)
-        if (isFolded || bent <= fold.value) return
+        if (bent == 0f) canBend = true
+        if (!canBend || isFolded || bent <= fold.value) return
         fold.snapTo(bent)
         if (bent >= 1f) isFolded = true
     }

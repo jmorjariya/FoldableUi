@@ -35,6 +35,8 @@ import com.example.foldableui.R
 import com.example.foldableui.day.Event
 import com.example.foldableui.day.Progress
 import com.example.foldableui.day.clock
+import com.example.foldableui.ui.components.FittingText
+import com.example.foldableui.ui.components.clockWidth
 import com.example.foldableui.ui.motion.Motion
 import com.example.foldableui.ui.paper.FoldedPaper
 import com.example.foldableui.ui.paper.PACKED
@@ -42,7 +44,6 @@ import com.example.foldableui.ui.theme.Orime
 import com.example.foldableui.ui.theme.colors
 import java.time.LocalTime
 
-private val TimeWidth = 50.dp
 private val PleatDepth = 7.dp
 private const val PLEAT_SHADE = 0.7f
 
@@ -52,7 +53,8 @@ private val sunset = LocalTime.of(16, 49)
 
 /**
  * The day on one strip of paper, folded back and forth with a panel for each event. What is over is
- * folded up and what is ahead lies open; tapping turns a panel the other way. [turnedOver] lists those.
+ * folded up and what is ahead lies open; tapping turns a panel the other way. [turnedOver] lists the
+ * [panel]s that somebody has turned.
  */
 @Composable
 internal fun DayStrip(
@@ -68,10 +70,13 @@ internal fun DayStrip(
             if (now in previousStart..event.start) Marker("Now, ${now.clock()}", R.drawable.ic_schedule)
             if (sunset in previousStart..event.start) Marker("Sunset, ${sunset.clock()}", R.drawable.ic_wb_twilight)
             val isAhead = event.progressAt(now) != Progress.Over
-            Panel(event, index, isAhead, isOpen = isAhead != (event.title in turnedOver)) { onTurn(event.title) }
+            Panel(event, index, isAhead, isOpen = isAhead != (event.panel in turnedOver)) { onTurn(event.panel) }
         }
     }
 }
+
+/** Tells an event from the others of its day, even from one with the same title. */
+private val Event.panel: String get() = "$start $title"
 
 /** A moment between two events. */
 @Composable
@@ -101,13 +106,8 @@ private fun Panel(event: Event, index: Int, isAhead: Boolean, isOpen: Boolean, o
         verticalArrangement = Arrangement.Center,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(event.start.clock(), Modifier.width(TimeWidth), color = ink, style = Orime.type.label)
-            Text(
-                text = event.title,
-                modifier = Modifier.weight(1f),
-                color = ink,
-                style = Orime.type.heading,
-            )
+            Text(event.start.clock(), Modifier.width(clockWidth), color = ink, style = Orime.type.label)
+            FittingText(event.title, Orime.type.heading, Modifier.weight(1f), ink)
             PanelFigure(event, isOpen)
         }
         AnimatedVisibility(
@@ -115,9 +115,9 @@ private fun Panel(event: Event, index: Int, isAhead: Boolean, isOpen: Boolean, o
             enter = expandVertically(Motion.glide()) + fadeIn(Motion.settle()),
             exit = shrinkVertically(Motion.glide()) + fadeOut(Motion.crisp()),
         ) {
-            Column(Modifier.padding(start = TimeWidth, top = 3.dp)) {
-                Text("${event.place}, until ${event.end.clock()}", color = ink, style = Orime.type.label)
-                Text(event.note, color = sheet.onGroundSoft, style = Orime.type.body)
+            Column(Modifier.padding(start = clockWidth, top = 3.dp)) {
+                FittingText("${event.place}, until ${event.end.clock()}", Orime.type.label, color = ink)
+                FittingText(event.note, Orime.type.body, color = sheet.onGroundSoft)
             }
         }
     }

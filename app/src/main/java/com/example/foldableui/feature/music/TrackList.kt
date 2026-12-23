@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -30,6 +31,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import com.example.foldableui.day.asClock
 import com.example.foldableui.ui.motion.Motion
 import com.example.foldableui.ui.theme.ControlShape
@@ -71,19 +73,27 @@ private fun TrackRow(number: Int, track: Track, isCurrent: Boolean, isPlaying: B
 private const val LOWEST = 0.3f
 private val beats = listOf(420, 610, 500)
 
-/** Three pleats that dance while the track plays and lie low when it does not. */
+/** Three pleats that dance while the track plays and lie low when it does not. Nothing runs while they lie. */
 @Composable
 private fun Levels(isPlaying: Boolean) {
     val color = Orime.sheet.mark
-    val dance = rememberInfiniteTransition(label = "levels")
-    val levels = beats.map { millis ->
-        dance.animateFloat(LOWEST, 1f, infiniteRepeatable(tween(millis, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "level")
-    }
+    val rise by animateFloatAsState(if (isPlaying) 1f else 0f, Motion.settle(), label = "rise")
+    val levels = if (isPlaying || rise > 0f) dance() else beats.map { { LOWEST } }
     Canvas(Modifier.size(18.dp)) {
         val width = size.width / (beats.size * 1.6f)
         levels.forEachIndexed { index, level ->
-            val height = size.height * if (isPlaying) level.value else LOWEST
+            val height = size.height * lerp(LOWEST, level(), rise.coerceIn(0f, 1f))
             drawRect(color, Offset(index * width * 1.6f, size.height - height), Size(width, height))
         }
+    }
+}
+
+@Composable
+private fun dance(): List<() -> Float> {
+    val dance = rememberInfiniteTransition(label = "levels")
+    return beats.map { millis ->
+        val beat = infiniteRepeatable(tween<Float>(millis, easing = FastOutSlowInEasing), RepeatMode.Reverse)
+        val level = dance.animateFloat(LOWEST, 1f, beat, label = "level");
+        { level.value }
     }
 }

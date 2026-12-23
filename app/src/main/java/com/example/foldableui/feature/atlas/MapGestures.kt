@@ -15,15 +15,15 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.unit.Velocity
 import kotlin.math.abs
 
-/** One finger drags the map and two zoom it. [onEnd] gets the speed at which the last finger left. */
+/** One finger drags the map and two zoom it. [onStart] is told of every touch, and [onEnd] gets the speed at which the last finger left. */
 internal suspend fun PointerInputScope.detectMapMoves(
     onStart: () -> Unit,
     onMove: (focus: Offset, pan: Offset, zoom: Float) -> Unit,
     onEnd: (Velocity) -> Unit,
 ) = awaitEachGesture {
     awaitFirstDown(requireUnconsumed = false)
-    val first = awaitMove() ?: return@awaitEachGesture
     onStart()
+    val first = awaitMove() ?: return@awaitEachGesture
     val speed = VelocityTracker()
     var event = first
     var way = Offset.Zero

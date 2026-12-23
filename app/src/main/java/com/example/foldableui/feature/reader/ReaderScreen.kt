@@ -109,13 +109,10 @@ private fun rememberTypesetBook(frame: BookFrame, titleHeight: Dp, textSize: Int
 @Composable
 private fun rememberPageTurn(state: ReaderState, book: TypesetBook, opening: Opening): PageTurn {
     val scope = rememberCoroutineScope()
-    val next by rememberUpdatedState { direction: Int -> book.turned(opening, direction) }
+    // The turn outlives this book: larger text or an unfolded device sets it anew, on other pages.
+    val next by rememberUpdatedState { direction: Int -> book.turned(opening, direction)?.firstPlace(book) }
     return remember(state) {
-        PageTurn(
-            scope = scope,
-            canTurn = { next(it) != null },
-            onTurned = { direction -> next(direction)?.let { state.open(it.firstPlace(book)) } },
-        )
+        PageTurn(scope, canTurn = { next(it) != null }, onTurned = { next(it)?.let(state::open) })
     }
 }
 

@@ -42,7 +42,7 @@ fun WeatherScreen(weather: WeatherState) {
     // The sky is always dark enough at the top for white icons, whatever the hour.
     StatusBarOver(if (isPageFullWidth) Orime.sheet.front else null)
     FoldPages(
-        first = { PagePanel(Modifier) { SkyPage(weather) } },
+        first = { PagePanel { SkyPage(weather) } },
         second = { if (hasWidePages) WideForecastPage(weather) else ForecastPage(weather) },
         share = SKY_SHARE,
     )

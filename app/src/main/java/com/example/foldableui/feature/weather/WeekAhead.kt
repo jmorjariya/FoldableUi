@@ -34,6 +34,7 @@ import com.example.foldableui.R
 import com.example.foldableui.day.Day
 import com.example.foldableui.day.clock
 import com.example.foldableui.day.long
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.PaperCard
 import com.example.foldableui.ui.components.RoomFor
 import com.example.foldableui.ui.motion.Motion
@@ -50,7 +51,7 @@ private val DayForecast.shortName: String get() = if (date == Day.date) "Today" 
 @Composable
 internal fun WeekAhead(weather: WeatherState, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().selectableGroup()) {
-        Text("The week", Modifier.padding(bottom = 6.dp), style = Orime.type.title)
+        FittingText("The week", Orime.type.title, Modifier.padding(bottom = 6.dp))
         weekAhead.forEachIndexed { index, forecast ->
             DayRow(forecast, isChosen = index == weather.day) { weather.day = index }
         }
@@ -104,8 +105,8 @@ private fun Range(forecast: DayForecast, track: Color, color: Color, modifier: M
 internal fun Note(weather: WeatherState, modifier: Modifier = Modifier) {
     val forecast = weather.forecast
     PaperCard(modifier.fillMaxWidth()) {
-        RoomFor(Sky.entries.map { it.note }, Orime.type.body, Modifier.fillMaxWidth()) {
-            Replacing(forecast.sky.note) { Text(it, style = Orime.type.body) }
+        RoomFor(weekAhead.map { it.note }, Orime.type.body, Modifier.fillMaxWidth()) {
+            Replacing(forecast.note) { Text(it, style = Orime.type.body) }
         }
         Row(Modifier.fillMaxWidth().padding(top = 14.dp), Arrangement.spacedBy(12.dp)) {
             Fact(R.drawable.ic_wb_twilight, sunset.clock(), "sunset", Modifier.weight(1f))
@@ -119,7 +120,7 @@ internal fun Note(weather: WeatherState, modifier: Modifier = Modifier) {
 private fun Fact(icon: Int, value: String, name: String, modifier: Modifier) {
     Column(modifier) {
         Icon(painterResource(icon), contentDescription = null, Modifier.size(22.dp), tint = Orime.sheet.mark)
-        Text(value, Modifier.padding(top = 4.dp), style = Orime.type.heading)
-        Text(name, color = Orime.sheet.onGroundSoft, style = Orime.type.small)
+        FittingText(value, Orime.type.heading, Modifier.padding(top = 4.dp))
+        FittingText(name, Orime.type.small, color = Orime.sheet.onGroundSoft, maxLines = 1)
     }
 }

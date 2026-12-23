@@ -26,7 +26,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.R
 import com.example.foldableui.day.Day
+import com.example.foldableui.ui.components.CapFontScale
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.PaperIconButton
+import com.example.foldableui.ui.components.RoomFor
 import com.example.foldableui.ui.components.paperShadow
 import com.example.foldableui.ui.fold.sevenAcross
 import com.example.foldableui.ui.motion.LeafPad
@@ -34,6 +37,7 @@ import com.example.foldableui.ui.motion.Replacing
 import com.example.foldableui.ui.theme.CardShape
 import com.example.foldableui.ui.theme.Orime
 import java.time.LocalDate
+import java.time.Month
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -41,8 +45,10 @@ import kotlin.math.abs
 
 private val SwipeDistance = 48.dp
 private const val MONTHS_IN_YEAR = 12L
+private const val MAX_LABEL_SCALE = 1.5f
 private val weekdays = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 private val monthName = DateTimeFormatter.ofPattern("LLLL", Locale.UK)
+private val monthNames = Month.entries.map(monthName::format)
 
 private fun orderOf(month: YearMonth) = month.year * MONTHS_IN_YEAR + month.monthValue
 
@@ -51,7 +57,9 @@ private fun orderOf(month: YearMonth) = month.year * MONTHS_IN_YEAR + month.mont
 internal fun MonthHeader(calendar: CalendarState, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Replacing(calendar.month.format(monthName)) { Text(it, Modifier.fillMaxWidth(), style = Orime.type.title) }
+            RoomFor(monthNames, Orime.type.title, Modifier.fillMaxWidth()) {
+                Replacing(calendar.month.format(monthName)) { FittingText(it, Orime.type.title) }
+            }
             Replacing("${calendar.month.year}") { Text(it, Modifier.fillMaxWidth(), Orime.sheet.onGroundSoft, style = Orime.type.label) }
         }
         val isAway = calendar.selected != Day.date || calendar.month != YearMonth.from(Day.date)
@@ -87,8 +95,10 @@ private fun Modifier.turnBySwiping(calendar: CalendarState): Modifier {
 
 @Composable
 private fun Weekdays() {
-    Row(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
-        weekdays.forEach { Text(it, Modifier.weight(1f), Orime.sheet.onGroundSoft, style = Orime.type.small, textAlign = TextAlign.Center) }
+    CapFontScale(MAX_LABEL_SCALE) {
+        Row(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
+            weekdays.forEach { FittingText(it, Orime.type.small, Modifier.weight(1f), Orime.sheet.onGroundSoft, TextAlign.Center, maxLines = 1) }
+        }
     }
 }
 

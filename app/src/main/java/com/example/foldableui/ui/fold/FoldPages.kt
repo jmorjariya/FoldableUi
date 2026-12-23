@@ -126,11 +126,11 @@ fun WideColumns(first: @Composable () -> Unit, second: @Composable () -> Unit) {
 
 /** Padding that keeps content off the system bars, the dock and the crease. */
 @Composable
-fun Modifier.pagePadding(horizontal: Dp = PageMargin, vertical: Dp = PageMargin): Modifier {
+fun Modifier.pagePadding(horizontal: Dp = PageMargin, vertical: Dp = PageMargin, top: Dp = vertical): Modifier {
     val insets = LocalPage.current
     return padding(
         start = insets.start + horizontal,
-        top = insets.top + vertical,
+        top = insets.top + top,
         end = insets.end + horizontal,
         bottom = insets.bottom + vertical,
     )
@@ -170,17 +170,18 @@ fun Modifier.fadeUnderBars(
     }
 }
 
-/** A page that scrolls when its content is longer than the paper. */
+/** A page that scrolls when its content is longer than the paper. [above] is the space over its first line. */
 @Composable
 fun Page(
     modifier: Modifier = Modifier,
     scroll: ScrollState = rememberScrollState(),
     spacing: Dp = 16.dp,
+    above: Dp = PageMargin,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val fade = Modifier.fadeUnderBars({ scroll.value.toFloat() }, { (scroll.maxValue - scroll.value).toFloat() })
     Column(
-        modifier = modifier.fillMaxSize().then(fade).verticalScroll(scroll).pagePadding(),
+        modifier = modifier.fillMaxSize().then(fade).verticalScroll(scroll).pagePadding(top = above),
         verticalArrangement = Arrangement.spacedBy(spacing),
         content = content,
     )

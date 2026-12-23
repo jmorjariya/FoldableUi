@@ -19,14 +19,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.constrainWidth
 import com.example.foldableui.ui.motion.Motion
+import kotlin.math.roundToInt
 
 /**
  * A number whose digits roll to their next value. For a running clock set [isClock]: every digit then
@@ -41,12 +46,25 @@ fun RollingText(
     isClock: Boolean = false,
 ) {
     val cell = if (isClock) Modifier.width(widestDigit(style)) else Modifier
-    Row(modifier.clearAndSetSemantics { this.text = AnnotatedString(text) }) {
+    Row(modifier.clearAndSetSemantics { this.text = AnnotatedString(text) }.shrinkToWidth()) {
         text.forEachIndexed { index, char ->
             // Keyed from the right, so units stay units when a number gains a digit.
             key(text.length - index) {
                 if (char.isDigit()) RollingDigit(char, style, color, cell) else Glyph(char, style, color)
             }
+        }
+    }
+}
+
+/** Makes a line that is too long for its page smaller as a whole. It keeps its height, so nothing moves as digits come and go. */
+private fun Modifier.shrinkToWidth(): Modifier = layout { measurable, constraints ->
+    val line = measurable.measure(constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity))
+    val scale = (constraints.maxWidth / line.width.coerceAtLeast(1).toFloat()).coerceAtMost(1f)
+    layout(constraints.constrainWidth((line.width * scale).roundToInt()), line.height) {
+        line.placeWithLayer(0, 0) {
+            scaleX = scale
+            scaleY = scale
+            transformOrigin = TransformOrigin(0f, 0.5f)
         }
     }
 }
@@ -61,10 +79,10 @@ private fun widestDigit(style: TextStyle): Dp {
 }
 
 @Composable
-private fun RollingDigit(digit: Char, style: TextStyle, color: Color, cell: Modifier) {
+private fun RollingDigit(digit: Char, style: TextStyle, color: Color, modifier: Modifier) {
     AnimatedContent(
         targetState = digit,
-        modifier = cell,
+        modifier = modifier,
         transitionSpec = { roll() },
         contentAlignment = Alignment.Center,
         label = "digit",

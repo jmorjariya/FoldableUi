@@ -28,16 +28,17 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
-import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.ui.components.DogEarShape
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.drawEar
 import com.example.foldableui.ui.motion.Motion
 import com.example.foldableui.ui.paper.Figures
@@ -102,7 +103,7 @@ private fun ChapterOpening(chapter: Int, title: String, modifier: Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(numeral(chapter), color = Orime.sheet.onGroundSoft, style = Orime.type.heading)
-            Text(title, style = Orime.type.display)
+            FittingText(title, Orime.type.display)
         }
         FoldedPaper(chapterFigures[chapter], Modifier.size(84.dp))
     }

@@ -2,10 +2,10 @@ package com.example.foldableui.feature.weather
 
 import com.example.foldableui.day.Day
 import com.example.foldableui.day.minutesAt
+import java.time.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalTime
 
 class WeatherStateTest {
 
@@ -76,5 +76,20 @@ class WeatherStateTest {
 
         weather.share = 0.5f
         assertEquals(at(14), weather.minute)
+    }
+
+    @Test
+    fun `a note never promises a temperature the chart does not show`() {
+        weekAhead.indices.forEach { day ->
+            weather.day = day
+            val promised = Regex("(\\d+)° .* at (\\d+):00").find(weather.forecast.note) ?: return@forEach
+            val (degrees, hour) = promised.destructured
+            assertEquals("day $day", weather.temperatureAt(hour.toInt() * 60f), degrees.toInt())
+        }
+    }
+
+    @Test
+    fun `only today's note speaks of tonight's visit`() {
+        assertEquals(listOf(0), weekAhead.indices.filter { "Kiyomizu" in weekAhead[it].note })
     }
 }

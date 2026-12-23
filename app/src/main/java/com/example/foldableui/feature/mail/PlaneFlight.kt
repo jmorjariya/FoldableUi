@@ -1,7 +1,6 @@
 package com.example.foldableui.feature.mail
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
@@ -24,11 +23,11 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.ui.components.ActionPhase
 import com.example.foldableui.ui.components.PendingAction
+import com.example.foldableui.ui.motion.Motion
 import com.example.foldableui.ui.paper.Figures
 import com.example.foldableui.ui.paper.FoldedPaper
 
 private const val FLIGHT_MILLIS = 1050
-private val gathersSpeed = CubicBezierEasing(0.5f, 0f, 0.85f, 0.6f)
 private val PlaneSize = 128.dp
 
 /** How far above the reply box the plane is folded, as a share of its own size. */
@@ -52,7 +51,7 @@ internal fun PlaneFlight(phase: ActionPhase, from: () -> Offset) {
                 fold.snapTo(0f)
                 fold.animateTo(1f, tween(PendingAction.WORK_MILLIS.toInt(), easing = FastOutSlowInEasing))
             }
-            ActionPhase.Done -> flight.animateTo(1f, tween(FLIGHT_MILLIS, easing = gathersSpeed))
+            ActionPhase.Done -> flight.animateTo(1f, tween(FLIGHT_MILLIS, easing = Motion.TakeOff))
             ActionPhase.Idle -> flight.snapTo(1f)
         }
     }

@@ -1,7 +1,7 @@
 package com.example.foldableui.feature.mail
 
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.delete
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -9,12 +9,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.example.foldableui.ui.components.PendingAction
 
-enum class MailFilter(val label: String, private val shows: (Letter) -> Boolean) {
+enum class MailFilter(val label: String, val shows: (Letter) -> Boolean) {
     All("All", { true }),
     Unread("Unread", Letter::isUnread),
-    Starred("Starred", Letter::isStarred);
-
-    fun of(letters: List<Letter>): List<Letter> = letters.filter(shows)
+    Starred("Starred", Letter::isStarred),
 }
 
 /** What somebody is writing back to one letter, and how far sending it has got. */
@@ -34,7 +32,10 @@ class MailState(letters: List<Letter> = letterBox) {
     var letters by mutableStateOf(letters)
         private set
     var filter by mutableStateOf(MailFilter.All)
+        private set
 
+    /** What the filter found when it was chosen. Reading one of these must not take it out of the list. */
+    private var found by mutableStateOf(emptySet<String>())
     private var openedId by mutableStateOf<String?>(null)
     private var archived by mutableStateOf<Archived?>(null)
     private val replies = letters.associate { it.id to Reply() }
@@ -46,14 +47,21 @@ class MailState(letters: List<Letter> = letterBox) {
     /** The one worth mentioning elsewhere: the newest unread letter, or else the newest. */
     val newest: Letter? get() = letters.find(Letter::isUnread) ?: letters.firstOrNull()
 
-    fun shown(filter: MailFilter): List<Letter> = filter.of(letters)
+    val shown: List<Letter> get() = letters.filter { filter.shows(it) || it.id in found }
+
+    fun choose(filter: MailFilter) {
+        this.filter = filter
+        found = letters.filter(filter.shows).map { it.id }.toSet()
+    }
 
     fun replyTo(id: String): Reply = replies.getValue(id)
 
     fun open(id: String) {
         openedId = id
-        change(id) { it.copy(isUnread = false) }
+        markRead(id)
     }
+
+    fun markRead(id: String) = change(id) { it.copy(isUnread = false) }
 
     fun close() {
         openedId = null
@@ -64,7 +72,7 @@ class MailState(letters: List<Letter> = letterBox) {
     fun reply(id: String, text: String) {
         if (text.isBlank()) return
         change(id) { it.copy(reply = text.trim()) }
-        replyTo(id).draft.clearText()
+        replyTo(id).draft.takeOut(text)
     }
 
     fun archive(id: String) {
@@ -87,5 +95,9 @@ class MailState(letters: List<Letter> = letterBox) {
 
     private fun change(id: String, change: (Letter) -> Letter) {
         letters = letters.map { if (it.id == id) change(it) else it }
+        archived = archived?.let { if (it.letter.id == id) it.copy(letter = change(it.letter)) else it }
     }
 }
+
+/** Takes away what has been sent, and leaves what was typed since. */
+private fun TextFieldState.takeOut(sent: String) = edit { if (asCharSequence().startsWith(sent)) delete(0, sent.length) }

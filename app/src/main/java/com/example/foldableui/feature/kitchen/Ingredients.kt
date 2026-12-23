@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.PaperStepper
 import com.example.foldableui.ui.components.RollingText
 import com.example.foldableui.ui.components.Tick
@@ -40,7 +41,7 @@ import com.example.foldableui.ui.theme.Orime
 internal fun Ingredients(kitchen: KitchenState, modifier: Modifier = Modifier) {
     Column(modifier) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Servings", Modifier.weight(1f).semantics { heading() }, style = Orime.type.title)
+            FittingText("Servings", Orime.type.title, Modifier.weight(1f).semantics { heading() })
             PaperStepper(kitchen.servings, { kitchen.servings = it }, SERVINGS, "Servings")
         }
         kitchen.recipe.ingredients.forEachIndexed { index, ingredient ->

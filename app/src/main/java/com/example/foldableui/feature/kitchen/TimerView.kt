@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -18,6 +17,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.day.asTimer
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.RollingText
 import com.example.foldableui.ui.motion.Motion
 import com.example.foldableui.ui.motion.Replacing
@@ -45,9 +45,9 @@ internal fun TimerView(kitchen: KitchenState, modifier: Modifier = Modifier) {
         Box(Modifier.padding(top = 6.dp), Alignment.Center) {
             val seconds = ceil(kitchen.remaining).toInt()
             RollingText(seconds.asTimer(), Orime.type.hero, Modifier.foldAway { served }.spokenIf(!isServed), isClock = true)
-            Text("Itadakimasu", Modifier.foldAway { 1f - served }.spokenIf(isServed), style = Orime.type.display)
+            FittingText("Itadakimasu", Orime.type.display, Modifier.foldAway { 1f - served }.spokenIf(isServed))
         }
-        Replacing(kitchen.caption, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { Text(it, style = Orime.type.label) }
+        Replacing(kitchen.caption, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { FittingText(it, Orime.type.label, maxLines = 1) }
     }
 }
 

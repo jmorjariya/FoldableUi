@@ -64,9 +64,9 @@ class Agenda(events: List<Event> = tripPlan) {
 
     fun after(date: LocalDate): List<Event> = events.filter { it.date > date }.sortedWith(compareBy({ it.date }, { it.start }))
 
-    /** Whatever else is going on for some of the time from [start] to [end]. */
-    fun clash(date: LocalDate, start: LocalTime, end: LocalTime): Event? =
-        on(date).firstOrNull { it.start < end && start < it.end }
+    /** Whatever else is going on for some of the time from [start] to [end], apart from [itself]. */
+    fun clash(date: LocalDate, start: LocalTime, end: LocalTime, itself: Event? = null): Event? =
+        on(date).firstOrNull { it !== itself && it.start < end && start < it.end }
 
     /** Gaps of an hour or more between the events of a day that begin no earlier than [after]. */
     fun freeTimes(date: LocalDate, after: LocalTime): List<FreeTime> {

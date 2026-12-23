@@ -75,7 +75,7 @@ private fun monaStyle(
     fontFamily = mona(weight, width),
     fontWeight = FontWeight(weight),
     fontSize = size,
-    lineHeight = line,
+    lineHeight = (line.value / size.value).em,
     letterSpacing = spacing,
     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
 )

@@ -2,8 +2,11 @@ package com.example.foldableui.feature.atlas
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.sin
 
 private const val KM_PER_DEGREE = 111.32
 private const val STATION_LATITUDE = 34.9858
@@ -106,7 +109,15 @@ internal val hills: List<Hill> = listOf(
 )
 
 /** A name printed on the map, turned by [degrees] to run along what it belongs to. */
-internal class MapName(val text: String, val at: Offset, val degrees: Float = 0f)
+internal class MapName(val text: String, val at: Offset, val degrees: Float = 0f) {
+
+    /** How much of the ink is left with its [middle] this far down: it fades before it gets under the [statusBar]. */
+    fun shareShown(middle: Float, size: Size, statusBar: Float): Float {
+        val turn = degrees * PI.toFloat() / 180f
+        val reach = (abs(sin(turn)) * size.width + abs(cos(turn)) * size.height) / 2
+        return ((middle - reach - statusBar) / size.height).coerceIn(0f, 1f)
+    }
+}
 
 internal val mapNames: List<MapName> = listOf(
     MapName("Kamo", kyoto(35.0215, 135.7730), 88f),

@@ -6,7 +6,7 @@ import java.time.LocalDate
 
 /** What the sky is doing: how much of it is [cloud], and whether there is [rain] in it. */
 enum class Sky(val label: String, val cloud: Float, val rain: Float, val note: String) {
-    Clear("Clear", 0f, 0f, "It will be 10° when Kiyomizu closes at 19:00. Take the thick scarf."),
+    Clear("Clear", 0f, 0f, "Blue from morning to evening, and cold as soon as the sun is down."),
     Broken("Some cloud", 0.45f, 0f, "A few clouds before noon, then sun. No umbrella needed."),
     Cloudy("Cloudy", 1f, 0f, "Soft light all day, which suits the maples in photographs."),
     Rain("Rain", 1f, 1f, "Take the umbrella by the door. The moss gardens are best in the rain."),
@@ -14,10 +14,18 @@ enum class Sky(val label: String, val cloud: Float, val rain: Float, val note: S
 
 /** [humidity] in percent, [wind] in metres per second. */
 @Immutable
-data class DayForecast(val date: LocalDate, val high: Int, val low: Int, val sky: Sky, val humidity: Int, val wind: Int)
+data class DayForecast(
+    val date: LocalDate,
+    val high: Int,
+    val low: Int,
+    val sky: Sky,
+    val humidity: Int,
+    val wind: Int,
+    val note: String = sky.note,
+)
 
 internal val weekAhead: List<DayForecast> = listOf(
-    forecast(0, 16, 6, Sky.Clear, humidity = 52, wind = 2),
+    forecast(0, 16, 6, Sky.Clear, humidity = 52, wind = 2).copy(note = "It will be 10° when Kiyomizu closes at 19:00. Take the thick scarf."),
     forecast(1, 17, 7, Sky.Clear, humidity = 49, wind = 2),
     forecast(2, 14, 8, Sky.Cloudy, humidity = 63, wind = 3),
     forecast(3, 12, 9, Sky.Rain, humidity = 86, wind = 5),

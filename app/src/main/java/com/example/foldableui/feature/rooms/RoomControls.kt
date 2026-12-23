@@ -17,17 +17,18 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.R
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.FlapSwitch
 import com.example.foldableui.ui.components.PaperButton
 import com.example.foldableui.ui.components.PleatSlider
 import com.example.foldableui.ui.motion.Replacing
 import com.example.foldableui.ui.theme.Orime
-import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun RoomTitle(rooms: RoomsState, modifier: Modifier = Modifier) {
-    Replacing(rooms.chosen.label, modifier) { Text(it, Modifier.semantics { heading() }, style = Orime.type.title) }
+    Replacing(rooms.chosen.label, modifier) { FittingText(it, Orime.type.title, Modifier.semantics { heading() }) }
 }
 
 /** The switch and the slider work the same lamp: sliding it down to nothing switches it off. */
@@ -40,7 +41,13 @@ internal fun LampControl(rooms: RoomsState, modifier: Modifier = Modifier) {
         ControlRow(icon, "Lamp", if (lamp.isOn) "$percent%" else "off") {
             FlapSwitch(lamp.isOn, { rooms.switchLamp(rooms.chosen, it) }, "Lamp")
         }
-        PleatSlider(lamp.light, { rooms.dim(rooms.chosen, it) }, "Brightness", valueText = "$percent percent")
+        PleatSlider(
+            value = lamp.light,
+            onValueChange = { rooms.dim(rooms.chosen, it) },
+            label = "Brightness",
+            valueText = "$percent percent",
+            onValueChangeFinished = { rooms.keepBrightness(rooms.chosen) },
+        )
     }
 }
 
@@ -72,7 +79,7 @@ private fun ControlRow(icon: Int, name: String, state: String, switch: @Composab
 @Composable
 internal fun AllLamps(rooms: RoomsState, modifier: Modifier = Modifier) {
     Column(modifier) {
-        Text("Every lamp", Modifier.semantics { heading() }, style = Orime.type.title)
+        FittingText("Every lamp", Orime.type.title, Modifier.semantics { heading() })
         Room.entries.forEach { room ->
             val lamp = rooms.settings.getValue(room).lamp
             Row(Modifier.fillMaxWidth().heightIn(min = 50.dp), verticalAlignment = Alignment.CenterVertically) {

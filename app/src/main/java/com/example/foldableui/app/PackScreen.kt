@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.SheetPanel
 import com.example.foldableui.ui.components.drawEar
 import com.example.foldableui.ui.components.isPageFullWidth
@@ -130,7 +131,7 @@ private fun SheetPage(destination: Destination, pager: PagerState, page: Int, on
         Alignment.BottomStart,
     ) {
         Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) {
-            Text(destination.title, Modifier.semantics { heading() }, color = ink, style = Orime.type.display)
+            FittingText(destination.title, Orime.type.display, Modifier.semantics { heading() }, color = ink)
             Text(destination.blurb, Modifier.widthIn(max = 320.dp), color = ink, style = Orime.type.body.copy(lineBreak = LineBreak.Heading))
         }
     }

@@ -5,8 +5,8 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -36,12 +35,12 @@ import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.ui.components.DogEarShape
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.PageTitle
 import com.example.foldableui.ui.components.drawEar
 import com.example.foldableui.ui.components.isPageFullWidth
@@ -109,7 +108,7 @@ private const val DEAL_DEGREES = 26f
 
 /**
  * Lays swatches out in a grid, its rows spread to fill [height] when there is room, and deals them
- * into it from the crease when the screen enters.
+ * out from a pile in the middle when the screen enters.
  */
 @Composable
 private fun DealtGrid(columns: Int, height: Dp, modifier: Modifier, content: @Composable () -> Unit) {
@@ -122,14 +121,16 @@ private fun DealtGrid(columns: Int, height: Dp, modifier: Modifier, content: @Co
         val tallest = swatches.maxOf(Placeable::height)
         val spare = (height.roundToPx() - tallest * rows) / (rows - 1).coerceAtLeast(1)
         val rowHeight = tallest + spare.coerceIn(gap, WidestGap.roundToPx())
-        layout(constraints.maxWidth, rowHeight * rows - (rowHeight - tallest)) {
+        val total = rowHeight * rows - (rowHeight - tallest)
+        val pile = Offset(constraints.maxWidth / 2f, minOf(total, height.roundToPx()) / 2f)
+        layout(constraints.maxWidth, total) {
             swatches.forEachIndexed { index, swatch ->
                 val x = index % columns * (cell + gap) + (cell - swatch.width) / 2
                 val y = index / columns * rowHeight
                 swatch.placeWithLayer(x, y) {
                     val away = 1f - entranceProgress(clock(), index)
-                    translationX = (constraints.maxWidth / 2f - x - swatch.width / 2f) * away
-                    translationY = -(y + rowHeight) * away
+                    translationX = (pile.x - x - swatch.width / 2f) * away
+                    translationY = (pile.y - y - swatch.height / 2f) * away
                     rotationZ = DEAL_DEGREES * away * if (index % 2 == 0) 1f else -1f
                     alpha = ((1f - away) * 3f).coerceAtMost(1f)
                 }
@@ -168,14 +169,12 @@ private fun Swatch(destination: Destination, side: Dp, closeness: () -> Float, o
         ) {
             FoldedPaper(destination.figure, Modifier.size(side * FIGURE_SHARE), colors.turnedOver())
         }
-        Text(
+        FittingText(
             text = destination.title,
-            modifier = Modifier.height(CaptionHeight).fillMaxWidth().wrapContentHeight(Alignment.Bottom),
             style = Orime.type.small,
+            modifier = Modifier.height(CaptionHeight).fillMaxWidth().wrapContentHeight(Alignment.Bottom),
             textAlign = TextAlign.Center,
             maxLines = 1,
-            overflow = TextOverflow.Visible,
-            softWrap = false,
         )
     }
 }

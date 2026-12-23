@@ -11,6 +11,8 @@ import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -85,6 +87,16 @@ class KitchenScreenTest {
         assertTrue(onNodeWithText("08:00").getUnclippedBoundsInRoot().bottom <= 425.dp)
         assertTrue(onNodeWithText("Halve and score").getUnclippedBoundsInRoot().bottom <= 425.dp)
         listOf("Start timer", "Next step").forEach { assertTrue(onNodeWithText(it).getUnclippedBoundsInRoot().top >= 425.dp) }
+    }
+
+    @Test
+    fun `on a flip phone every button of a step lies clear of the dock`() = runOrime(TestWindow.FlipTabletop, Destination.Kitchen) {
+        val dock = onNode(hasText("Pack") and hasClickAction()).getUnclippedBoundsInRoot().top
+
+        listOf("Start timer", "Next step", "Back").forEach { button ->
+            val bottom = onNodeWithText(button).getUnclippedBoundsInRoot().bottom
+            assertTrue("$button ends at $bottom, the dock starts at $dock", bottom <= dock - 10.dp)
+        }
     }
 
     @Test

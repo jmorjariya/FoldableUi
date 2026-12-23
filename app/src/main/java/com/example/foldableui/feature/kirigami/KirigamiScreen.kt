@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.example.foldableui.R
 import com.example.foldableui.app.StatusBarOver
 import com.example.foldableui.ui.components.DogEarShape
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.FoldTabs
 import com.example.foldableui.ui.components.PaperIconButton
 import com.example.foldableui.ui.components.PleatSlider
@@ -104,7 +105,7 @@ private fun OpenedPage(kirigami: KirigamiState) {
 @Composable
 private fun SheetTitle(kirigami: KirigamiState) {
     Column(Modifier.unfoldIn(1)) {
-        Replacing(kirigami.design.name) { Text(it, Modifier.semantics { heading() }, style = Orime.type.title) }
+        Replacing(kirigami.design.name) { FittingText(it, Orime.type.title, Modifier.semantics { heading() }) }
         Replacing(kirigami.design.summary) { Text(it, color = Orime.sheet.onGroundSoft, style = Orime.type.label) }
     }
 }
@@ -122,7 +123,7 @@ private fun OpenControl(kirigami: KirigamiState) {
             onClick = {
                 folding?.cancel()
                 folding = scope.launch {
-                    animate(kirigami.open, target, 0f, tween(OPEN_MILLIS, easing = FastOutSlowInEasing)) { value, _ -> kirigami.open = value }
+                    animate(kirigami.open, target, 0f, tween(OPEN_MILLIS, easing = FastOutSlowInEasing)) { value, _ -> kirigami.pullOpen(value) }
                 }
             },
             container = Orime.sheet.line,
@@ -131,7 +132,7 @@ private fun OpenControl(kirigami: KirigamiState) {
             value = kirigami.open,
             onValueChange = {
                 folding?.cancel()
-                kirigami.open = it
+                kirigami.pullOpen(it)
             },
             label = "Opened",
             modifier = Modifier.weight(1f),

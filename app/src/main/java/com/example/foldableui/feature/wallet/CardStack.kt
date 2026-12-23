@@ -26,6 +26,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -49,6 +50,7 @@ import com.example.foldableui.ui.theme.SheetColors
 /** How much of a card shows above the one in front of it: its name and what is on it. */
 private val Peek = 60.dp
 private val CardHeight = 176.dp
+private val FigureSize = 96.dp
 
 /** The cards one behind the other, like the pockets of a folded paper case. Tapping one brings it to the front. */
 @Composable
@@ -98,7 +100,7 @@ private fun PurseCard(purse: Purse, held: Int, isInFront: Boolean, onChoose: () 
         Box(
             modifier
                 .fillMaxWidth()
-                .selectable(isInFront, onClick = onChoose)
+                .selectable(isInFront, role = Role.RadioButton, onClick = onChoose)
                 .semantics { contentDescription = "${purse.label}, ${held.yen()}" }
                 .paperShadow()
                 .clip(CardShape)
@@ -110,14 +112,14 @@ private fun PurseCard(purse: Purse, held: Int, isInFront: Boolean, onChoose: () 
                 RollingText(held.yen(), Orime.type.title)
             }
             Row(
-                Modifier.align(Alignment.BottomStart).padding(bottom = 18.dp).clearAndSetSemantics {},
+                Modifier.align(Alignment.BottomStart).padding(end = FigureSize, bottom = 18.dp).clearAndSetSemantics {},
                 Arrangement.spacedBy(8.dp),
                 Alignment.CenterVertically,
             ) {
                 Icon(painterResource(look.icon), contentDescription = null, Modifier.size(22.dp))
                 Text(purse.detail, style = Orime.type.label)
             }
-            FoldedPaper(look.figure, Modifier.align(Alignment.BottomEnd).padding(bottom = 12.dp).size(96.dp), look.figurePaper)
+            FoldedPaper(look.figure, Modifier.align(Alignment.BottomEnd).padding(bottom = 12.dp).size(FigureSize), look.figurePaper)
         }
     }
 }

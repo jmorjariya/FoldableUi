@@ -76,8 +76,23 @@ private val ScissorsSize = 26.dp
 /** Which way the scissors of the icon point, in degrees from upright. */
 private const val ICON_TURN = 90f
 
+/** Where a screen reader punches its holes, one after the other: along the middle of the packet first, and then beside it. */
+private val holes = listOf(0.5f, 0.25f, 0.75f).flatMap { across -> listOf(0.6f, 0.4f, 0.8f, 0.5f, 0.7f).map { Offset(across, it) } }
+
 /** Part of a layer: whatever paper there is inside the [outline]. */
 private class Piece(val paper: PaperPicture, val outline: Path)
+
+/** The folded paper as it lies on the table with its tip at [tip]. Finds the cuts that take some of it away. */
+private class Packet(private val wedge: Wedge, private val cuts: List<Cut>, private val tip: Offset, private val radius: Float) {
+
+    fun cutAt(points: List<Offset>, isTap: Boolean): Cut? {
+        val places = points.map { wedge.pointAt((it - tip) / radius) }
+        val cut = if (isTap) punch(places.first(), wedge) else cutAlong(places, wedge)
+        return cut?.takeIf { it.removesPaper(cuts, wedge) }
+    }
+
+    fun nextHole(): Cut? = holes.map { punch(it, wedge) }.firstOrNull { it.removesPaper(cuts, wedge) }
+}
 
 /** The piece that has just been cut out, on its way down. */
 @Stable
@@ -94,7 +109,7 @@ private class Scrap {
     }
 }
 
-/** The folded packet with its tip at the bottom. Dragging around a piece cuts it out, and a tap punches a hole. */
+/** The folded packet with its tip at the bottom. Dragging around a piece cuts it out, a straight line leaves a slit, and a tap punches a hole. */
 @Composable
 internal fun CuttingTable(kirigami: KirigamiState, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
@@ -112,16 +127,12 @@ internal fun CuttingTable(kirigami: KirigamiState, modifier: Modifier = Modifier
         val radius = min(tip.y - margin / 2, (constraints.maxWidth / 2f - margin) / sin(wedge.angle / 2)).coerceAtLeast(1f)
         val cuts = kirigami.design.cuts
         val paper = remember(cuts, wedge, radius) { PaperPicture(wedge, cuts, radius) }
-        fun take(cut: Cut) {
-            if (!cut.removesPaper(cuts, wedge)) return
+        val packet = remember(paper, tip) { Packet(wedge, cuts, tip, radius) }
+        val take = { cut: Cut ->
             haptics.performHapticFeedback(HapticFeedbackType.Confirm)
             kirigami.cut(cut)
             scope.launch { scrap.drop(Piece(paper, outlineOf(cut, wedge, radius))) }
-        }
-        fun finish(points: List<Offset>, isTap: Boolean) {
-            val places = points.map { wedge.pointAt((it - tip) / radius) }
-            val cut = if (isTap) punch(places.first(), wedge) else cutAlong(places, wedge)
-            cut?.let(::take)
+            Unit
         }
         PaperShadow(Modifier.fillMaxSize(), height = 9.dp) { translate(tip.x, tip.y) { drawPaper(paper, sheet.shadow) } }
         Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
@@ -130,10 +141,14 @@ internal fun CuttingTable(kirigami: KirigamiState, modifier: Modifier = Modifier
         Canvas(
             Modifier
                 .fillMaxSize()
-                .cutting(onStroke = { stroke = it }, onFinish = ::finish)
+                .cutting(onStroke = { stroke = it }, onFinish = { points, isTap -> packet.cutAt(points, isTap)?.let(take) })
                 .semantics {
                     contentDescription = "Folded paper"
-                    onClick("Punch a hole in the middle") { take(punch(Offset(0.5f, 0.6f), wedge)); true }
+                    onClick("Punch a hole") {
+                        val hole = packet.nextHole()
+                        hole?.let(take)
+                        hole != null
+                    }
                 },
         ) {
             translate(tip.x, tip.y) { scrap.piece?.let { drawScrap(it, scrap.fall.value, sheet) } }

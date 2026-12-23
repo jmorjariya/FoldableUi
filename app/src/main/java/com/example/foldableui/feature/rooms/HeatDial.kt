@@ -52,7 +52,7 @@ import kotlin.math.sin
 
 private const val HALF_CIRCLE = PI.toFloat()
 private val STEPS = HEAT.last - HEAT.first
-private val DialHeight = 128.dp
+private val DialHeight = 112.dp
 
 /** Where the pennants hang, as a share of the dial's radius, and how long they are. */
 private const val STRING = 0.72f

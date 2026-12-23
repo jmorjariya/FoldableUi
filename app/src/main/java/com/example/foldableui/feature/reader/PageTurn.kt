@@ -25,6 +25,9 @@ internal class PageTurn(
 ) {
     private val leaf = Animatable(0f)
 
+    /** The side on which a leaf in the air is going to land. */
+    private var landing = 0
+
     val turned: Float get() = leaf.value
 
     fun drag(by: Float) {
@@ -35,13 +38,13 @@ internal class PageTurn(
 
     /** Lets go: a flick carries the leaf over, otherwise it falls to the nearer side. */
     fun letGo(flick: Int) {
-        val target = when {
-            abs(leaf.value) <= STUCK && !canTurn(leaf.value.sign.toInt()) -> 0f
-            flick != 0 && flick == leaf.value.sign.toInt() -> flick.toFloat()
-            else -> leaf.value.roundToInt().toFloat()
+        landing = when {
+            abs(leaf.value) <= STUCK && !canTurn(leaf.value.sign.toInt()) -> 0
+            flick != 0 && flick == leaf.value.sign.toInt() -> flick
+            else -> leaf.value.roundToInt()
         }
         scope.launch {
-            leaf.animateTo(target, Motion.settle())
+            leaf.animateTo(landing.toFloat(), Motion.settle())
             finish()
         }
     }
@@ -49,8 +52,9 @@ internal class PageTurn(
     fun turn(direction: Int) {
         scope.launch {
             // A second tap while a leaf is still in the air puts that one down first.
-            if (leaf.value != 0f) finish(leaf.value.sign.toInt())
+            if (leaf.value != 0f) finish()
             if (canTurn(direction)) {
+                landing = direction
                 leaf.animateTo(direction.toFloat(), tween(TURN_MILLIS, easing = FastOutSlowInEasing))
                 finish()
             } else {
@@ -60,7 +64,9 @@ internal class PageTurn(
         }
     }
 
-    private suspend fun finish(direction: Int = leaf.value.roundToInt()) {
+    private suspend fun finish() {
+        val direction = landing
+        landing = 0
         if (direction != 0 && canTurn(direction)) onTurned(direction)
         leaf.snapTo(0f)
     }

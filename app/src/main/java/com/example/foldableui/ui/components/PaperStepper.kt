@@ -16,7 +16,10 @@ import com.example.foldableui.R
 import com.example.foldableui.ui.theme.ControlShape
 import com.example.foldableui.ui.theme.Orime
 
-/** Counts up and down by [step] within [range]. The number sits in a fixed space between the buttons. */
+/**
+ * Counts up and down by [step] within [range]. The number sits between the buttons in a space that would fit
+ * the [widest] one, however large the letters are.
+ */
 @Composable
 fun PaperStepper(
     value: Int,
@@ -26,6 +29,7 @@ fun PaperStepper(
     modifier: Modifier = Modifier,
     step: Int = 1,
     valueWidth: Dp = 44.dp,
+    widest: String = range.last.toString(),
     format: (Int) -> String = Int::toString,
 ) {
     val haptics = LocalHapticFeedback.current
@@ -36,7 +40,10 @@ fun PaperStepper(
     }
     Row(modifier.clip(ControlShape).background(Orime.sheet.line), verticalAlignment = Alignment.CenterVertically) {
         PaperIconButton(R.drawable.ic_remove, "Decrease $name", { change(-step) }, enabled = value > range.first)
-        Box(Modifier.widthIn(min = valueWidth), Alignment.Center) { RollingText(format(value), Orime.type.heading) }
+        Box(Modifier.widthIn(min = valueWidth), Alignment.Center) {
+            Box(Modifier.onlyRoom()) { RollingText(widest, Orime.type.heading) }
+            RollingText(format(value), Orime.type.heading)
+        }
         PaperIconButton(R.drawable.ic_add, "Increase $name", { change(step) }, enabled = value < range.last)
     }
 }

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -28,7 +27,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.ui.motion.Motion
@@ -68,7 +66,7 @@ fun FoldTabs(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modi
                     .padding(horizontal = 8.dp, vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(option, color = color, style = Orime.type.label, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                FittingText(option, Orime.type.label, color = color, textAlign = TextAlign.Center, maxLines = 1)
             }
         }
     }
@@ -90,7 +88,7 @@ fun PaperChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Mo
             .padding(horizontal = 16.dp, vertical = 9.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = ink, style = Orime.type.label, maxLines = 1)
+        FittingText(text, Orime.type.label, color = ink, maxLines = 1)
     }
 }
 

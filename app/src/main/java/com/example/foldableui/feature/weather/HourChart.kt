@@ -4,10 +4,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -25,10 +23,14 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.example.foldableui.day.clock
 import com.example.foldableui.day.timeAt
+import com.example.foldableui.ui.components.CapFontScale
+import com.example.foldableui.ui.components.FittingText
+import com.example.foldableui.ui.components.TitleLine
 import com.example.foldableui.ui.components.slideAlong
 import com.example.foldableui.ui.motion.LocalEntrance
 import com.example.foldableui.ui.motion.Motion
@@ -37,6 +39,8 @@ import com.example.foldableui.ui.theme.SheetColors
 
 private val ChartHeight = 128.dp
 private const val HOURS_BETWEEN_LABELS = 4
+private val LabelGap = 6.dp
+private const val MAX_LABEL_SCALE = 1.5f
 
 /** Room over the warmest hour for the number at the marker, and under the coldest so that it is never flat. */
 private const val HEADROOM = 0.24f
@@ -53,10 +57,7 @@ internal fun HourChart(weather: WeatherState, modifier: Modifier = Modifier) {
     val haptics = LocalHapticFeedback.current
     val forecast = weather.forecast
     Column(modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp)) {
-        Row {
-            Text("Hour by hour", Modifier.weight(1f).alignByBaseline(), style = Orime.type.title)
-            Text("High ${forecast.high}°, low ${forecast.low}°", Modifier.alignByBaseline(), sheet.onGroundSoft, style = Orime.type.label)
-        }
+        TitleLine("Hour by hour", "High ${forecast.high}°, low ${forecast.low}°", Orime.type.title, detailColor = sheet.onGroundSoft)
         val time = timeAt(weather.minute.toInt()).clock()
         Ridge(
             weather,
@@ -66,19 +67,21 @@ internal fun HourChart(weather: WeatherState, modifier: Modifier = Modifier) {
                 if (weather.minute.toInt() / 60 != hour) haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
             },
         )
-        HourLabels()
+        CapFontScale(MAX_LABEL_SCALE) { HourLabels() }
     }
 }
 
-/** Every label is centred under its hour, except at both ends, where it has to stay on the page. */
+/** Every label is centred under its hour, except at both ends, where it has to stay on the page. None reaches into the next. */
 @Composable
 private fun HourLabels() {
     val ink = Orime.sheet.onGroundSoft
     Layout(
-        content = { HOURS_SHOWN.step(HOURS_BETWEEN_LABELS).forEach { Text("$it:00", color = ink, style = Orime.type.small) } },
+        content = { HOURS_SHOWN.step(HOURS_BETWEEN_LABELS).forEach { FittingText("$it:00", Orime.type.small, color = ink, maxLines = 1) } },
         modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
     ) { texts, constraints ->
-        val labels = texts.map { it.measure(constraints.copy(minWidth = 0)) }
+        // The last label moves in by half its width, towards the one before it.
+        val widest = (constraints.maxWidth / texts.lastIndex - LabelGap.roundToPx()) * 2 / 3
+        val labels = texts.map { it.measure(Constraints(maxWidth = widest)) }
         layout(constraints.maxWidth, labels.maxOf { it.height }) {
             labels.forEachIndexed { index, label ->
                 val middle = constraints.maxWidth * index / labels.lastIndex

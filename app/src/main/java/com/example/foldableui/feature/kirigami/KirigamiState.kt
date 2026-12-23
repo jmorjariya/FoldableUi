@@ -5,8 +5,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.example.foldableui.ui.fold.foldForHinge
+import com.example.foldableui.ui.fold.openForHinge
 import com.example.foldableui.ui.theme.Sheet
+import kotlin.math.abs
+
+/** Degrees that a hinge moves by itself, while somebody taps on one half of the device. */
+private const val TREMBLE = 4f
 
 /** The sheet being cut, everything that can be undone, and how far the sheet is open. */
 @Stable
@@ -23,8 +27,12 @@ class KirigamiState {
 
     /** From a folded packet (0) to a sheet that lies flat (1). */
     var open by mutableFloatStateOf(1f)
+        private set
     var sheet by mutableStateOf(Sheet.Violet)
-    private var lastAngle: Float? = null
+
+    /** The last reading of the hinge, and where it stood when it was last left alone. Null while it moves the paper. */
+    private var angle: Float? = null
+    private var rest: Float? = null
 
     internal fun cut(cut: Cut) = change(design.copy(name = "Your own cut", cuts = design.cuts + cut))
 
@@ -53,11 +61,19 @@ class KirigamiState {
         design = after
     }
 
-    /** Opens and closes the paper along with the device, from the moment its hinge begins to move. */
+    /** Opens the sheet by hand. It stays that way until the hinge really moves. */
+    fun pullOpen(share: Float) {
+        open = share
+        rest = angle
+    }
+
+    /** Opens and closes the paper along with the device, from the moment its hinge does more than tremble. */
     fun bend(degrees: Float) {
-        val hasMoved = lastAngle != null && lastAngle != degrees
-        lastAngle = degrees
-        if (hasMoved) open = 1f - foldForHinge(degrees)
+        if (angle == null) rest = degrees
+        angle = degrees
+        if (rest?.let { abs(degrees - it) < TREMBLE } == true) return
+        rest = null
+        open = openForHinge(degrees)
     }
 
     private fun change(next: Design) {

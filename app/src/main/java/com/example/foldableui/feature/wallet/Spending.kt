@@ -21,8 +21,10 @@ import androidx.compose.ui.unit.dp
 import com.example.foldableui.day.Day
 import com.example.foldableui.day.long
 import com.example.foldableui.day.yen
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.Meter
 import com.example.foldableui.ui.components.RollingText
+import com.example.foldableui.ui.components.onlyRoom
 import com.example.foldableui.ui.motion.Replacing
 import com.example.foldableui.ui.motion.ScreenEntrance
 import com.example.foldableui.ui.motion.unfoldIn
@@ -40,7 +42,10 @@ internal fun LeftToday(wallet: WalletState, modifier: Modifier = Modifier) {
     }
 }
 
-/** Everything paid on the day chosen in the chart. A new list unfolds row by row each time. */
+/**
+ * Everything paid on the day chosen in the chart. A new list unfolds row by row each time, in the
+ * room that the longest one needs, so that nothing below it moves.
+ */
 @Composable
 internal fun PaymentList(wallet: WalletState, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth()) {
@@ -48,15 +53,18 @@ internal fun PaymentList(wallet: WalletState, modifier: Modifier = Modifier) {
             Replacing(wallet.day.long(), Modifier.weight(1f)) { Text(it, Modifier.fillMaxWidth(), style = Orime.type.heading) }
             RollingText(wallet.spentOn(wallet.day).yen(), Orime.type.heading)
         }
-        key(wallet.day) {
-            ScreenEntrance { Payments(wallet.paymentsOn(wallet.day)) }
+        Box {
+            wallet.week.forEach { Payments(wallet.paymentsOn(it), Modifier.onlyRoom()) }
+            key(wallet.day) {
+                ScreenEntrance { Payments(wallet.paymentsOn(wallet.day)) }
+            }
         }
     }
 }
 
 @Composable
-private fun Payments(payments: List<Payment>) {
-    Column(Modifier.padding(top = 6.dp)) {
+private fun Payments(payments: List<Payment>, modifier: Modifier = Modifier) {
+    Column(modifier.padding(top = 6.dp)) {
         payments.forEachIndexed { index, payment -> PaymentRow(payment, Modifier.unfoldIn(index)) }
     }
 }
@@ -73,7 +81,7 @@ private fun PaymentRow(payment: Payment, modifier: Modifier) {
             Icon(painterResource(payment.kind.icon), contentDescription = null, Modifier.size(22.dp), tint = sheet.mark)
         }
         Column(Modifier.weight(1f)) {
-            Text(payment.title, style = Orime.type.heading)
+            FittingText(payment.title, Orime.type.heading)
             Text(payment.from.label, color = sheet.onGroundSoft, style = Orime.type.label)
         }
         Text(payment.amount.yen(), style = Orime.type.heading)

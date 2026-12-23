@@ -8,6 +8,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -71,6 +72,30 @@ class CalendarScreenTest {
     }
 
     @Test
+    fun `no month has a name that moves the arrows, however large the letters`() =
+        runOrime(TestWindow.NarrowCover, Destination.Calendar, fontScale = 2f) {
+            fun places() = listOf("Next month", "Previous month").map { onNodeWithContentDescription(it).getUnclippedBoundsInRoot() }
+            val before = places()
+
+            repeat(12) {
+                onNodeWithContentDescription("Next month").performClick()
+                waitForIdle()
+                assertEquals(before, places())
+            }
+        }
+
+    @Test
+    fun `large letters put the time over the name of an event, not beside it`() =
+        runOrime(TestWindow.Unfolded, Destination.Calendar, fontScale = 1.5f) {
+            val time = onNodeWithText("7:00 to 9:30").getUnclippedBoundsInRoot()
+
+            val name = onNodeWithText("Fushimi Inari").getUnclippedBoundsInRoot()
+
+            assertEquals(time.left, name.left)
+            assertTrue("The name starts at ${name.top}, the time ends at ${time.bottom}", name.top >= time.bottom)
+        }
+
+    @Test
     fun `an event added here is on Today as well, until it is taken back`() = runOrime(TestWindow.GalaxyS26Ultra, Destination.Calendar) {
         onNodeWithContentDescription("Add an event").performScrollTo().performClick()
         name().performTextInput("Buy stamps")
@@ -90,6 +115,30 @@ class CalendarScreenTest {
         onNode(hasText("Undo") and hasClickAction()).performClick()
 
         day("Thursday 19 November, 5 events").assertExists()
+    }
+
+    @Test
+    fun `the notice about a new event keeps off the crease`() = runOrime(TestWindow.Unfolded, Destination.Calendar) {
+        onNodeWithContentDescription("Add an event").performClick()
+        add()
+
+        assertTrue(onNodeWithText("Undo").getUnclippedBoundsInRoot().right <= 426.dp)
+    }
+
+    @Test
+    fun `nothing moves while an event is being added`() = runOrime(TestWindow.Unfolded, Destination.Calendar) {
+        onNodeWithContentDescription("Add an event").performClick()
+        fun places() = (listOf("Close without adding", "Next month", "Increase start", "Decrease length").map(::onNodeWithContentDescription) +
+            onNode(hasText("Add to the day") and hasClickAction())).map { it.getUnclippedBoundsInRoot() }
+        val before = places()
+
+        mainClock.autoAdvance = false
+        onNode(hasText("Add to the day") and hasClickAction()).performClick()
+        repeat(20) {
+            mainClock.advanceTimeBy(100)
+            assertEquals(before, places())
+            onNodeWithContentDescription("Close without adding").assertIsNotEnabled()
+        }
     }
 
     @Test

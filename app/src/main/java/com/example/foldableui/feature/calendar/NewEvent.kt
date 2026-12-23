@@ -34,6 +34,8 @@ import com.example.foldableui.day.clock
 import com.example.foldableui.day.long
 import com.example.foldableui.day.minutesAt
 import com.example.foldableui.day.timeAt
+import com.example.foldableui.ui.components.ActionPhase
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.PagePanel
 import com.example.foldableui.ui.components.PaperButton
 import com.example.foldableui.ui.components.PaperField
@@ -53,7 +55,7 @@ private const val KINDS_IN_ROW = 4
 /** The sheet a new event is written on. Nothing on it moves, whatever is chosen or while it is being added. */
 @Composable
 internal fun NewEvent(calendar: CalendarState, draft: EventDraft, onAdd: () -> Unit) {
-    PagePanel(Modifier.background(Orime.sheet.ground)) {
+    PagePanel(background = Modifier.background(Orime.sheet.ground)) {
         if (hasWidePages) {
             WideColumns(
                 first = { Page(Modifier.keepClearOfKeyboard()) { What(calendar, draft) } },
@@ -72,12 +74,12 @@ internal fun NewEvent(calendar: CalendarState, draft: EventDraft, onAdd: () -> U
 private fun What(calendar: CalendarState, draft: EventDraft) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("New event", style = Orime.type.title)
+            FittingText("New event", Orime.type.title)
             Text(draft.date.long(), color = Orime.sheet.onGroundSoft, style = Orime.type.body)
         }
-        PaperIconButton(R.drawable.ic_close, "Close without adding", calendar::close)
+        PaperIconButton(R.drawable.ic_close, "Close without adding", calendar::close, enabled = calendar.adding.phase == ActionPhase.Idle)
     }
-    PaperField(calendar.name, "What is it called?", Modifier.fillMaxWidth())
+    PaperField(calendar.name, "What is it called?", Modifier.fillMaxWidth(), isLocked = calendar.adding.phase != ActionPhase.Idle)
     Column(Modifier.selectableGroup(), Arrangement.spacedBy(6.dp)) {
         EventKind.entries.chunked(KINDS_IN_ROW).forEach { row ->
             KindRow(row, draft.kind) { kind -> calendar.change { copy(kind = kind) } }
@@ -122,6 +124,7 @@ private fun WhenAndAdd(calendar: CalendarState, draft: EventDraft, onAdd: () -> 
             label = "Start",
             step = EventDraft.QUARTER,
             valueWidth = 62.dp,
+            widest = "00:00",
             format = { timeAt(it).clock() },
         )
     }
@@ -133,6 +136,7 @@ private fun WhenAndAdd(calendar: CalendarState, draft: EventDraft, onAdd: () -> 
             label = "Length",
             step = EventDraft.QUARTER,
             valueWidth = 62.dp,
+            widest = "00:00",
             format = Int::asClock,
         )
     }

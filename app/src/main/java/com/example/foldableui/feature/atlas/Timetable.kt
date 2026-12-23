@@ -35,10 +35,10 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.day.clock
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.paperShadow
 import com.example.foldableui.ui.motion.Motion
 import com.example.foldableui.ui.motion.unfoldIn
@@ -123,9 +123,9 @@ private fun StopRow(stop: Stop, isChosen: Boolean, onChoose: () -> Unit, modifie
     ) {
         FoldedPaper(stop.figure, Modifier.size(FigureSize), stop.sheet.colors(sheet.isDark))
         Column(Modifier.weight(1f)) {
-            Text(stop.title, style = Orime.type.heading, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            FittingText(stop.title, Orime.type.heading)
             val until = stop.event?.let { "${it.place}, until ${it.end.clock()}" } ?: "Where the day begins"
-            Text(until, color = sheet.onGroundSoft, style = Orime.type.label)
+            FittingText(until, Orime.type.label, color = sheet.onGroundSoft)
         }
         stop.event?.let { Text(it.start.clock(), style = Orime.type.heading) }
     }

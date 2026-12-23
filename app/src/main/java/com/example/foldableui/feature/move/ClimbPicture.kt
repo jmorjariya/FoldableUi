@@ -81,7 +81,7 @@ internal fun ClimbPicture(move: MoveState, modifier: Modifier = Modifier) {
                 val foot = scene.ridge(now)
                 val hop = (abs(move.share - now) / SLOWING).coerceAtMost(1f) * abs(sin(now * HOPS * PI.toFloat())) * HopHeight.toPx()
                 transformOrigin = TransformOrigin(0.5f, 1f)
-                translationX = foot.x - size.width / 2
+                translationX = (foot.x - size.width / 2).coerceAtMost(scene.size.width - size.width).coerceAtLeast(0f)
                 translationY = foot.y - size.height - hop
                 rotationZ = scene.slope(now) * DEGREES * LEAN
             },

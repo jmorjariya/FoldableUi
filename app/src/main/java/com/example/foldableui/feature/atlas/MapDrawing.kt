@@ -2,6 +2,7 @@ package com.example.foldableui.feature.atlas
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
@@ -17,6 +18,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import com.example.foldableui.ui.theme.Sheet
 import com.example.foldableui.ui.theme.SheetColors
 import kotlin.math.PI
@@ -177,14 +179,15 @@ internal class MapDrawing(
         drawLine(colors.shade, from + beside, from + along + beside, width, alpha = 0.12f)
     }
 
-    fun names(names: List<Pair<MapName, TextLayoutResult>>) {
+    /** Prints the [names], except for those that would lie under the clock in the [statusBar]. */
+    fun names(names: List<Pair<MapName, TextLayoutResult>>, statusBar: Float) {
         val shown = ((camera.scale / scope.density - NAMES_FROM) / (NAMES_FULL - NAMES_FROM)).coerceIn(0f, 1f)
         if (shown == 0f) return
         names.forEach { (name, text) ->
             val at = camera.project(name.at, port)
-            scope.rotate(name.degrees, at) {
-                drawText(text, colors.ink, at - Offset(text.size.width / 2f, text.size.height / 2f), alpha = 0.62f * shown)
-            }
+            val size = text.size.toSize()
+            val ink = shown * name.shareShown(at.y, size, statusBar)
+            scope.rotate(name.degrees, at) { drawText(text, colors.ink, at - size.center, alpha = 0.62f * ink) }
         }
     }
 

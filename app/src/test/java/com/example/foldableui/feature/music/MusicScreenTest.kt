@@ -1,9 +1,11 @@
 package com.example.foldableui.feature.music
 
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -19,6 +21,7 @@ import com.example.foldableui.app.Destination
 import com.example.foldableui.testing.TestWindow
 import com.example.foldableui.testing.runOrime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -65,6 +68,19 @@ class MusicScreenTest {
     fun `on a tabletop the artwork stands up and the controls lie below the crease`() = runOrime(TestWindow.Tabletop, Destination.Music) {
         assertTrue(artwork().getUnclippedBoundsInRoot().bottom <= 425.dp)
         assertTrue(play().getUnclippedBoundsInRoot().top >= 425.dp)
+    }
+
+    @Test
+    fun `shuffle and repeat show that they are on by more than a colour`() = runOrime(TestWindow.GalaxyS26Ultra, Destination.Music) {
+        listOf("Shuffle", "Repeat").forEach { label ->
+            fun besideTheIcon() = onNodeWithContentDescription(label).captureToImage().toPixelMap().let { it[it.width / 8, it.height / 2] }
+            val off = besideTheIcon()
+
+            onNodeWithContentDescription(label).performClick()
+            waitForIdle()
+
+            assertNotEquals(label, off, besideTheIcon())
+        }
     }
 
     @Test

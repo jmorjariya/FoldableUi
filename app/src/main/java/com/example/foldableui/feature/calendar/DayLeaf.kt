@@ -19,11 +19,13 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.day.Event
 import com.example.foldableui.day.EventKind
 import com.example.foldableui.day.long
 import com.example.foldableui.day.minutesAt
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.motion.LeafPad
 import com.example.foldableui.ui.paper.Creases
 import com.example.foldableui.ui.paper.Figures
@@ -40,6 +42,9 @@ private const val LEAVES_BELOW = 2
 private val HoleRadius = 5.dp
 private val LargestFigure = 200.dp
 
+/** What the words beside the figure take up with letters of the usual size. */
+private val WordsWidth = 120.dp
+
 /** A pad with one leaf for every day of the year. Choosing another day turns the leaves up to it. */
 @Composable
 internal fun DayPad(calendar: CalendarState, fillsPage: Boolean, modifier: Modifier = Modifier) {
@@ -55,12 +60,12 @@ private fun DayLeaf(date: LocalDate, events: List<Event>, modifier: Modifier) {
     CompositionLocalProvider(LocalContentColor provides sheet.onFront) {
         Box(modifier.clip(CardShape).creased(sheet.front, Creases.Slant).punched()) {
             // Fits into whatever height the text beside it needs, or the page gives.
-            Box(Modifier.matchParentSize().padding(start = 120.dp, end = 18.dp, top = 26.dp, bottom = 14.dp), Alignment.BottomEnd) {
+            Box(Modifier.matchParentSize().padding(start = WordsWidth * LocalDensity.current.fontScale, end = 18.dp, top = 26.dp, bottom = 14.dp), Alignment.BottomEnd) {
                 val figure = events.mainKind()?.figure ?: Figures.FortuneTeller
                 FoldedPaper(figure, Modifier.sizeIn(maxWidth = LargestFigure, maxHeight = LargestFigure).aspectRatio(1f), sheet.turnedOver())
             }
             Column(Modifier.padding(start = 20.dp, top = 20.dp, bottom = 16.dp)) {
-                Text("${date.dayOfMonth}", style = Orime.type.hero)
+                FittingText("${date.dayOfMonth}", Orime.type.hero)
                 Text(date.long().substringBefore(' '), style = Orime.type.heading)
                 Text(countOf(events), style = Orime.type.label)
             }

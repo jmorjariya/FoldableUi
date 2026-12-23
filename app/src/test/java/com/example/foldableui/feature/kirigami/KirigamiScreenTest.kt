@@ -25,6 +25,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.foldableui.app.Destination
@@ -66,6 +67,15 @@ class KirigamiScreenTest {
     }
 
     @Test
+    fun `a straight stroke across the paper cuts it as well`() = runOrime(TestWindow.GalaxyS26Ultra, Destination.Kirigami) {
+        assertCuts(7)
+
+        paper().performTouchInput { swipe(Offset(0f, height * 0.62f), Offset(width.toFloat(), height * 0.55f), durationMillis = 400) }
+
+        assertCuts(8)
+    }
+
+    @Test
     fun `a tap punches a hole in the paper but not in the air`() = runOrime(TestWindow.GalaxyS26Ultra, Destination.Kirigami) {
         onNodeWithContentDescription("New sheet").performClick()
         onNodeWithText("12 layers, not cut yet").assertIsDisplayed()
@@ -75,6 +85,15 @@ class KirigamiScreenTest {
 
         paper().performTouchInput { click(Offset(centerX, height * 0.4f)) }
         onNodeWithText("12 layers, 1 cut").assertIsDisplayed()
+    }
+
+    @Test
+    fun `every press of a screen reader punches another hole`() = runOrime(TestWindow.GalaxyS26Ultra, Destination.Kirigami) {
+        onNodeWithContentDescription("New sheet").performClick()
+
+        repeat(3) { paper().performSemanticsAction(SemanticsActions.OnClick) }
+
+        onNodeWithText("12 layers, 3 cuts").assertIsDisplayed()
     }
 
     @Test
@@ -162,5 +181,17 @@ class KirigamiScreenTest {
             assertCuts(cutsAtFirst + 1)
             onNodeWithText("Your own cut").assertIsDisplayed()
         }
+    }
+
+    @Test
+    fun `where there is a hole already, nothing is left to punch`() = runOrime(TestWindow.GalaxyS26Ultra, Destination.Kirigami) {
+        onNodeWithContentDescription("New sheet").performClick()
+
+        repeat(2) {
+            paper().performTouchInput { click(Offset(centerX, height * 0.4f)) }
+            waitForIdle()
+        }
+
+        onNodeWithText("12 layers, 1 cut").assertIsDisplayed()
     }
 }

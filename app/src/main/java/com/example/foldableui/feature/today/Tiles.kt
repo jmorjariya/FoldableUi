@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -29,6 +31,7 @@ import com.example.foldableui.R
 import com.example.foldableui.app.Destination
 import com.example.foldableui.day.grouped
 import com.example.foldableui.day.yen
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.Meter
 import com.example.foldableui.ui.components.OpenableCard
 import com.example.foldableui.ui.components.PaperIconToggle
@@ -130,7 +133,7 @@ private fun TwoTiles(modifier: Modifier, content: @Composable RowScope.() -> Uni
 @Composable
 private fun WeatherTile(glance: Glance, onOpen: (Destination) -> Unit, modifier: Modifier) {
     ColouredTile(Destination.Weather, onOpen, modifier) {
-        Text("${glance.temperature}°", style = Orime.type.hero)
+        FittingText("${glance.temperature}°", Orime.type.hero)
         Text(glance.sky, style = Orime.type.label)
     }
 }
@@ -138,10 +141,7 @@ private fun WeatherTile(glance: Glance, onOpen: (Destination) -> Unit, modifier:
 @Composable
 private fun MusicTile(glance: Glance, onOpen: (Destination) -> Unit, onPlay: (Boolean) -> Unit, modifier: Modifier) {
     val colors = Destination.Music.sheet.colors(Orime.paper.isDark)
-    ColouredTile(Destination.Music, onOpen, modifier, turn = rememberTurning(glance.isPlaying)) {
-        Text(glance.track, Modifier.padding(end = 20.dp), style = Orime.type.title)
-        Text(glance.artist, style = Orime.type.small)
-        Spacer(Modifier.weight(1f))
+    val play = @Composable {
         PaperIconToggle(
             checked = glance.isPlaying,
             onCheckedChange = onPlay,
@@ -152,6 +152,10 @@ private fun MusicTile(glance: Glance, onOpen: (Destination) -> Unit, onPlay: (Bo
             tint = colors.onBack,
             checkedTint = colors.onBack,
         )
+    }
+    ColouredTile(Destination.Music, onOpen, modifier, turn = rememberTurning(glance.isPlaying), action = play) {
+        FittingText(glance.track, Orime.type.title, Modifier.padding(end = 20.dp))
+        Text(glance.artist, style = Orime.type.small)
     }
 }
 
@@ -174,14 +178,15 @@ private fun newLetters(count: Int) = when (count) {
     else -> "$count new letters"
 }
 
-/** Paper with its coloured side up. The figure sits in the lower corner, turned by [turn] degrees. */
+/** Paper with its coloured side up. Under the words, the figure sits in the corner opposite [action], turned by [turn] degrees. */
 @Composable
 private fun ColouredTile(
     destination: Destination,
     onOpen: (Destination) -> Unit,
     modifier: Modifier,
     turn: () -> Float = { 0f },
-    content: @Composable ColumnScope.() -> Unit,
+    action: @Composable () -> Unit = {},
+    words: @Composable ColumnScope.() -> Unit,
 ) {
     val dark = Orime.paper.isDark
     val colors = remember(destination, dark) { destination.sheet.colors(dark) }
@@ -193,9 +198,11 @@ private fun ColouredTile(
             contentColor = colors.onFront,
             background = Modifier.creased(colors.front, Creases.Fan),
         ) {
-            Box(Modifier.fillMaxSize()) {
-                Column(Modifier.fillMaxSize(), content = content)
-                TurningFigure(destination, colors.turnedOver(), turn, Modifier.align(Alignment.BottomEnd))
+            words()
+            Spacer(Modifier.weight(1f))
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.Bottom) {
+                action()
+                Box(Modifier.weight(1f), Alignment.BottomEnd) { TurningFigure(destination, colors.turnedOver(), turn) }
             }
         }
     }
@@ -228,10 +235,10 @@ private fun WhiteTile(
     val isLow = hasWidePages
     WhitePaper(destination, onOpen, modifier.fillMaxHeight()) {
         if (!isLow) FoldedPaper(destination.figure, Modifier.size(44.dp))
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.weight(1f).heightIn(min = 6.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
-                Text(value, style = Orime.type.title)
+                FittingText(value, Orime.type.title)
                 Text(detail, color = Orime.sheet.onGroundSoft, style = Orime.type.small)
             }
             if (isLow) FoldedPaper(destination.figure, Modifier.size(44.dp))
@@ -241,5 +248,5 @@ private fun WhiteTile(
 }
 
 @Composable
-private fun TurningFigure(destination: Destination, colors: SheetColors, turn: () -> Float, modifier: Modifier) =
-    FoldedPaper(destination.figure, modifier.size(64.dp).graphicsLayer { rotationZ = turn() }, colors)
+private fun TurningFigure(destination: Destination, colors: SheetColors, turn: () -> Float) =
+    FoldedPaper(destination.figure, Modifier.sizeIn(maxWidth = 64.dp, maxHeight = 64.dp).aspectRatio(1f).graphicsLayer { rotationZ = turn() }, colors)

@@ -5,18 +5,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.foldableui.R
 import com.example.foldableui.day.asClock
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.PaperIconButton
 import com.example.foldableui.ui.components.PaperIconToggle
 import com.example.foldableui.ui.components.PleatSlider
@@ -71,7 +71,7 @@ private fun TrackTitle(title: String) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
             // An empty line at full size, which holds the height for titles that are set smaller.
             Text("", Modifier.clearAndSetSemantics {}, style = Orime.type.display)
-            Text(it, maxLines = 1, autoSize = TextAutoSize.StepBased(18.sp, 38.sp, 1.sp), style = Orime.type.display)
+            FittingText(it, Orime.type.display, maxLines = 1)
         }
     }
 }
@@ -87,7 +87,14 @@ private fun loudness(track: Int, pleat: Int): Float {
 private fun Transport(music: MusicState) {
     val sheet = Orime.sheet
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-        PaperIconToggle(music.isShuffled, { music.isShuffled = it }, R.drawable.ic_shuffle, R.drawable.ic_shuffle, "Shuffle")
+        PaperIconToggle(
+            checked = music.isShuffled,
+            onCheckedChange = { music.isShuffled = it },
+            icon = R.drawable.ic_shuffle,
+            checkedIcon = R.drawable.ic_shuffle,
+            label = "Shuffle",
+            container = slipIf(music.isShuffled),
+        )
         PaperIconButton(R.drawable.ic_skip_previous_fill, "Previous track", music::previous, size = 60.dp)
         PaperIconToggle(
             checked = music.isPlaying,
@@ -106,7 +113,12 @@ private fun Transport(music: MusicState) {
             label = "Repeat",
             onClick = { music.repeat = Repeat.entries[(music.repeat.ordinal + 1) % Repeat.entries.size] },
             modifier = Modifier.semantics { stateDescription = music.repeat.label },
+            container = slipIf(music.repeat != Repeat.Off),
             tint = if (music.repeat == Repeat.Off) sheet.onGround else sheet.mark,
         )
     }
 }
+
+/** The slip of paper that appears under a pressed icon stays there while what it stands for is on. */
+@Composable
+private fun slipIf(isOn: Boolean): Color = if (isOn) Orime.sheet.line else Color.Transparent

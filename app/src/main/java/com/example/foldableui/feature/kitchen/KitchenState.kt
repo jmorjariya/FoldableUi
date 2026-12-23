@@ -65,7 +65,9 @@ class KitchenState(val recipe: Recipe = nasuDengaku) {
         gathered = if (ingredient in gathered) gathered - ingredient else gathered + ingredient
     }
 
+    /** Turns to [step] and sets its timer. The step that is already on goes on undisturbed. */
     fun goTo(step: Int) {
+        if (step == index && !isServed) return
         index = step
         isServed = false
         isRunning = false

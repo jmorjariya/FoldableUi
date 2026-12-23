@@ -23,6 +23,7 @@ import com.example.foldableui.day.Event
 import com.example.foldableui.day.clock
 import com.example.foldableui.day.waitingTime
 import com.example.foldableui.ui.components.ButtonTone
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.OpenableCard
 import com.example.foldableui.ui.components.PageTitle
 import com.example.foldableui.ui.components.PaperButton
@@ -58,8 +59,8 @@ fun TodayScreen(
         agenda.next(Day.date, Day.now)?.let { NextEvent(it, onOpen) }
     }
     val day: @Composable ColumnScope.() -> Unit = {
-        DayStrip(agenda.on(Day.date), Day.now, turnedOver, Modifier.unfoldIn(2)) { title ->
-            turnedOver = if (title in turnedOver) turnedOver - title else turnedOver + title
+        DayStrip(agenda.on(Day.date), Day.now, turnedOver, Modifier.unfoldIn(2)) { panel ->
+            turnedOver = if (panel in turnedOver) turnedOver - panel else turnedOver + panel
         }
     }
     if (LocalFold.current.spread is Spread.Single) {
@@ -106,7 +107,7 @@ private fun NextEvent(event: Event, onOpen: (Destination) -> Unit) {
         background = Modifier.creased(sheet.front, Creases.Fan),
     ) {
         Text(waitingTime(event.minutesFrom(Day.now)), Modifier.padding(end = 24.dp), style = Orime.type.label)
-        Text(event.title, Modifier.padding(top = 4.dp), style = Orime.type.display)
+        FittingText(event.title, Orime.type.display, Modifier.padding(top = 4.dp))
         Row(verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
                 Text("${event.start.clock()} to ${event.end.clock()}", style = Orime.type.heading)

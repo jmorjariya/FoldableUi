@@ -11,6 +11,7 @@ import com.example.foldableui.day.Day
 import com.example.foldableui.day.Event
 import com.example.foldableui.day.FreeTime
 import com.example.foldableui.day.minutesAt
+import com.example.foldableui.ui.components.ActionPhase
 import com.example.foldableui.ui.components.PendingAction
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -61,14 +62,18 @@ class CalendarState(private val agenda: Agenda) {
     fun backToToday() = select(Day.date)
 
     fun startAdding(at: LocalTime? = null) {
+        name.clearText()
         draft = EventDraft(selected, at?.let(::minutesAt) ?: firstFreeHour())
     }
 
+    /** Changes what is being written. Once it is being added it stays as it is. */
     fun change(change: EventDraft.() -> EventDraft) {
-        draft = draft?.change()
+        if (adding.phase == ActionPhase.Idle) draft = draft?.change()
     }
 
-    fun clashOf(draft: EventDraft): Event? = agenda.clash(draft.date, draft.starts, draft.ends)
+    /** What else is planned for that time. The event that has just been made of the [draft] is not something else. */
+    fun clashOf(draft: EventDraft): Event? =
+        agenda.clash(draft.date, draft.starts, draft.ends, itself = lastAdded.takeIf { adding.phase == ActionPhase.Done })
 
     /** Adds what has been written so far. It is added once, even if the screen is left before it is done. */
     suspend fun add() {
@@ -83,9 +88,9 @@ class CalendarState(private val agenda: Agenda) {
         }
     }
 
+    /** Puts the sheet away. While its event is being added it stays, because it closes by itself after that. */
     fun close() {
-        draft = null
-        name.clearText()
+        if (adding.phase == ActionPhase.Idle) draft = null
     }
 
     fun takeBack() {

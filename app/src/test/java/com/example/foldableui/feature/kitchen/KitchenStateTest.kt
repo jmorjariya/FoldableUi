@@ -137,4 +137,15 @@ class KitchenStateTest {
         assertEquals("on the table", kitchen.progress)
         assertEquals("on the table", kitchen.ready)
     }
+
+    @Test
+    fun `choosing the step that is already on leaves its timer alone`() {
+        kitchen.startOrPause()
+        kitchen.advance(60f)
+
+        kitchen.goTo(kitchen.index)
+
+        assertEquals(7 * 60f, kitchen.remaining)
+        assertTrue(kitchen.isRunning)
+    }
 }

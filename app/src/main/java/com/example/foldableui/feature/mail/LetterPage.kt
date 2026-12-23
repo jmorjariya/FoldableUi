@@ -1,5 +1,6 @@
 package com.example.foldableui.feature.mail
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,15 +19,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -34,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.example.foldableui.R
 import com.example.foldableui.day.Day
 import com.example.foldableui.day.clock
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.PagePanel
 import com.example.foldableui.ui.components.PaperIconButton
 import com.example.foldableui.ui.components.PaperIconToggle
@@ -45,6 +53,7 @@ import com.example.foldableui.ui.fold.Spread
 import com.example.foldableui.ui.fold.fadeUnderBars
 import com.example.foldableui.ui.fold.hasWidePages
 import com.example.foldableui.ui.fold.keepClearOfKeyboard
+import com.example.foldableui.ui.motion.Motion
 import com.example.foldableui.ui.motion.unfoldIn
 import com.example.foldableui.ui.paper.Creases
 import com.example.foldableui.ui.paper.creased
@@ -56,15 +65,15 @@ private val SeamFade = 72.dp
 
 /** One letter: who it is from on the flap of its envelope, what it says, and room to write back. */
 @Composable
-internal fun LetterPage(letter: Letter, mail: MailState, onSend: () -> Unit, replyBox: Modifier) {
+internal fun LetterPage(letter: Letter, mail: MailState, onSend: () -> Unit, onReplyPlaced: (Offset) -> Unit) {
     val isAlone = LocalFold.current.spread is Spread.Single
-    PagePanel(Modifier.background(Orime.sheet.ground)) {
+    PagePanel(background = Modifier.background(Orime.sheet.ground)) {
         Column(Modifier.fillMaxSize()) {
             LetterActions(letter, mail, showsBack = isAlone)
             if (hasWidePages) {
-                WideLetter(letter, mail, onSend, replyBox, Modifier.weight(1f))
+                WideLetter(letter, mail, onSend, onReplyPlaced, Modifier.weight(1f))
             } else {
-                LetterAndReply(letter, mail, onSend, replyBox, Modifier.weight(1f)) {
+                LetterAndReply(letter, mail, onSend, onReplyPlaced, Modifier.weight(1f)) {
                     Sender(letter, Modifier.envelopeFlap())
                 }
             }
@@ -73,10 +82,10 @@ internal fun LetterPage(letter: Letter, mail: MailState, onSend: () -> Unit, rep
 }
 
 @Composable
-private fun WideLetter(letter: Letter, mail: MailState, onSend: () -> Unit, replyBox: Modifier, modifier: Modifier) {
+private fun WideLetter(letter: Letter, mail: MailState, onSend: () -> Unit, onReplyPlaced: (Offset) -> Unit, modifier: Modifier) {
     Row(modifier) {
         Envelope(letter, Modifier.weight(1f).fillMaxHeight())
-        LetterAndReply(letter, mail, onSend, replyBox, Modifier.weight(1f)) {}
+        LetterAndReply(letter, mail, onSend, onReplyPlaced, Modifier.weight(1f)) {}
     }
 }
 
@@ -126,7 +135,7 @@ private fun Sender(letter: Letter, modifier: Modifier) {
                     Text(letter.received, style = Orime.type.label)
                 }
             }
-            Text(letter.subject, Modifier.unfoldIn(2), style = Orime.type.display)
+            FittingText(letter.subject, Orime.type.display, Modifier.unfoldIn(2))
         }
     }
 }
@@ -136,12 +145,11 @@ private fun LetterAndReply(
     letter: Letter,
     mail: MailState,
     onSend: () -> Unit,
-    replyBox: Modifier,
+    onReplyPlaced: (Offset) -> Unit,
     modifier: Modifier,
     header: @Composable () -> Unit,
 ) {
-    val scroll = rememberScrollState()
-    LaunchedEffect(letter.reply) { if (letter.reply != null) scroll.animateScrollTo(scroll.maxValue) }
+    val scroll = rememberLetterScroll(letter)
     // On a tabletop the keyboard has the lower half to itself, so the letter above it stays as it is.
     val isAboveKeyboard = LocalFold.current.spread is Spread.Stacked
     Column(if (isAboveKeyboard) modifier else modifier.keepClearOfKeyboard()) {
@@ -150,8 +158,21 @@ private fun LetterAndReply(
             header()
             Body(letter)
         }
-        ReplyBox(mail.replyTo(letter.id), onSend, replyBox)
+        ReplyBox(mail.replyTo(letter.id), onSend, Modifier.onGloballyPositioned { onReplyPlaced(it.boundsInRoot().center) })
     }
+}
+
+/** Every letter begins at its top. Only a reply that arrives while its letter lies open is scrolled to. */
+@Composable
+private fun rememberLetterScroll(letter: Letter): ScrollState = key(letter.id) {
+    val scroll = rememberScrollState()
+    val firstReply = remember { letter.reply }
+    LaunchedEffect(letter.reply) {
+        if (letter.reply == firstReply) return@LaunchedEffect
+        withFrameNanos {} // The reply only has a place on the page from the next frame on.
+        scroll.animateScrollTo(scroll.maxValue, Motion.settle())
+    }
+    scroll
 }
 
 @Composable

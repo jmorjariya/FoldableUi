@@ -54,9 +54,31 @@ class ReaderScreenTest {
     @Test
     fun `turning every page of a chapter shows all of it on a tabletop`() = readsWholeChapter(TestWindow.Tabletop)
 
-    private fun readsWholeChapter(window: TestWindow) = read(window) {
+    @Test
+    fun `turning every page still shows all of a chapter after the text has grown`() = readsWholeChapter {
+        repeat(2) { onNodeWithContentDescription("Larger text").performClick() }
+        waitForIdle()
+    }
+
+    @Test
+    fun `turning every page still shows all of a chapter after the device has opened`() = readOnFolding { unfoldTo ->
+        unfoldTo(TestWindow.Unfolded)
+        assertReadsWholeChapter()
+    }
+
+    private fun readsWholeChapter(
+        window: TestWindow = TestWindow.GalaxyS26Ultra,
+        prepare: ComposeUiTest.() -> Unit = {},
+    ) = read(window) {
+        prepare()
+        assertReadsWholeChapter()
+    }
+
+    private fun ComposeUiTest.assertReadsWholeChapter() {
         val seen = StringBuilder()
+        var turns = 0
         while (shown().firstOrNull()?.let { it in book[1].text.spokenWhole() } != true) {
+            assertTrue("The chapter never ends", turns++ < MOST_TURNS)
             shown().forEach(seen::append)
             turn("Next page")
         }
@@ -74,23 +96,15 @@ class ReaderScreenTest {
     }
 
     @Test
-    fun `folding the device keeps the place in the book`() = runComposeUiTest {
-        var window by mutableStateOf(TestWindow.GalaxyS26Ultra)
-        setContent {
-            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(window.size)) {
-                OrimeApp(start = listOf(Destination.Reader), hinge = window.hinge)
-            }
-        }
+    fun `folding the device keeps the place in the book`() = readOnFolding { change ->
         repeat(5) { turn("Next page") }
         val words = shown().first().take(25)
 
         listOf(TestWindow.Unfolded, TestWindow.Tabletop).forEach {
-            window = it
-            waitForIdle()
+            change(it)
             assertTrue(it.name, shown().joinToString("\n").contains(words))
         }
-        window = TestWindow.GalaxyS26Ultra
-        waitForIdle()
+        change(TestWindow.GalaxyS26Ultra)
         assertEquals(words, shown().first().take(25))
     }
 
@@ -159,6 +173,20 @@ class ReaderScreenTest {
         }
     }
 
+    /** Begins on a phone and lets [check] change the shape of the window while the book is open. */
+    private fun readOnFolding(check: ComposeUiTest.(change: (TestWindow) -> Unit) -> Unit) = runComposeUiTest {
+        var window by mutableStateOf(TestWindow.GalaxyS26Ultra)
+        setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(window.size)) {
+                OrimeApp(start = listOf(Destination.Reader), hinge = window.hinge)
+            }
+        }
+        check {
+            window = it
+            waitForIdle()
+        }
+    }
+
     private fun read(window: TestWindow = TestWindow.GalaxyS26Ultra, check: suspend ComposeUiTest.() -> Unit) =
         runOrime(window, Destination.Reader, check = check)
 
@@ -175,4 +203,9 @@ class ReaderScreenTest {
     private fun ComposeUiTest.mark() = onNode(isToggleable() and hasContentDescription("Bookmark", substring = true))
 
     private fun androidx.compose.ui.text.AnnotatedString.spokenWhole() = spoken(0, length)
+
+    private companion object {
+        /** More than any chapter needs at any size of text. */
+        const val MOST_TURNS = 60
+    }
 }

@@ -13,8 +13,9 @@ internal val HEAT = 16..26
 /** Shows two outer walls and looks into every room. */
 private const val FIRST_TURN = 0.62f
 
+/** [usual] is the brightness somebody last settled on, which a lamp dimmed down to nothing comes back with. */
 @Immutable
-data class Lamp(val isOn: Boolean, val brightness: Float) {
+data class Lamp(val isOn: Boolean, val brightness: Float, val usual: Float = brightness) {
     /** What really shines: nothing at all while it is off. */
     val light: Float get() = if (isOn) brightness else 0f
 }
@@ -68,10 +69,13 @@ class RoomsState {
 
     fun switchLamp(room: Room, isOn: Boolean) = change(room) { it.copy(lamp = it.lamp.copy(isOn = isOn)) }
 
-    /** Dimmed to nothing, a lamp goes off and remembers how bright it was. */
+    /** Dimmed to nothing, a lamp goes off. Called again and again while a finger slides, and [keepBrightness] once it lets go. */
     fun dim(room: Room, brightness: Float) = change(room) {
-        it.copy(lamp = if (brightness > 0f) Lamp(isOn = true, brightness) else it.lamp.copy(isOn = false))
+        val isOn = brightness > 0f
+        it.copy(lamp = it.lamp.copy(isOn = isOn, brightness = if (isOn) brightness else it.lamp.usual))
     }
+
+    fun keepBrightness(room: Room) = change(room) { it.copy(lamp = it.lamp.copy(usual = it.lamp.brightness)) }
 
     fun switchHeater(room: Room, isOn: Boolean) = change(room) { it.copy(heater = it.heater?.copy(isOn = isOn)) }
 

@@ -19,7 +19,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.hintText
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -32,14 +33,15 @@ import com.example.foldableui.ui.theme.SmallShape
  * It is always [lines] tall and scrolls inside, so writing more never pushes anything around.
  */
 @Composable
-fun PaperField(state: TextFieldState, label: String, modifier: Modifier = Modifier, lines: Int = 1) {
+fun PaperField(state: TextFieldState, label: String, modifier: Modifier = Modifier, lines: Int = 1, isLocked: Boolean = false) {
     val sheet = Orime.sheet
     val interactions = remember { MutableInteractionSource() }
     val isFocused by interactions.collectIsFocusedAsState()
     val crease = animateFloatAsState(if (isFocused) 1f else 0f, Motion.settle(), label = "crease")
     BasicTextField(
         state = state,
-        modifier = modifier.semantics { contentDescription = label },
+        readOnly = isLocked,
+        modifier = modifier.semantics { hintText = label },
         textStyle = Orime.type.body.copy(color = sheet.onGround),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         lineLimits = if (lines == 1) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(lines, lines),
@@ -59,7 +61,7 @@ fun PaperField(state: TextFieldState, label: String, modifier: Modifier = Modifi
                     }
                     .padding(horizontal = 14.dp, vertical = 12.dp),
             ) {
-                if (state.text.isEmpty()) Text(label, color = sheet.onGroundSoft, style = Orime.type.body)
+                if (state.text.isEmpty()) Text(label, Modifier.clearAndSetSemantics {}, sheet.onGroundSoft, style = Orime.type.body)
                 field()
             }
         },

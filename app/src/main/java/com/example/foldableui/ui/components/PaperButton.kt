@@ -11,9 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,7 +29,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.foldableui.ui.motion.Motion
 import com.example.foldableui.ui.motion.foldAway
 import com.example.foldableui.ui.paper.Creases
@@ -46,9 +43,6 @@ enum class ActionPhase { Idle, Working, Done }
 enum class ButtonTone { Front, Back, Quiet }
 
 internal const val DISABLED_ALPHA = 0.45f
-
-/** On a narrow page a label gets smaller, down to this, rather than losing its end. */
-private val SMALLEST_LABEL = 10.sp
 
 /**
  * The app's button. While [phase] is not Idle the label folds away and a loader, then a tick, takes
@@ -72,7 +66,8 @@ fun PaperButton(
     }
     val paper = animateColorAsState(container, Motion.settle(), label = "paper")
     val ink by animateColorAsState(content, Motion.settle(), label = "ink")
-    val strength by animateFloatAsState(if (enabled) 1f else DISABLED_ALPHA, Motion.settle(), label = "strength")
+    val isFaded = !enabled && phase == ActionPhase.Idle
+    val strength by animateFloatAsState(if (isFaded) DISABLED_ALPHA else 1f, Motion.settle(), label = "strength")
     val haptics = LocalHapticFeedback.current
     LaunchedEffect(phase) {
         if (phase == ActionPhase.Done) haptics.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -101,9 +96,7 @@ fun PaperButton(
 private fun ButtonLabel(text: String, @DrawableRes icon: Int?, color: Color, modifier: Modifier) {
     Row(modifier, Arrangement.spacedBy(9.dp), Alignment.CenterVertically) {
         if (icon != null) Icon(painterResource(icon), contentDescription = null, Modifier.size(21.dp), tint = color)
-        val style = Orime.type.label
-        val fit = TextAutoSize.StepBased(minFontSize = SMALLEST_LABEL, maxFontSize = style.fontSize)
-        Text(text, color = color, autoSize = fit, softWrap = false, maxLines = 1, style = style)
+        FittingText(text, Orime.type.label, color = color, maxLines = 1)
     }
 }
 

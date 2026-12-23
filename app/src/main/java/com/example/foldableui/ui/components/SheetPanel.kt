@@ -30,7 +30,7 @@ val isPageFullWidth: Boolean
  * page it is a card instead, so the status bar never has to cross two colours at once.
  */
 @Composable
-fun PagePanel(background: Modifier, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+fun PagePanel(modifier: Modifier = Modifier, background: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val bleeds = isPageFullWidth
     val paper = if (bleeds) Modifier else Modifier.pagePadding(PanelMargin, PanelMargin).paperShadow().clip(CardShape)
     Box(modifier.fillMaxSize().then(paper).then(background)) {
@@ -45,4 +45,4 @@ fun SheetPanel(
     modifier: Modifier = Modifier,
     creases: Creases = Creases.Fan,
     content: @Composable BoxScope.() -> Unit,
-) = PagePanel(Modifier.creased(creases, color = color), modifier, content)
+) = PagePanel(modifier, Modifier.creased(creases, color = color), content)

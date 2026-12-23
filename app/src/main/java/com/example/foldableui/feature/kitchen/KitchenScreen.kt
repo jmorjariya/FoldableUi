@@ -18,11 +18,14 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import com.example.foldableui.app.StatusBarOver
 import com.example.foldableui.ui.components.FoldTabs
 import com.example.foldableui.ui.components.PageTitle
 import com.example.foldableui.ui.components.SheetPanel
+import com.example.foldableui.ui.components.TitleLine
 import com.example.foldableui.ui.components.isPageFullWidth
 import com.example.foldableui.ui.fold.FoldPages
 import com.example.foldableui.ui.fold.LocalFold
@@ -40,8 +43,13 @@ import com.example.foldableui.ui.theme.OnSheet
 import com.example.foldableui.ui.theme.Orime
 
 /** What a whole step takes up under the timer on a phone, dock included. The timer gets the rest. */
-private val StepHeight = 520.dp
-private val timerShare = 0.3f..0.5f
+private val StepHeight = 492.dp
+private const val LEAST_TIMER = 0.3f
+private const val MOST_TIMER = 0.5f
+
+/** Beside the recipe the timer is this high, unless that is more than its share of a low page. */
+private val TimerHeight = 330.dp
+private const val TIMER_SHARE = 0.6f
 
 /**
  * A recipe to cook from. The time stands on a coloured sheet: the upper half of a tabletop, where it
@@ -51,12 +59,13 @@ private val timerShare = 0.3f..0.5f
 fun KitchenScreen(kitchen: KitchenState) {
     val coloured = Orime.sheet.colourSideUp()
     val height = LocalFold.current.window.height
+    val leastTimer = (LEAST_TIMER * LocalDensity.current.fontScale).coerceAtMost(MOST_TIMER)
     StatusBarOver(if (isPageFullWidth) coloured.ground else null)
     Box(if (kitchen.isRunning) Modifier.keepScreenOn() else Modifier) {
         FoldPages(
             first = { SheetPanel({ coloured.ground }) { OnSheet(coloured) { TimePage(kitchen) } } },
             second = { CounterPage(kitchen) },
-            share = (1f - StepHeight / height).coerceIn(timerShare),
+            share = (1f - StepHeight / height).coerceIn(leastTimer, MOST_TIMER),
         )
     }
 }
@@ -78,10 +87,7 @@ private fun CounterPage(kitchen: KitchenState) = when {
 @Composable
 private fun TimerPanel(kitchen: KitchenState) {
     Column(Modifier.fillMaxSize().pagePadding(vertical = 14.dp)) {
-        Row(Modifier.unfoldIn(0)) {
-            Text(kitchen.recipe.name, Modifier.weight(1f).alignByBaseline(), style = Orime.type.heading)
-            Text(kitchen.ready, Modifier.alignByBaseline(), style = Orime.type.label)
-        }
+        TitleLine(kitchen.recipe.name, kitchen.ready, Orime.type.heading, Modifier.unfoldIn(0))
         TimerView(kitchen, Modifier.weight(1f).fillMaxWidth().unfoldIn(1))
     }
 }
@@ -105,7 +111,7 @@ private fun CookingPanel(kitchen: KitchenState) {
         val wholePage = maxHeight - PageMargin * 2
         Page {
             Column(Modifier.heightIn(min = wholePage), Arrangement.SpaceBetween) {
-                TimerView(kitchen, Modifier.fillMaxWidth().height(330.dp).unfoldIn(0))
+                TimerView(kitchen, Modifier.fillMaxWidth().height(min(TimerHeight, wholePage * TIMER_SHARE)).unfoldIn(0))
                 CookingStep(kitchen, Modifier.unfoldIn(2))
             }
         }
@@ -120,13 +126,13 @@ private fun SmallCounterPage(kitchen: KitchenState) {
             options = listOf("Cooking", "Ingredients"),
             selected = if (kitchen.showsIngredients) 1 else 0,
             onSelect = { kitchen.showsIngredients = it == 1 },
-            modifier = Modifier.padding(start = PageMargin, top = 14.dp, end = PageMargin).unfoldIn(2),
+            modifier = Modifier.padding(start = PageMargin, top = 10.dp, end = PageMargin).unfoldIn(2),
         )
         CompositionLocalProvider(LocalPage provides LocalPage.current.copy(top = 0.dp)) {
             UnfoldOver(
                 item = Unit.takeIf { kitchen.showsIngredients },
                 shade = Orime.sheet.shadow,
-                under = { Page { CookingStep(kitchen, Modifier.unfoldIn(3)) } },
+                under = { Page(above = 8.dp) { CookingStep(kitchen, Modifier.unfoldIn(3)) } },
                 over = { Page(Modifier.background(Orime.sheet.ground)) { Ingredients(kitchen) } },
             )
         }

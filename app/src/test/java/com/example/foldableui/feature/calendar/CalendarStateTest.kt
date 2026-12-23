@@ -1,18 +1,26 @@
 package com.example.foldableui.feature.calendar
 
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import com.example.foldableui.day.Agenda
 import com.example.foldableui.day.Day
 import com.example.foldableui.day.EventKind
 import com.example.foldableui.day.clock
-import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import com.example.foldableui.ui.components.ActionPhase
+import com.example.foldableui.ui.components.PendingAction
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class CalendarStateTest {
 
     private val agenda = Agenda()
@@ -91,5 +99,60 @@ class CalendarStateTest {
         calendar.takeBack()
         assertEquals(5, agenda.on(Day.date).size)
         assertNull(calendar.lastAdded)
+    }
+
+    @Test
+    fun `an event that has just been added does not clash with itself, but the next one does`() = runTest {
+        calendar.startAdding()
+        val draft = requireNotNull(calendar.draft)
+        val adding = launch { calendar.add() }
+
+        advanceTimeBy(PendingAction.WORK_MILLIS + PendingAction.DONE_MILLIS / 2)
+        assertEquals(ActionPhase.Done, calendar.adding.phase)
+        assertNull(calendar.clashOf(draft))
+
+        adding.join()
+        assertEquals(calendar.lastAdded, calendar.clashOf(draft))
+    }
+
+    @Test
+    fun `the name stays on the sheet while that is put away, and the next sheet is empty`() {
+        calendar.startAdding()
+        calendar.name.setTextAndPlaceCursorAtEnd("Riverside walk")
+
+        calendar.close()
+        assertEquals("Riverside walk", calendar.name.text.toString())
+
+        calendar.startAdding()
+        assertEquals("", calendar.name.text.toString())
+    }
+
+    @Test
+    fun `an event that is being added cannot be closed halfway, and leaves nothing behind`() = runTest {
+        calendar.startAdding()
+        val adding = launch { calendar.add() }
+        advanceTimeBy(PendingAction.WORK_MILLIS / 2)
+
+        calendar.close()
+        assertNotNull(calendar.draft)
+
+        adding.join()
+        assertNull(calendar.draft)
+        calendar.startAdding()
+        advanceTimeBy(PendingAction.DONE_MILLIS * 2)
+        assertNotNull(calendar.draft)
+    }
+
+    @Test
+    fun `an event cannot be changed any more while it is being added`() = runTest {
+        calendar.startAdding()
+        val before = calendar.draft
+        val adding = launch { calendar.add() }
+        advanceTimeBy(PendingAction.WORK_MILLIS / 2)
+
+        calendar.change { copy(kind = EventKind.Meal) }
+
+        assertEquals(before, calendar.draft)
+        adding.join()
     }
 }

@@ -43,6 +43,7 @@ import com.example.foldableui.ui.motion.unfoldIn
 import com.example.foldableui.ui.theme.ControlShape
 import com.example.foldableui.ui.theme.Orime
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 /** Room around whatever the camera frames: for the figures and flags above it, and for the buttons beside it. */
@@ -88,26 +89,32 @@ private fun MapSheet(atlas: AtlasState, modifier: Modifier) {
     val measurer = rememberTextMeasurer()
     val names = remember(measurer, style) { mapNames.map { it to measurer.measure(it.text, style) } }
     val entrance = LocalEntrance.current
+    val statusBar = LocalPage.current.top
     Canvas(modifier) {
         val drawing = MapDrawing(this, map, colors, atlas.camera, atlas.port)
         drawing.unfolding(Motion.Unfold.transform(entrance())) {
             drawing.sheet()
-            drawing.names(names)
+            drawing.names(names, statusBar.toPx())
             drawing.route(atlas.route, atlas.boat)
         }
     }
 }
 
-/** Dragging, zooming with two fingers or a double tap, and gliding on after a quick drag. */
+/**
+ * Dragging, zooming with two fingers or a double tap, and gliding on after a quick drag, until the
+ * next touch or until the camera is sent somewhere else.
+ */
 @Composable
 private fun Modifier.moving(atlas: AtlasState): Modifier {
     val scope = rememberCoroutineScope()
     var glide by remember { mutableStateOf<Job?>(null) }
     fun glideOn(speed: Velocity) {
+        val turns = atlas.turns
         glide = scope.launch {
             var last = Offset.Zero
             Animatable(Offset.Zero, Offset.VectorConverter)
                 .animateDecay(Offset(speed.x, speed.y), exponentialDecay(GLIDE_FRICTION)) {
+                    if (atlas.turns != turns || atlas.isTouring) return@animateDecay this@launch.cancel()
                     atlas.move(value - last, zoom = 1f, focus = Offset.Zero)
                     last = value
                 }

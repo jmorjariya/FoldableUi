@@ -34,7 +34,7 @@ class MusicState(val tracks: List<Track> = eightFolds, private val random: Rando
         get() = hasShuffledOrder
         set(value) {
             hasShuffledOrder = value
-            order = if (value) listOf(index) + (tracks.indices - index).shuffled(random) else tracks.indices.toList()
+            order = if (value) dealtAfter(index) else tracks.indices.toList()
         }
 
     val track: Track get() = tracks[index]
@@ -43,7 +43,8 @@ class MusicState(val tracks: List<Track> = eightFolds, private val random: Rando
     val turn: Float get() = (index + position / track.seconds) / tracks.size
 
     fun play(index: Int) {
-        start(index)
+        pick(index)
+        position = 0f
         isPlaying = true
     }
 
@@ -57,7 +58,8 @@ class MusicState(val tracks: List<Track> = eightFolds, private val random: Rando
 
     fun turnTo(turn: Float) {
         val at = turn.mod(1f) * tracks.size
-        index = at.toInt().coerceAtMost(tracks.lastIndex)
+        val track = at.toInt().coerceAtMost(tracks.lastIndex)
+        if (track != index) pick(track)
         seek(at - index)
     }
 
@@ -65,10 +67,24 @@ class MusicState(val tracks: List<Track> = eightFolds, private val random: Rando
         favourites = if (index in favourites) favourites - index else favourites + index
     }
 
-    /** Lets [seconds] of music go by. */
+    /** Lets [seconds] of music go by, through as many tracks as that takes. */
     fun advance(seconds: Float) {
-        if (position + seconds < track.seconds) position += seconds else finish()
+        var left = seconds
+        while (position + left >= track.seconds) {
+            left -= track.seconds - position
+            finish()
+            if (!isPlaying) return
+        }
+        position += left
     }
+
+    /** Goes to a track somebody chose. When shuffled, all the others come after it once more. */
+    private fun pick(index: Int) {
+        this.index = index
+        if (hasShuffledOrder) order = dealtAfter(index)
+    }
+
+    private fun dealtAfter(index: Int): List<Int> = listOf(index) + (tracks.indices - index).shuffled(random)
 
     private fun finish() {
         if (repeat == Repeat.Track) return start(index)

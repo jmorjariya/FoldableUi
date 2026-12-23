@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.day.long
 import com.example.foldableui.day.yen
+import com.example.foldableui.ui.components.CapFontScale
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.fold.sevenAcross
 import com.example.foldableui.ui.motion.LocalEntrance
 import com.example.foldableui.ui.motion.Motion
@@ -59,6 +61,7 @@ private val BarEnd = CornerRadius(4f)
 private const val SCALE_TOP = 15_000f
 private const val MUTED = 0.58f
 private const val FIRST_BAR = 3
+private const val MAX_LABEL_SCALE = 1.5f
 
 /** What was spent on each of the last seven days, against the budget for a day. Tapping one lists its payments. */
 @Composable
@@ -73,8 +76,10 @@ internal fun WeekChart(wallet: WalletState, modifier: Modifier = Modifier, heigh
             }
             Bars(wallet)
         }
-        Row(Modifier.sevenAcross().clearAndSetSemantics {}) {
-            wallet.week.forEach { Text(it.long().take(3), Modifier.weight(1f), ink, style = Orime.type.small, textAlign = TextAlign.Center) }
+        CapFontScale(MAX_LABEL_SCALE) {
+            Row(Modifier.sevenAcross().clearAndSetSemantics {}) {
+                wallet.week.forEach { FittingText(it.long().take(3), Orime.type.small, Modifier.weight(1f), ink, TextAlign.Center, maxLines = 1) }
+            }
         }
     }
 }
@@ -82,7 +87,7 @@ internal fun WeekChart(wallet: WalletState, modifier: Modifier = Modifier, heigh
 @Composable
 private fun ChartHeader(wallet: WalletState, ink: Color) {
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-        Text("This week", Modifier.weight(1f), style = Orime.type.title)
+        FittingText("This week", Orime.type.title, Modifier.weight(1f))
         Canvas(Modifier.width(22.dp).height(2.dp)) { drawBudget(ink, center.y) }
         Text("${wallet.dailyBudget.yen()} a day", color = ink, style = Orime.type.small)
     }

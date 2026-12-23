@@ -16,7 +16,8 @@ import androidx.compose.ui.semantics.stateDescription
 
 /**
  * Lets a finger set [value] by tapping or dragging along the width of whatever this is on, and a
- * screen reader do the same. [onMove] gets a share of the width from 0 to 1.
+ * screen reader do the same. [onMove] gets a share of the width from 0 to 1, again and again while the
+ * finger slides, and [onMoved] is called once it lets go.
  */
 @Composable
 fun Modifier.slideAlong(
@@ -24,17 +25,27 @@ fun Modifier.slideAlong(
     label: String,
     valueText: String,
     onHold: (Boolean) -> Unit = {},
+    onMoved: () -> Unit = {},
     onMove: (Float) -> Unit,
 ): Modifier {
     val move by rememberUpdatedState { target: Float -> onMove(target.coerceIn(0f, 1f)) }
+    val moved by rememberUpdatedState(onMoved)
+    val moveAtOnce = { target: Float ->
+        move(target)
+        moved()
+    }
+    val hold = { isHeld: Boolean ->
+        onHold(isHeld)
+        if (!isHeld) moved()
+    }
     return this
-        .pointerInput(Unit) { detectTapGestures { move(it.x / size.width) } }
-        .pointerInput(Unit) { detectSlide(onHold) { move(it) } }
+        .pointerInput(Unit) { detectTapGestures { moveAtOnce(it.x / size.width) } }
+        .pointerInput(Unit) { detectSlide(hold) { move(it) } }
         .progressSemantics(value.coerceIn(0f, 1f))
         .semantics {
             contentDescription = label
             stateDescription = valueText
-            setProgress { move(it); true }
+            setProgress { moveAtOnce(it); true }
         }
 }
 

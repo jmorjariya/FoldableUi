@@ -5,12 +5,19 @@ import androidx.compose.ui.geometry.Offset
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.min
 import kotlin.math.sin
 
 /** Compared to a sheet with a radius of 1. */
 private const val HOLE_RADIUS = 0.045f
 private const val SMALLEST_AREA = 0.0008f
 private const val HOLE_CORNERS = 24
+private const val SLIT_WIDTH = 0.04f
+private const val SHORTEST_SLIT = 0.05f
+
+/** A slit is never wider than this, compared to its length. */
+private const val SLIT_SHARE = 0.3f
+private const val SLIT_CORNERS = 12
 private const val PROBES_ACROSS = 32
 private const val PROBES_ALONG = 48
 
@@ -46,12 +53,25 @@ private val probes: List<Offset> = (1 until PROBES_ACROSS).flatMap { column ->
     (1 until PROBES_ALONG).map { row -> Offset(column / PROBES_ACROSS.toFloat(), row / PROBES_ALONG.toFloat()) }
 }
 
-/** What a stroke of the scissors goes around, or null if that is next to nothing. */
+/** What a stroke of the scissors goes around, or a slit if that is next to nothing. Null if they have hardly moved. */
 internal fun cutAlong(stroke: List<Offset>, wedge: Wedge): Cut? {
-    if (stroke.size < 3) return null
     val corners = stroke.map(wedge::place)
     val area = corners.zip(corners.drop(1) + corners.first()) { a, b -> a.x * b.y - b.x * a.y }.sum() / 2
-    return if (abs(area) < SMALLEST_AREA) null else Cut(stroke)
+    if (abs(area) >= SMALLEST_AREA) return Cut(stroke)
+    val start = corners.first()
+    val end = corners.maxBy { (it - start).getDistance() }
+    return if ((end - start).getDistance() < SHORTEST_SLIT) null else slit(start, end, wedge)
+}
+
+/** Widest in the middle and pointed at both ends, like the mark of a knife. */
+private fun slit(from: Offset, to: Offset, wedge: Wedge): Cut {
+    val along = to - from
+    val length = along.getDistance()
+    val aside = Offset(-along.y, along.x) / length * (min(SLIT_WIDTH, length * SLIT_SHARE) / 2)
+    val steps = List(SLIT_CORNERS) { it / SLIT_CORNERS.toFloat() }
+    val there = steps.map { from + along * it + aside * sin(PI.toFloat() * it) }
+    val back = steps.map { to - along * it - aside * sin(PI.toFloat() * it) }
+    return Cut((there + back).map(wedge::pointAt))
 }
 
 /** A round hole. */

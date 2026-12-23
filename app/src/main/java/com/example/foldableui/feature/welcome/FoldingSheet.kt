@@ -35,6 +35,7 @@ import com.example.foldableui.ui.fold.FoldEnvironment
 import com.example.foldableui.ui.fold.LocalFold
 import com.example.foldableui.ui.fold.Spread
 import com.example.foldableui.ui.fold.glide
+import com.example.foldableui.ui.fold.openForHinge
 import com.example.foldableui.ui.motion.LocalEntrance
 import com.example.foldableui.ui.motion.entranceProgress
 import com.example.foldableui.ui.paper.FigureShadow
@@ -48,6 +49,9 @@ import kotlinx.coroutines.launch
 private val FullFold = 210.dp
 private const val STEPS = 8
 private const val FLAT = 180f
+
+/** How far the light has turned once the device stands at a right angle. */
+private const val LIGHT_SWING = PI.toFloat() / 4
 
 /** The sheet itself, centred on the crease. Any drag folds it, and dragging back opens it again. */
 @Composable
@@ -83,7 +87,7 @@ internal fun FoldingSheet(state: WelcomeState, hingeAngle: Float?) {
 }
 
 /** Bending the device swings the light across the paper, as it would with a real sheet in your hands. */
-private fun lightFrom(hingeAngle: Float?): Float = (FLAT - (hingeAngle ?: FLAT)).coerceIn(0f, FLAT) / FLAT * PI.toFloat() / 2
+private fun lightFrom(hingeAngle: Float?): Float = (1f - openForHinge(hingeAngle ?: FLAT)) * LIGHT_SWING
 
 @Composable
 private fun Paper(progress: () -> Float, light: Float) {

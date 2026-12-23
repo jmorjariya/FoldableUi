@@ -25,6 +25,9 @@ import com.example.foldableui.ui.motion.unfoldIn
 private val LargestWheel = 380.dp
 private val WheelOnPhone = 316.dp
 
+/** The pointer reaches out over the edge of the wheel by a little less than this. */
+private val PointerRoom = 14.dp
+
 /** The album as a wheel to turn and a list to pick from. On a tabletop the wheel stands up like a record on show. */
 @Composable
 fun MusicScreen(music: MusicState) {
@@ -68,7 +71,7 @@ private fun WidePlayerPage(music: MusicState) =
 private fun AlbumPage(music: MusicState, hasTitle: Boolean) {
     Column(Modifier.fillMaxSize().pagePadding()) {
         if (hasTitle) AlbumTitle()
-        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Box(Modifier.weight(1f).fillMaxWidth().padding(top = if (hasTitle) PointerRoom else 0.dp), contentAlignment = Alignment.Center) {
             AlbumWheel(
                 music,
                 Modifier.sizeIn(maxWidth = LargestWheel, maxHeight = LargestWheel).aspectRatio(1f).unfoldIn(1),

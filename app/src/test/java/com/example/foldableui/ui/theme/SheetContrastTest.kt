@@ -79,6 +79,7 @@ class SheetContrastTest {
         TextPair("onGroundSoft/raised", onGroundSoft, raised),
         TextPair("onFront/front", onFront, front),
         TextPair("onBack/back", onBack, back),
+        TextPair("onNotice/notice", onNotice, onGround),
     )
 
     private fun contrast(a: Color, b: Color): Float {

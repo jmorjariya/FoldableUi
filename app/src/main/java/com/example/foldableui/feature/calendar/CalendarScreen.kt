@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -17,7 +16,6 @@ import androidx.compose.ui.unit.dp
 import com.example.foldableui.ui.components.PaperNotice
 import com.example.foldableui.ui.fold.FoldPages
 import com.example.foldableui.ui.fold.LocalFold
-import com.example.foldableui.ui.fold.LocalPage
 import com.example.foldableui.ui.fold.Page
 import com.example.foldableui.ui.fold.Spread
 import com.example.foldableui.ui.fold.WideColumns
@@ -61,9 +59,7 @@ fun CalendarScreen(calendar: CalendarState) {
             action = "Undo",
             onAction = calendar::takeBack,
             onGone = calendar::forgetAdded,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(start = 14.dp, end = 14.dp, bottom = LocalPage.current.bottom + 8.dp),
+            about = calendar.lastAdded,
         )
     }
 }
@@ -82,7 +78,7 @@ private fun DayPage(calendar: CalendarState, scroll: ScrollState) {
                 MonthDays(calendar, DayHeight, Modifier.align(Alignment.CenterHorizontally).unfoldIn(2))
             }
             PlanHeader(calendar, Modifier.unfoldIn(3))
-            PlanEntries(calendar.entries, calendar, Modifier.unfoldIn(4))
+            PlanEntries(calendar.entries, calendar, first = 2)
         }
     }
 }
@@ -93,8 +89,8 @@ private fun TwoColumns(calendar: CalendarState) {
     val entries = calendar.entries
     val half = (entries.size + 1) / 2
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        PlanEntries(entries.take(half), calendar, Modifier.weight(1f).unfoldIn(1))
-        if (entries.size > half) PlanEntries(entries.drop(half), calendar, Modifier.weight(1f).unfoldIn(2))
+        PlanEntries(entries.take(half), calendar, first = 1, Modifier.weight(1f))
+        if (entries.size > half) PlanEntries(entries.drop(half), calendar, first = 1 + half, Modifier.weight(1f))
     }
 }
 

@@ -16,6 +16,10 @@ val RailWidth = 84.dp
 /** Height of the dock along the bottom of a phone or tabletop, and the gap around it. */
 val DockHeight = 68.dp
 val DockGap = 10.dp
+private val UnderDock = DockHeight + DockGap * 2
+
+/** The first page is never narrower than this with the dock beside it. Where it would be, the dock lies under it. */
+private val NarrowestBesideDock = 288.dp
 
 enum class DockSide { None, Bottom, Start }
 
@@ -36,10 +40,13 @@ data class FoldEnvironment(
     val dock: DockSide,
     val insets: PageInsets = PageInsets(),
 ) {
-    /** Insets of the first page, then the second: edges that meet at the crease need none. */
+    /** Insets of the first page, then the second: edges that meet at the crease need none, and only the first has the dock. */
     val pageInsets: Pair<PageInsets, PageInsets>
         get() = when (spread) {
-            is Spread.Facing -> insets.copy(end = 0.dp) to insets.copy(start = 0.dp)
+            is Spread.Facing -> {
+                val underDock = if (dock == DockSide.Bottom) UnderDock else 0.dp
+                insets.copy(end = 0.dp) to insets.copy(start = 0.dp, bottom = insets.bottom - underDock)
+            }
             else -> insets.copy(bottom = 0.dp) to insets.copy(top = 0.dp)
         }
 }
@@ -53,7 +60,7 @@ fun foldEnvironment(
     val spread = spreadFor(window, hinge)
     val dock = when {
         !hasDock -> DockSide.None
-        spread is Spread.Facing -> DockSide.Start
+        spread is Spread.Facing && spread.first - RailWidth >= NarrowestBesideDock -> DockSide.Start
         else -> DockSide.Bottom
     }
     val besideDock = if (spread is Spread.Facing && dock == DockSide.Start) {
@@ -62,7 +69,7 @@ fun foldEnvironment(
         spread
     }
     val aboveDock = if (dock == DockSide.Bottom) {
-        insets.copy(bottom = insets.bottom + DockHeight + DockGap * 2)
+        insets.copy(bottom = insets.bottom + UnderDock)
     } else {
         insets
     }

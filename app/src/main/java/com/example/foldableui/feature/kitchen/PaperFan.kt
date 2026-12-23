@@ -66,7 +66,8 @@ internal fun PaperFan(share: Float, isTimeUp: Boolean, modifier: Modifier = Modi
 private fun rememberSwing(isTimeUp: Boolean): Animatable<Float, AnimationVector1D> {
     val angle = remember { Animatable(0f) }
     LaunchedEffect(isTimeUp) {
-        if (isTimeUp) angle.animateTo(0f, spring(dampingRatio = 0.14f, stiffness = 420f), initialVelocity = SWING)
+        val swing = spring<Float>(dampingRatio = 0.14f, stiffness = 420f)
+        if (isTimeUp) angle.animateTo(0f, swing, initialVelocity = SWING) else angle.animateTo(0f, Motion.settle())
     }
     return angle
 }

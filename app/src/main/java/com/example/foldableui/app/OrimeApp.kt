@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -27,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
@@ -64,6 +66,12 @@ fun OrimeApp(
     hinge: Hinge? = currentHinge(),
     model: OrimeViewModel = viewModel { OrimeViewModel() },
 ) {
+    // English, on paper that is read from left to right: pages, tabs and digits keep that order on every device.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Shell(start, hinge, model) }
+}
+
+@Composable
+private fun Shell(start: List<Destination>, hinge: Hinge?, model: OrimeViewModel) {
     val navigator = rememberNavigator(start)
     val systemDark = isSystemInDarkTheme()
     var darkChoice by rememberSaveable { mutableStateOf<Boolean?>(null) }
@@ -85,7 +93,7 @@ fun OrimeApp(
         OrimeTheme(dark = isDark, displayWidth = displayWidth) {
             FoldSwapHost(swap, withDock.crease()) {
                 Screens(controls, model, foldFor)
-                Dock(navigator.current, withDock.dock, insets, navigator::open)
+                Dock(navigator.current, withDock, insets, navigator::open)
             }
         }
     }

@@ -99,6 +99,48 @@ class AtlasScreenTest {
         assertEquals(before.left.value, placeOf("Okazaki").left.value, 1f)
     }
 
+    /** Leaves the map gliding on by itself. */
+    private fun ComposeUiTest.flick() {
+        mainClock.autoAdvance = false
+        onNodeWithContentDescription("Map of Kyoto").performTouchInput {
+            swipe(Offset(centerX, height * 0.8f), Offset(centerX - 200f, height * 0.8f), durationMillis = 80)
+        }
+        mainClock.advanceTimeBy(60)
+    }
+
+    @Test
+    fun `a stop chosen while the map still glides brings it back`() = runOrime(TestWindow.GalaxyS26Ultra, Destination.Atlas) {
+        val before = placeOf("Okazaki")
+        flick()
+
+        choose("Paper workshop")
+        mainClock.advanceTimeBy(3_000)
+
+        assertEquals(before.left.value, placeOf("Okazaki").left.value, 1f)
+    }
+
+    @Test
+    fun `a map that still glides does not end the tour`() = runOrime(TestWindow.GalaxyS26Ultra, Destination.Atlas) {
+        flick()
+
+        onNodeWithContentDescription("Follow the day").performClick()
+        mainClock.advanceTimeBy(300)
+
+        onNodeWithContentDescription("Follow the day").assertIsOn()
+    }
+
+    @Test
+    fun `a gliding map stops under a finger`() = runOrime(TestWindow.GalaxyS26Ultra, Destination.Atlas) {
+        flick()
+
+        onNodeWithContentDescription("Map of Kyoto").performTouchInput { down(Offset(centerX, height * 0.8f)) }
+        mainClock.advanceTimeByFrame()
+        val held = placeOf("Okazaki")
+        mainClock.advanceTimeBy(300)
+
+        assertEquals(held, placeOf("Okazaki"))
+    }
+
     @Test
     fun `closer spreads the stops apart, further brings them together`() = runOrime(TestWindow.Unfolded, Destination.Atlas) {
         fun spread() = placeOf("Okazaki").left - placeOf("Nakagyo").left

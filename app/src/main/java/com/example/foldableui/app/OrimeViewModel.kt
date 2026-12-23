@@ -33,6 +33,10 @@ class OrimeViewModel : ViewModel() {
     val kirigami = KirigamiState()
     val move = MoveState()
 
+    internal val musicClock = RunningClock(music::advance)
+    internal val kitchenClock = RunningClock(kitchen::advance)
+    internal val walkClock = RunningClock(move::advance)
+
     /** What the tiles on Today say. Every value comes from the screen that its tile opens. */
     val glance: Glance
         get() = Glance(

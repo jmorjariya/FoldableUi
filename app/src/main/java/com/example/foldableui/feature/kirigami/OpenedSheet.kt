@@ -67,18 +67,23 @@ private class SheetMotion(design: Design) {
         val before = shown
         when {
             design.isAnotherSheetThan(before) -> {
+                moving = null
                 spread.animateTo(0f, tween(FOLD_UP_MILLIS, easing = FastOutSlowInEasing))
                 shown = design
             }
             design.cuts.size > before.cuts.size -> grow(design.cuts.last(), design, from = 0f, to = 1f)
             design.cuts.size < before.cuts.size -> grow(before.cuts.last(), design, from = 1f, to = 0f)
-            else -> shown = design
+            else -> {
+                moving = null
+                shown = design
+            }
         }
         spread.animateTo(1f, tween(OPEN_MILLIS, easing = Motion.Unfold))
     }
 
+    /** A cut that is still moving goes on from where it is. */
     private suspend fun grow(cut: Cut, design: Design, from: Float, to: Float) {
-        growth.snapTo(from)
+        if (moving != cut) growth.snapTo(from)
         moving = cut
         shown = design
         growth.animateTo(to, Motion.settle())

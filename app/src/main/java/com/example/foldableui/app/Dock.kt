@@ -11,7 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -22,27 +22,26 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.layout.layoutId
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.foldableui.ui.components.CapFontScale
 import com.example.foldableui.ui.components.paperShadow
 import com.example.foldableui.ui.fold.DockGap
 import com.example.foldableui.ui.fold.DockHeight
 import com.example.foldableui.ui.fold.DockSide
+import com.example.foldableui.ui.fold.FoldEnvironment
 import com.example.foldableui.ui.fold.PageInsets
 import com.example.foldableui.ui.fold.RailWidth
+import com.example.foldableui.ui.fold.Spread
 import com.example.foldableui.ui.fold.glide
 import com.example.foldableui.ui.motion.Motion
 import com.example.foldableui.ui.paper.DyedFigure
@@ -57,18 +56,22 @@ private const val MAX_LABEL_SCALE = 1.25f
 
 /**
  * The strip of paper that leads to every screen. It lies along the bottom of a phone or tabletop,
- * and swings round to stand beside the pages when the device opens flat.
+ * and swings round to stand beside the pages when the device opens flat. Where those are narrow it
+ * stays at the bottom, under the first of them, so that no tab ever lies on the crease.
  */
 @Composable
-fun Dock(current: Destination, side: DockSide, insets: PageInsets, onOpen: (Destination) -> Unit) {
-    val isRail = side == DockSide.Start
+fun Dock(current: Destination, fold: FoldEnvironment, insets: PageInsets, onOpen: (Destination) -> Unit) {
+    val isRail = fold.dock == DockSide.Start
+    val spread = fold.spread
+    val page = if (spread is Spread.Facing && !isRail) Modifier.width(spread.first) else Modifier.fillMaxWidth()
+    val clear = if (isRail) insets.copy(end = 0.dp) else PageInsets(bottom = insets.bottom)
     LookaheadScope {
-        Box(Modifier.fillMaxSize()) {
+        Box(page.fillMaxHeight()) {
             AnimatedVisibility(
                 visible = !current.isImmersive,
                 modifier = Modifier
                     .align(if (isRail) Alignment.CenterStart else Alignment.BottomCenter)
-                    .padding(start = if (isRail) insets.start else 0.dp, bottom = if (isRail) 0.dp else insets.bottom),
+                    .padding(clear.start, clear.top, clear.end, clear.bottom),
                 enter = if (isRail) slideInHorizontally(Motion.settle()) { -it * 2 } else slideInVertically(Motion.settle()) { it * 2 },
                 exit = if (isRail) slideOutHorizontally(Motion.settle()) { -it * 2 } else slideOutVertically(Motion.settle()) { it * 2 },
             ) {
@@ -100,7 +103,7 @@ private fun DockStrip(
     ) { measurables, constraints ->
         val count = Destination.docked.size
         val width = if (isRail) constraints.maxWidth else constraints.maxWidth / count
-        val height = if (isRail) RailTabHeight.roundToPx() else DockHeight.roundToPx()
+        val height = if (isRail) minOf(RailTabHeight.roundToPx(), constraints.maxHeight / count) else DockHeight.roundToPx()
         val cells = measurables.map { it.measure(Constraints.fixed(width, height)) }
         layout(if (isRail) width else width * count, if (isRail) height * count else height) {
             fun place(index: Float) = if (isRail) 0 to (height * index).roundToInt() else (width * index).roundToInt() to 0
@@ -132,14 +135,6 @@ private fun DockTab(
         } else {
             DyedFigure(destination.figure, destination.sheet, isActive, Modifier.size(30.dp))
         }
-        CapFontScale { Text(destination.title, color = ink, style = Orime.type.small.copy(fontSize = 11.5.sp), maxLines = 1, softWrap = false) }
+        CapFontScale(MAX_LABEL_SCALE) { Text(destination.title, color = ink, style = Orime.type.small.copy(fontSize = 11.5.sp), maxLines = 1, softWrap = false) }
     }
-}
-
-/** Dock tabs cannot grow with their label, so very large text stops at the size that still fits. */
-@Composable
-private fun CapFontScale(content: @Composable () -> Unit) {
-    val density = LocalDensity.current
-    val capped = remember(density) { Density(density.density, density.fontScale.coerceAtMost(MAX_LABEL_SCALE)) }
-    CompositionLocalProvider(LocalDensity provides capped, content = content)
 }

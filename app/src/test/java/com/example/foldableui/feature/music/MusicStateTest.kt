@@ -1,11 +1,11 @@
 package com.example.foldableui.feature.music
 
 import com.example.foldableui.day.asClock
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.random.Random
 
 class MusicStateTest {
 
@@ -16,7 +16,7 @@ class MusicStateTest {
     fun `a track that ends hands over to the next one`() {
         music.play(2)
 
-        music.advance(music.track.seconds + 0.5f)
+        music.advance(music.track.seconds.toFloat())
 
         assertEquals(3, music.index)
         assertEquals(0f, music.position)
@@ -111,5 +111,41 @@ class MusicStateTest {
     @Test
     fun `times are written in minutes and seconds`() {
         assertEquals(listOf("0:00", "0:07", "3:12", "10:00"), listOf(0, 7, 192, 600).map { it.asClock() })
+    }
+
+    @Test
+    fun `a track picked while shuffling is followed by all the others`() {
+        music.play(5)
+        music.isShuffled = true
+        val lastInOrder = List(music.tracks.size) { music.index.also { music.next() } }.last()
+
+        music.play(lastInOrder)
+        val played = music.tracks.indices.mapNotNull {
+            music.index.takeIf { music.isPlaying }.also { music.advance(music.track.seconds.toFloat()) }
+        }
+
+        assertEquals(lastInOrder, played.first())
+        assertEquals(music.tracks.indices.toSet(), played.toSet())
+    }
+
+    @Test
+    fun `the album plays on through all the time the app was away`() {
+        music.play(0)
+
+        music.advance(music.tracks[0].seconds + music.tracks[1].seconds + 10f)
+
+        assertEquals(2, music.index)
+        assertEquals(10f, music.position, 0.01f)
+        assertTrue(music.isPlaying)
+    }
+
+    @Test
+    fun `however long the app was away, the album stops after its last track`() {
+        music.play(0)
+
+        music.advance(24 * 60 * 60f)
+
+        assertFalse(music.isPlaying)
+        assertEquals(0 to 0f, music.index to music.position)
     }
 }

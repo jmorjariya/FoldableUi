@@ -1,6 +1,7 @@
 package com.example.foldableui.ui.motion
 
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.EaseInCubic
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.spring
@@ -23,6 +24,12 @@ object Motion {
 
     /** Paper opening: quick to lift, slow to lie flat. */
     val Unfold: Easing = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
+
+    /**
+     * Gathers speed until the very end, for what leaves the screen. A curve of one's own can lack a
+     * value just before its end, and then crash there, so MotionTest looks at every one in here.
+     */
+    val TakeOff: Easing = EaseInCubic
 
     const val UNFOLD_MILLIS = 640
     private const val GLIDE_MILLIS = 520

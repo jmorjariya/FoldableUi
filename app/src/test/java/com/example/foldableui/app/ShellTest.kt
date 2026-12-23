@@ -10,6 +10,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.LayoutDirection
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.StateRestorationTester
 import androidx.compose.ui.test.assertIsSelected
@@ -17,12 +18,14 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasTextExactly
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runAndroidComposeUiTest
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
@@ -31,6 +34,12 @@ import com.example.foldableui.testing.TestWindow
 import com.example.foldableui.testing.assertShowing
 import com.example.foldableui.testing.runOrime
 import com.example.foldableui.testing.setWindow
+import com.example.foldableui.ui.fold.PageInsets
+import com.example.foldableui.ui.fold.foldEnvironment
+import com.example.foldableui.ui.theme.OnSheet
+import com.example.foldableui.ui.theme.Orime
+import com.example.foldableui.ui.theme.OrimeTheme
+import com.example.foldableui.ui.theme.Sheet
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -58,6 +67,57 @@ class ShellTest {
         assertTrue(bounds.zipWithNext().all { (upper, lower) -> upper.bottom <= lower.top })
         assertTrue(bounds.all { it.right < 84.dp && it.left >= 0.dp })
     }
+
+    @Test
+    fun `the dock keeps to the first of two narrow pages`() = runOrime(TestWindow.NarrowUnfolded) {
+        val bounds = tabs.map { tab(it).getUnclippedBoundsInRoot() }
+
+        assertEquals(1, bounds.map { it.top }.toSet().size)
+        assertTrue("$bounds", bounds.all { it.left >= 0.dp && it.right <= 336.5.dp && it.width >= 48.dp })
+    }
+
+    @Test
+    fun `the side dock fits between the system bars of a phone lying on its side`() {
+        setWindow(TestWindow.SmallPhoneLandscape)
+        runComposeUiTest {
+            val bars = PageInsets(top = 24.dp, bottom = 24.dp)
+            val fold = foldEnvironment(TestWindow.SmallPhoneLandscape.size, hinge = null, hasDock = true, bars)
+            setContent { OrimeTheme { OnSheet(Destination.Today.colors(Orime.paper, Sheet.Vermilion)) { Dock(Destination.Today, fold, bars) {} } } }
+            val bounds = tabs.map { tab(it).getUnclippedBoundsInRoot() }
+
+            assertTrue("$bounds", bounds.all { it.top >= 24.dp && it.bottom <= 336.dp && it.height >= 48.dp })
+        }
+    }
+
+    @Test
+    fun `a device set to a language that runs right to left shows the pages in the same order`() {
+        fun places(direction: LayoutDirection) = buildList {
+            setWindow(TestWindow.Unfolded)
+            runComposeUiTest {
+                setContent {
+                    DeviceConfigurationOverride(DeviceConfigurationOverride.LayoutDirection(direction)) {
+                        OrimeApp(listOf(Destination.Today), TestWindow.Unfolded.hinge)
+                    }
+                }
+                addAll(listOf("Today", "Music", "Show the way", "Clear all day").map { onNodeWithText(it, useUnmergedTree = true).getUnclippedBoundsInRoot() })
+            }
+        }
+
+        assertEquals(places(LayoutDirection.Ltr), places(LayoutDirection.Rtl))
+    }
+
+    @Test
+    fun `a second tap on Back while the screen is closing does nothing more`() =
+        runOrime(TestWindow.GalaxyS26Ultra, Destination.Today, Destination.Pack, Destination.Reader) {
+            mainClock.autoAdvance = false
+            onNodeWithContentDescription("Back").performClick()
+            mainClock.advanceTimeBy(120)
+            onNodeWithContentDescription("Back").performClick()
+            mainClock.autoAdvance = true
+            waitForIdle()
+
+            assertShowing(Destination.Pack)
+        }
 
     @Test
     fun `every sheet in the pack opens its own screen`() = runOrime(TestWindow.GalaxyS26Ultra, Destination.Today) {

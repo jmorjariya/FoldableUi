@@ -36,6 +36,7 @@ private const val LIFT_REACH = 0.075f
 /**
  * A slider made of pleated paper. Pleats behind the thumb are open and coloured, the rest are
  * folded, and they rise around the finger while it drags. [pleatHeight] shapes them, for waveforms.
+ * [onValueChangeFinished] tells that the finger has let go.
  */
 @Composable
 fun PleatSlider(
@@ -46,13 +47,14 @@ fun PleatSlider(
     valueText: String = "${(value * 100).roundToInt()} percent",
     pleats: Int = PLEATS,
     pleatHeight: (Int) -> Float = { 1f },
+    onValueChangeFinished: () -> Unit = {},
 ) {
     val sheet = Orime.sheet
     val haptics = LocalHapticFeedback.current
     var isHeld by remember { mutableStateOf(false) }
     val lift by animateFloatAsState(if (isHeld) 1f else 0f, Motion.settle(), label = "lift")
     Canvas(
-        modifier.fillMaxWidth().height(48.dp).slideAlong(value, label, valueText, onHold = { isHeld = it }) { target ->
+        modifier.fillMaxWidth().height(48.dp).slideAlong(value, label, valueText, { isHeld = it }, onValueChangeFinished) { target ->
             if ((target * pleats).toInt() != (value * pleats).toInt()) haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
             onValueChange(target)
         },

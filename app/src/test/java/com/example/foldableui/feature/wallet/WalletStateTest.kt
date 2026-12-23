@@ -1,6 +1,7 @@
 package com.example.foldableui.feature.wallet
 
 import com.example.foldableui.day.Day
+import com.example.foldableui.ui.components.PendingAction
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
@@ -24,6 +25,11 @@ class WalletStateTest {
     }
 
     @Test
+    fun `every day lists as many payments, so none leaves a gap`() {
+        assertEquals(1, wallet.week.map { wallet.paymentsOn(it).size }.distinct().size)
+    }
+
+    @Test
     fun `what is left for today is the budget without what was spent`() {
         assertEquals(4_470, wallet.leftToday)
     }
@@ -36,7 +42,7 @@ class WalletStateTest {
     @Test
     fun `a top-up moves money between the cards and spends none of it`() = runTest {
         val before = wallet.balances.values.sum()
-        wallet.amount = 3_000
+        wallet.choose(3_000)
 
         wallet.topUp()
 
@@ -48,7 +54,7 @@ class WalletStateTest {
 
     @Test
     fun `pressing twice tops up once`() = runTest {
-        wallet.amount = 1_000
+        wallet.choose(1_000)
 
         repeat(2) { launch { wallet.topUp() } }
         advanceTimeBy(60_000)
@@ -58,7 +64,7 @@ class WalletStateTest {
 
     @Test
     fun `the transit card never holds more than it may`() = runTest {
-        wallet.amount = 5_000
+        wallet.choose(5_000)
 
         repeat(3) { wallet.topUp() }
         assertEquals(17_350, wallet.balances[Purse.Transit])
@@ -71,11 +77,25 @@ class WalletStateTest {
     @Test
     fun `a card can only give what is on it`() = runTest {
         val poor = WalletState(balances = mapOf(Purse.Travel to 900, Purse.Transit to 0, Purse.Cash to 0))
-        poor.amount = 1_000
+        poor.choose(1_000)
 
         poor.topUp()
 
         assertFalse(poor.canTopUp)
         assertEquals(900, poor.balances[Purse.Travel])
+    }
+
+    @Test
+    fun `the amount stays what it was while it is being moved`() = runTest {
+        wallet.choose(5_000)
+        val moving = launch { wallet.topUp() }
+        advanceTimeBy(PendingAction.WORK_MILLIS / 2)
+
+        wallet.choose(1_000)
+        assertEquals(5_000, wallet.amount)
+
+        moving.join()
+        wallet.choose(1_000)
+        assertEquals(1_000, wallet.amount)
     }
 }

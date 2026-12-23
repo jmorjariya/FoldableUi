@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -27,10 +28,12 @@ import androidx.compose.ui.unit.dp
 import com.example.foldableui.R
 import com.example.foldableui.day.clock
 import com.example.foldableui.ui.components.ButtonTone
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.PaperButton
 import com.example.foldableui.ui.components.PaperIconButton
 import com.example.foldableui.ui.components.RollingText
 import com.example.foldableui.ui.components.RoomFor
+import com.example.foldableui.ui.fold.LocalPage
 import com.example.foldableui.ui.fold.hasWidePages
 import com.example.foldableui.ui.fold.pagePadding
 import com.example.foldableui.ui.motion.Motion
@@ -43,6 +46,9 @@ import kotlin.math.roundToInt
 
 /** From this height on there is room for a list of the stops under the mountain. */
 private val TallPage = 620.dp
+
+/** Any lower, with letters of the usual size, and the numbers for the height run into each other. */
+private val LeastClimb = 100.dp
 
 /** On a wide page the picture gets this much more room than what stands beside it. */
 private const val PICTURE_WEIGHT = 1.35f
@@ -59,14 +65,19 @@ internal fun ClimbPage(move: MoveState) {
             }
         }
     } else {
-        BoxWithConstraints(Modifier.fillMaxSize().pagePadding(vertical = 12.dp)) {
-            val isTall = maxHeight >= TallPage
-            Column(Modifier.fillMaxSize(), Arrangement.spacedBy(if (isTall) 14.dp else 8.dp)) {
-                Whereabouts(move)
-                ClimbPicture(move, Modifier.weight(1f).fillMaxWidth().unfoldIn(3))
-                if (isTall) Stops(move)
-                NextWalk(move)
-            }
+        BoxWithConstraints {
+            val isTall = maxHeight - LocalPage.current.bottom >= TallPage
+            PicturePage(
+                margin = 12.dp,
+                spacing = if (isTall) 14.dp else 8.dp,
+                least = LeastClimb * LocalDensity.current.fontScale,
+                above = { Whereabouts(move) },
+                picture = { ClimbPicture(move, Modifier.unfoldIn(3)) },
+                below = {
+                    if (isTall) Stops(move)
+                    NextWalk(move)
+                },
+            )
         }
     }
 }
@@ -77,7 +88,7 @@ private fun Whereabouts(move: MoveState) {
     val place = climb.at(move.share)
     Row(Modifier.fillMaxWidth().unfoldIn(2), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Replacing(move.stop.name) { Text(it, Modifier.semantics { heading() }, style = Orime.type.title) }
+            StopName(move.stop.name)
             val along = "%.1f km".format(Locale.UK, place.kilometres)
             RollingText(
                 "${place.time.clock()}, ${place.height.roundToInt()} m up, $along",
@@ -88,6 +99,12 @@ private fun Whereabouts(move: MoveState) {
         Arrow(R.drawable.ic_chevron_left, "Previous stop", move.previousStop) { move.share = it.share }
         Arrow(R.drawable.ic_chevron_right, "Next stop", move.nextStop) { move.share = it.share }
     }
+}
+
+/** In the room that the longest of the names needs, so that the arrows never move. */
+@Composable
+private fun StopName(name: String) = RoomFor(climb.stops.map { it.name }, Orime.type.title, maxLines = 1) {
+    Replacing(name) { FittingText(it, Orime.type.title, Modifier.semantics { heading() }, maxLines = 1) }
 }
 
 @Composable

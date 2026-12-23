@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -28,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.app.StatusBarOver
 import com.example.foldableui.day.grouped
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.RollingText
 import com.example.foldableui.ui.components.SheetPanel
 import com.example.foldableui.ui.components.isPageFullWidth
@@ -44,20 +46,25 @@ import com.example.foldableui.ui.theme.Orime
 
 /** What the climb and the walk take up under the rosette on a phone, dock included. */
 private val ClimbHeight = 470.dp
-private val goalsShare = 0.42f..0.52f
+private const val LEAST_GOALS = 0.42f
+private const val MOST_GOALS = 0.52f
 
-/** Narrower than this, a goal has its icon on top instead of beside the number. */
+/** Any smaller, and the pleats of the rosette run into each other. */
+private val LeastRosette = 120.dp
+
+/** Narrower than this, with letters of the usual size, a goal has its icon on top instead of beside the number. */
 private val RoomForIcons = 300.dp
 
 /** The goals of the day on one page, and on the other this morning's climb and the next walk. */
 @Composable
 fun MoveScreen(move: MoveState) {
     val coloured = Orime.sheet.colourSideUp()
+    val leastGoals = (LEAST_GOALS * LocalDensity.current.fontScale).coerceAtMost(MOST_GOALS)
     StatusBarOver(if (isPageFullWidth) coloured.ground else null)
     FoldPages(
         first = { SheetPanel({ coloured.ground }) { OnSheet(coloured) { DayPage(move) } } },
         second = { ClimbPage(move) },
-        share = (1f - ClimbHeight / LocalFold.current.window.height).coerceIn(goalsShare),
+        share = (1f - ClimbHeight / LocalFold.current.window.height).coerceIn(leastGoals, MOST_GOALS),
     )
 }
 
@@ -72,11 +79,14 @@ private fun DayPage(move: MoveState) {
             Rosette(move, Modifier.weight(1f).fillMaxHeight().unfoldIn(2))
         }
     } else {
-        Column(Modifier.fillMaxSize().pagePadding(vertical = 14.dp), Arrangement.spacedBy(12.dp)) {
-            Headline(move)
-            Rosette(move, Modifier.weight(1f).fillMaxWidth().unfoldIn(2))
-            Goals(move)
-        }
+        PicturePage(
+            margin = 14.dp,
+            spacing = 12.dp,
+            least = LeastRosette,
+            above = { Headline(move) },
+            picture = { Rosette(move, Modifier.unfoldIn(2)) },
+            below = { Goals(move) },
+        )
     }
 }
 
@@ -90,7 +100,7 @@ private fun Headline(move: MoveState) {
 
 @Composable
 private fun Goals(move: MoveState) = BoxWithConstraints(Modifier.unfoldIn(3)) {
-    val isNarrow = maxWidth < RoomForIcons
+    val isNarrow = maxWidth < RoomForIcons * LocalDensity.current.fontScale
     Row(Modifier.fillMaxWidth().selectableGroup(), Arrangement.spacedBy(8.dp)) {
         Measure.entries.forEach { measure ->
             Goal(measure, move.count(measure), measure == move.chosen, isNarrow, Modifier.weight(1f)) { move.chosen = measure }
@@ -126,5 +136,5 @@ private fun GoalIcon(measure: Measure) = Icon(painterResource(measure.icon), con
 @Composable
 private fun GoalNumber(measure: Measure, count: Int, alignment: Alignment.Horizontal) = Column(horizontalAlignment = alignment) {
     RollingText(count.grouped(), Orime.type.heading)
-    Text(measure.unit, color = Orime.sheet.onGroundSoft, style = Orime.type.small)
+    FittingText(measure.unit, Orime.type.small, color = Orime.sheet.onGroundSoft, maxLines = 1)
 }

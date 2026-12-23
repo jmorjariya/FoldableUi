@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
@@ -22,6 +23,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -67,14 +71,25 @@ fun ScreenFrame(
             Box(
                 Modifier
                     .fillMaxSize()
+                    .deafWhile { navigator.current != destination }
                     .openFromCrease(fold.crease(), colors.shadow) { open.value }
                     .coveredBy(colors.shadow) { cover.value }
                     .background(colors.ground)
                     .padding(start = if (fold.dock == DockSide.Start) RailWidth else 0.dp)
                     .semantics { paneTitle = destination.title },
             ) {
-                StatusBarIcons(isInFront = navigator.current == destination, colors.ground) { ScreenEntrance(content) }
+                SystemBarIcons(isInFront = navigator.current == destination, colors.ground) { ScreenEntrance(content) }
             }
+        }
+    }
+}
+
+/** A sheet that is folding shut, or being covered, no longer takes touches: a second tap on Back has to go nowhere. */
+private fun Modifier.deafWhile(isAway: () -> Boolean): Modifier = pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            if (isAway()) event.changes.forEach { it.consume() }
         }
     }
 }
@@ -133,27 +148,38 @@ internal fun FoldEnvironment.crease(): Crease = when (spread) {
     Spread.Single -> Crease(position = 0.5f, isVertical = false)
 }
 
-private val LocalStatusBarGround = compositionLocalOf<(Color?) -> Unit> { {} }
+/** What lies behind the system bars where that is not the ground of the screen. */
+@Immutable
+private data class BehindBars(val status: Color? = null, val navigation: Color? = null)
+
+private val LocalBehindBars = compositionLocalOf<(BehindBars) -> Unit> { {} }
 private const val LIGHT_GROUND = 0.36f
 
-/** Keeps the clock readable over whatever the screen in front shows behind it. */
+/** Keeps the clock and the navigation buttons readable over whatever the screen in front shows behind them. */
 @Composable
-private fun StatusBarIcons(isInFront: Boolean, ground: Color, content: @Composable () -> Unit) {
-    var override by remember { mutableStateOf<Color?>(null) }
-    val behind = override ?: ground
-    val isLight = behind.luminance() > LIGHT_GROUND
+private fun SystemBarIcons(isInFront: Boolean, ground: Color, content: @Composable () -> Unit) {
+    var behind by remember { mutableStateOf(BehindBars()) }
+    val isLightAbove = (behind.status ?: ground).luminance() > LIGHT_GROUND
+    val isLightBelow = (behind.navigation ?: ground).luminance() > LIGHT_GROUND
     val window = LocalActivity.current?.window
     val view = LocalView.current
-    LaunchedEffect(isInFront, isLight, window) {
+    // Each time the device folds or turns the activity brings back icons of its own choice.
+    val configuration = LocalConfiguration.current
+    LaunchedEffect(isInFront, isLightAbove, isLightBelow, window, configuration) {
         if (!isInFront || window == null) return@LaunchedEffect
-        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = isLight
+        val bars = WindowCompat.getInsetsController(window, view)
+        bars.isAppearanceLightStatusBars = isLightAbove
+        bars.isAppearanceLightNavigationBars = isLightBelow
     }
-    CompositionLocalProvider(LocalStatusBarGround provides { override = it }, content = content)
+    CompositionLocalProvider(LocalBehindBars provides { behind = it }, content = content)
 }
 
-/** Called by a screen whose own artwork, in [color], runs up under the status bar. Null hands it back. */
+/**
+ * Called by a screen whose own artwork, in [color], runs up under the status bar, or whose [navigationBar]
+ * lies over some too. Null hands it back.
+ */
 @Composable
-fun StatusBarOver(color: Color?) {
-    val report = LocalStatusBarGround.current
-    LaunchedEffect(color) { report(color) }
+fun StatusBarOver(color: Color?, navigationBar: Color? = null) {
+    val report = LocalBehindBars.current
+    LaunchedEffect(color, navigationBar) { report(BehindBars(color, navigationBar)) }
 }

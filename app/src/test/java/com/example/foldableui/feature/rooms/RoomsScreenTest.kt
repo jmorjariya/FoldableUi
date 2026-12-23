@@ -3,6 +3,7 @@ package com.example.foldableui.feature.rooms
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.DeviceConfigurationOverride
@@ -13,11 +14,15 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
@@ -84,6 +89,51 @@ class RoomsScreenTest {
     }
 
     @Test
+    fun `nothing moves while everything is being switched off`() = runOrime(TestWindow.GalaxyS26Ultra, Destination.Rooms) {
+        val button = onNode(hasText("Everything off") or hasText("Bring everything back"))
+        fun places() = listOf(button, lampSwitch(), room("Kitchen"), onNodeWithContentDescription("Warmer"))
+            .map { it.getUnclippedBoundsInRoot() }
+        val before = places()
+
+        mainClock.autoAdvance = false
+        onNodeWithText("Everything off").performSemanticsAction(SemanticsActions.OnClick)
+        repeat(10) {
+            mainClock.advanceTimeBy(100)
+            assertEquals(before, places())
+        }
+    }
+
+    @Test
+    fun `a lamp that was slid down to nothing comes back as bright as before`() = runOrime(TestWindow.Unfolded, Destination.Rooms) {
+        val slider = onNodeWithContentDescription("Brightness")
+        slider.performTouchInput { swipe(center, center.copy(x = width * 0.4f)) }
+        onNode(hasStateDescription("40 percent")).assertExists()
+
+        slider.performTouchInput { swipe(center, center.copy(x = -20f)) }
+        lampSwitch().assertIsOff()
+        lampSwitch().performClick()
+
+        onNode(hasStateDescription("40 percent")).assertExists()
+    }
+
+    @Test
+    fun `touching the house stops it from turning on`() = runOrime(TestWindow.Unfolded, Destination.Rooms) {
+        val house = onNodeWithContentDescription("The house")
+        mainClock.autoAdvance = false
+        house.performTouchInput { swipe(centerLeft, centerRight, durationMillis = 80) }
+        mainClock.advanceTimeBy(60)
+
+        house.performTouchInput {
+            down(center)
+            repeat(3) { moveBy(Offset(-20f, 0f), delayMillis = 32) }
+        }
+        val held = room("Entry").getUnclippedBoundsInRoot()
+        mainClock.advanceTimeBy(300)
+
+        assertEquals(held, room("Entry").getUnclippedBoundsInRoot())
+    }
+
+    @Test
     fun `dragging turns the house and leaves the chosen room alone`() = runOrime(TestWindow.Unfolded, Destination.Rooms) {
         val before = room("Entry").getUnclippedBoundsInRoot()
 
@@ -110,6 +160,15 @@ class RoomsScreenTest {
             room("Kitchen").assertIsSelected()
             onNodeWithText("2 lamps on").assertExists()
         }
+    }
+
+    @Test
+    fun `on a flip phone every switch of a room lies clear of the dock`() = runOrime(TestWindow.FlipTabletop, Destination.Rooms) {
+        val dock = onNode(hasText("Pack") and hasClickAction()).getUnclippedBoundsInRoot().top
+
+        val bottom = onNodeWithText("Everything off").getUnclippedBoundsInRoot().bottom
+
+        assertTrue("The last switch ends at $bottom, the dock starts at $dock", bottom <= dock - 10.dp)
     }
 
     @Test

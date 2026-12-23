@@ -30,15 +30,15 @@ fun DyedFigure(figure: PaperFigure, sheet: Sheet, isDyed: Boolean, modifier: Mod
 
 /** Closes the figure into a packet and opens it again each time [isActive] becomes true after the first frame. */
 @Composable
-private fun rememberRefold(isActive: Boolean): Animatable<Float, *> {
+internal fun rememberRefold(isActive: Boolean): Animatable<Float, *> {
     val fold = remember { Animatable(1f) }
     var wasActive by remember { mutableStateOf(isActive) }
     LaunchedEffect(isActive) {
-        if (isActive && !wasActive) {
-            fold.snapTo(PACKED)
-            fold.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = 220f))
-        }
+        val isNew = isActive && !wasActive
         wasActive = isActive
+        if (isNew) fold.snapTo(PACKED)
+        // Also when it has just lost its turn: it may still have been half closed.
+        fold.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = 220f))
     }
     return fold
 }

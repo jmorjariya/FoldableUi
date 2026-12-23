@@ -4,16 +4,22 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -21,8 +27,11 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -32,6 +41,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.foldableui.R
@@ -67,6 +77,19 @@ class ControlsTest {
         }
 
         assertTrue(seen.all { it == idle })
+    }
+
+    @Test
+    fun `a button at work does not fade, even if it can do no more`() = runComposeUiTest {
+        var canGoOn by mutableStateOf(true)
+        setContent { OrimeTheme { PaperButton("Top up", {}, Modifier.testTag("button"), ActionPhase.Working, enabled = canGoOn) } }
+        fun paper() = onNodeWithTag("button").captureToImage().toPixelMap().let { it[it.width / 12, it.height / 2] }
+        val before = paper()
+
+        canGoOn = false
+        waitForIdle()
+
+        assertEquals(before, paper())
     }
 
     @Test
@@ -150,6 +173,34 @@ class ControlsTest {
     }
 
     @Test
+    fun `a notice about something new stays for its full time`() = runComposeUiTest {
+        var about by mutableStateOf("first letter")
+        var timesGone = 0
+        setContent { OrimeTheme { PaperNotice("Archived", "Undo", onAction = {}, onGone = { timesGone++ }, about = about) } }
+
+        mainClock.advanceTimeBy(4_000)
+        about = "second letter"
+        waitForIdle()
+        mainClock.advanceTimeBy(4_000)
+        assertEquals(0, timesGone)
+
+        mainClock.advanceTimeBy(3_000)
+        assertEquals(1, timesGone)
+    }
+
+    @Test
+    fun `a field says what it is for, and what is written in it`() = runComposeUiTest {
+        val state = TextFieldState("See you")
+        setContent { OrimeTheme { PaperField(state, "Write back") } }
+
+        onNode(hasSetTextAction())
+            .assertTextContains("See you")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.HintText, "Write back"))
+            // Read out instead of the text, it would hide what somebody has written.
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
+    }
+
+    @Test
     fun `every small control is large enough to touch`() = runComposeUiTest {
         setContent {
             OrimeTheme {
@@ -168,5 +219,26 @@ class ControlsTest {
 
     private fun ComposeUiTest.assertTouchable(label: String) {
         onNodeWithContentDescription(label).assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun `the buttons of a stepper stay where they are, however large the letters and long the value`() = runComposeUiTest {
+        var minutes by mutableIntStateOf(585)
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, fontScale = 2f)) {
+                OrimeTheme {
+                    PaperStepper(minutes, { minutes = it }, 0..1_440, "Start", step = 15, widest = "00:00") { "${it / 60}:${"%02d".format(it % 60)}" }
+                }
+            }
+        }
+        fun places() = listOf("Decrease start", "Increase start").map { onNodeWithContentDescription(it).getUnclippedBoundsInRoot() }
+        val before = places()
+
+        onNodeWithContentDescription("Increase start").performClick()
+        waitForIdle()
+
+        assertEquals(600, minutes)
+        assertEquals(before, places())
+        onNodeWithText("00:00").assertDoesNotExist()
     }
 }

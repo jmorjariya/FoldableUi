@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.example.foldableui.day.Day
+import com.example.foldableui.ui.components.ActionPhase
 import com.example.foldableui.ui.components.PendingAction
 import java.time.LocalDate
 
@@ -26,6 +27,7 @@ class WalletState(
         private set
     var day: LocalDate by mutableStateOf(Day.date)
     var amount by mutableIntStateOf(TOP_UPS[1])
+        private set
     val toppingUp = PendingAction()
 
     val week: List<LocalDate> = List(DAYS_SHOWN) { Day.date.minusDays(DAYS_SHOWN - 1L - it) }
@@ -42,6 +44,11 @@ class WalletState(
 
     fun bringForward(purse: Purse) {
         order = order - purse + purse
+    }
+
+    /** Sets how much to move. Once it is on its way that can no longer be changed. */
+    fun choose(amount: Int) {
+        if (toppingUp.phase == ActionPhase.Idle) this.amount = amount
     }
 
     /** Moves [amount] from the travel card to the transit card. That is not spending, so the budget stays as it is. */

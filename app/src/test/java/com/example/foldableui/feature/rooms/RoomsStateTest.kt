@@ -32,6 +32,7 @@ class RoomsStateTest {
     @Test
     fun `dimming a lamp to nothing switches it off, and it comes back as bright as it was`() {
         rooms.dim(Room.Kitchen, 0.4f)
+        rooms.keepBrightness(Room.Kitchen)
         assertTrue(lamp(Room.Kitchen).isOn)
 
         rooms.dim(Room.Kitchen, 0f)
@@ -101,5 +102,27 @@ class RoomsStateTest {
         rooms.switchLamp(Room.Entry, true)
 
         assertEquals("1 lamp on", rooms.lamps)
+    }
+
+    @Test
+    fun `a lamp that a finger slides down to nothing comes back as bright as it was before`() {
+        listOf(0.5f, 0.3f, 0.1f, 0.02f, 0f).forEach { rooms.dim(Room.Kitchen, it) }
+        rooms.keepBrightness(Room.Kitchen)
+
+        rooms.switchLamp(Room.Kitchen, true)
+
+        assertEquals(0.6f, lamp(Room.Kitchen).brightness)
+    }
+
+    @Test
+    fun `a lamp comes back with the brightness somebody last settled on`() {
+        listOf(0.5f, 0.3f).forEach { rooms.dim(Room.Kitchen, it) }
+        rooms.keepBrightness(Room.Kitchen)
+        listOf(0.1f, 0f).forEach { rooms.dim(Room.Kitchen, it) }
+        rooms.keepBrightness(Room.Kitchen)
+
+        rooms.switchLamp(Room.Kitchen, true)
+
+        assertEquals(0.3f, lamp(Room.Kitchen).brightness)
     }
 }

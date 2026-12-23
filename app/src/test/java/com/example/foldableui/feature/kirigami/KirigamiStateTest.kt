@@ -1,6 +1,7 @@
 package com.example.foldableui.feature.kirigami
 
 import androidx.compose.ui.geometry.Offset
+import com.example.foldableui.ui.fold.foldForHinge
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -109,6 +110,33 @@ class KirigamiStateTest {
         kirigami.bend(175f)
         assertEquals(1f, kirigami.open, 0f)
     }
+
+    @Test
+    fun `on the cover of a closed device the sheet lies open`() {
+        listOf(180f, 90f).forEach(kirigami::bend)
+        assertEquals(0f, kirigami.open, 0f)
+
+        kirigami.bend(0f)
+        assertEquals(1f, kirigami.open, 0f)
+    }
+
+    @Test
+    fun `a hinge that only trembles does not take the sheet out of a hand`() {
+        kirigami.bend(95f)
+        kirigami.pullOpen(1f)
+
+        listOf(94f, 96f, 95f).forEach(kirigami::bend)
+        assertEquals(1f, kirigami.open, 0f)
+
+        kirigami.bend(110f)
+        assertEquals(1f - foldForHinge(110f), kirigami.open)
+        kirigami.bend(111f)
+        assertEquals(1f - foldForHinge(111f), kirigami.open)
+
+        kirigami.pullOpen(0.8f)
+        kirigami.bend(112f)
+        assertEquals(0.8f, kirigami.open, 0f)
+    }
 }
 
 class CutTest {
@@ -135,9 +163,23 @@ class CutTest {
     }
 
     @Test
-    fun `a stroke that goes around nothing does not cut`() {
+    fun `a stroke that goes around nothing leaves a slit, pointed at both ends`() {
+        val straight = listOf(Offset(0.5f, 0.2f), Offset(0.5f, 0.6f), Offset(0.5f, 0.9f))
+
+        val slit = requireNotNull(cutAlong(straight, wedge))
+
+        val corners = slit.outline.map(wedge::place)
+        assertEquals("starts where the stroke does", -0.2f, corners.maxOf { it.y }, 0.001f)
+        assertEquals("ends where it does", -0.9f, corners.minOf { it.y }, 0.001f)
+        assertEquals("is as wide on both sides", 0f, corners.maxOf { it.x } + corners.minOf { it.x }, 0.001f)
+        assertTrue("is narrow, but can be seen", corners.maxOf { it.x } in 0.01f..0.03f)
+        assertTrue(slit.removesPaper(others = emptyList(), wedge))
+    }
+
+    @Test
+    fun `scissors that have hardly moved do not cut`() {
         assertNull(cutAlong(listOf(Offset(0.2f, 0.3f)), wedge))
-        assertNull(cutAlong(listOf(Offset(0.5f, 0.2f), Offset(0.5f, 0.6f), Offset(0.5f, 0.9f)), wedge))
+        assertNull(cutAlong(listOf(Offset(0.5f, 0.3f), Offset(0.5f, 0.31f)), wedge))
     }
 
     @Test

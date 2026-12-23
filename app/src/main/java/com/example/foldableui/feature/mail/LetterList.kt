@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.day.Person
 import com.example.foldableui.ui.components.ChipRow
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.PageTitle
 import com.example.foldableui.ui.components.paperShadow
 import com.example.foldableui.ui.fold.LazyPage
@@ -47,13 +48,13 @@ private const val LAST_TO_UNFOLD = 7
 /** The letter box. [selected] is the letter lying open beside it, if there is room for one. */
 @Composable
 internal fun LetterList(mail: MailState, selected: Letter?, scroll: LazyGridState, modifier: Modifier = Modifier) {
-    val letters = mail.shown(mail.filter)
+    val letters = mail.shown
     LazyPage(modifier, scroll) {
         item(key = "title") {
             PageTitle("Mail", unreadLetters(mail.unread), Modifier.unfoldIn(0))
         }
         item(key = "filter") {
-            ChipRow(MailFilter.entries.map { it.label }, mail.filter.ordinal, { mail.filter = MailFilter.entries[it] }, Modifier.unfoldIn(1))
+            ChipRow(MailFilter.entries.map { it.label }, mail.filter.ordinal, { mail.choose(MailFilter.entries[it]) }, Modifier.unfoldIn(1))
         }
         itemsIndexed(letters, key = { _, letter -> letter.id }) { index, letter ->
             LetterRow(
@@ -114,7 +115,7 @@ private fun LetterRow(letter: Letter, isSelected: Boolean, onOpen: () -> Unit, o
                 Text(letter.from.name, Modifier.weight(1f, fill = false), soft, style = Orime.type.label)
                 if (letter.isUnread) UnreadDot(if (isSelected) ink else sheet.mark)
             }
-            Text(letter.subject, color = ink, style = Orime.type.heading)
+            FittingText(letter.subject, Orime.type.heading, color = ink)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(letter.body.first(), Modifier.weight(1f), soft, style = Orime.type.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(letter.received, color = soft, style = Orime.type.small)

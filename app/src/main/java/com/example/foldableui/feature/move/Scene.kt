@@ -62,6 +62,12 @@ internal class Scene(val size: Size, density: Density, measure: (String) -> Text
     fun level(metres: Float): Float = lerp(sea, sky, metres / TOP)
 
     fun ridge(share: Float): Offset = Offset(size.width * share.coerceIn(0f, 1f), level(climb.at(share).height))
+
+    /** Where the label of a [kilometre] begins. It is centred under its mark, except where that would reach over an edge. */
+    fun labelStart(kilometre: Int): Float {
+        val label = kilometres[kilometre].size.width
+        return (size.width * kilometre / climb.length - label / 2f).coerceAtMost(size.width - label).coerceAtLeast(0f)
+    }
 }
 
 /** Everything but the fox, who is at [along] on the trail. The mountain stands up as [rise] goes to 1. */
@@ -132,7 +138,6 @@ private fun DrawScope.drawMist(scene: Scene, sheet: SheetColors) {
 private fun DrawScope.drawKilometres(scene: Scene, sheet: SheetColors) {
     drawLine(sheet.line, Offset(0f, scene.sea), Offset(size.width, scene.sea), 1.dp.toPx())
     scene.kilometres.forEachIndexed { kilometre, label ->
-        val x = size.width * kilometre / climb.length - if (kilometre == 0) 0f else label.size.width / 2f
-        drawText(label, sheet.onGroundSoft, Offset(x, scene.labelTop))
+        drawText(label, sheet.onGroundSoft, Offset(scene.labelStart(kilometre), scene.labelTop))
     }
 }

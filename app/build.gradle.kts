@@ -58,6 +58,17 @@ android {
     }
 }
 
+// Robolectric loads the app's classes itself and without a source location. JaCoCo skips such classes
+// unless told otherwise, and then reports every screen as untested.
+plugins.withType<JacocoPlugin> {
+    tasks.withType<Test>().configureEach {
+        extensions.configure<JacocoTaskExtension> {
+            isIncludeNoLocationClasses = true
+            excludes = listOf("jdk.internal.*")
+        }
+    }
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

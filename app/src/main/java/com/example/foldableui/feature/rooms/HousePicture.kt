@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.DraggableState
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
@@ -16,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -117,26 +119,35 @@ private fun lightOf(room: Room, rooms: RoomsState): State<Float> {
     return animateFloatAsState(target, tween(LAMP_MILLIS, wait), label = "light")
 }
 
-/** Turns with the finger, and for a moment longer when it lets go. */
+/** Turns with the finger, and for a moment longer when it lets go. The next touch stops it. */
 @Composable
 private fun Modifier.turning(rooms: RoomsState): Modifier {
     var width by remember { mutableIntStateOf(1) }
-    fun turnBy(pixels: Float) {
-        rooms.turn -= pixels / width * TURN_ACROSS
-    }
+    var isGliding by remember { mutableStateOf(false) }
+    val state = rememberDraggableState { rooms.turn -= it / width * TURN_ACROSS }
     return this
         .onSizeChanged { width = it.width }
         .draggable(
-            state = rememberDraggableState { turnBy(it) },
+            state = state,
             orientation = Orientation.Horizontal,
+            startDragImmediately = isGliding,
             onDragStopped = { velocity ->
-                var last = 0f
-                AnimationState(initialValue = 0f, initialVelocity = velocity).animateDecay(exponentialDecay(FRICTION)) {
-                    turnBy(value - last)
-                    last = value
+                isGliding = true
+                try {
+                    state.glide(velocity)
+                } finally {
+                    isGliding = false
                 }
             },
         )
+}
+
+private suspend fun DraggableState.glide(velocity: Float) = drag {
+    var last = 0f
+    AnimationState(initialValue = 0f, initialVelocity = velocity).animateDecay(exponentialDecay(FRICTION)) {
+        dragBy(value - last)
+        last = value
+    }
 }
 
 /** The same rooms for a screen reader, each where it is in the picture. Touches go to the picture itself. */

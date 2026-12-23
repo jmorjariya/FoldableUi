@@ -4,12 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.R
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.PaperIconButton
 import com.example.foldableui.ui.components.PleatSlider
 import com.example.foldableui.ui.components.RollingText
@@ -78,13 +78,13 @@ private fun Strip(modifier: Modifier, content: @Composable RowScope.() -> Unit) 
 @Composable
 private fun Heading(title: String, modifier: Modifier, detail: @Composable () -> Unit) {
     Column(modifier) {
-        Text(title, style = Orime.type.label)
+        FittingText(title, Orime.type.label, maxLines = 1)
         detail()
     }
 }
 
 @Composable
-private fun Detail(text: String) = Text(text, color = Orime.sheet.onGroundSoft, style = Orime.type.small)
+private fun Detail(text: String) = FittingText(text, Orime.type.small, color = Orime.sheet.onGroundSoft, maxLines = 1)
 
 @Composable
 private fun PageCount(text: String) = RollingText(text, Orime.type.small, color = Orime.sheet.onGroundSoft)

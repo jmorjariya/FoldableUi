@@ -3,6 +3,7 @@ package com.example.foldableui.feature.move
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.DeviceConfigurationOverride
@@ -21,8 +22,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.foldableui.app.Destination
 import com.example.foldableui.app.OrimeApp
@@ -91,6 +92,41 @@ class MoveScreenTest {
         onNode(hasStateDescription("Thousand gates, 7:15, 46 metres up")).assertExists()
         onNodeWithContentDescription("Previous stop").assertIsEnabled()
     }
+
+    @Test
+    fun `no stop has a name that moves the arrows, however large the letters`() =
+        runOrime(TestWindow.NarrowCover, Destination.Move, fontScale = 2f) {
+            slideTo(0f)
+            waitForIdle()
+            val before = places()
+
+            repeat(climb.stops.lastIndex) {
+                onNodeWithContentDescription("Next stop").performSemanticsAction(SemanticsActions.OnClick)
+                waitForIdle()
+                assertEquals(before, places())
+            }
+        }
+
+    @Test
+    fun `large letters leave enough room for both pictures`() = listOf(1.5f, 2f).forEach { scale ->
+        runOrime(TestWindow.NarrowCover, Destination.Move, fontScale = scale) {
+            // The climb has numbers in it, which need more room as they grow.
+            mapOf("Climb" to 95.dp * scale, "Goals" to 110.dp).forEach { (picture, least) ->
+                val height = onNodeWithContentDescription(picture, substring = true).getUnclippedBoundsInRoot().height
+                assertTrue("$picture is only $height high with letters $scale times as large", height >= least)
+            }
+        }
+    }
+
+    @Test
+    fun `the mountain takes all the room that large letters leave`() =
+        runOrime(TestWindow.Unfolded, Destination.Move, fontScale = 1.5f) {
+            val walk = onNodeWithText("Start a walk").getUnclippedBoundsInRoot()
+
+            val left = TestWindow.Unfolded.size.height - walk.bottom
+
+            assertTrue("There are still $left under the last button", left <= 24.dp)
+        }
 
     @Test
     fun `a walk counts down, runs, pauses and ends without moving a control`() = runOrime(TestWindow.GalaxyS26Ultra, Destination.Move) {

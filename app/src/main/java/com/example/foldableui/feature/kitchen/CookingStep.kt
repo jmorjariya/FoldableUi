@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -15,6 +14,7 @@ import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.R
 import com.example.foldableui.ui.components.ButtonTone
+import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.components.PaperButton
 import com.example.foldableui.ui.components.RoomFor
 import com.example.foldableui.ui.motion.Replacing
@@ -28,8 +28,8 @@ internal fun StepWords(kitchen: KitchenState, modifier: Modifier = Modifier, tit
     val steps = kitchen.recipe.steps
     val isServed = kitchen.isServed
     val evenly = text.copy(lineBreak = LineBreak.Heading)
-    Column(modifier, Arrangement.spacedBy(6.dp)) {
-        Replacing(if (isServed) "Dinner is ready" else kitchen.step.title) { Text(it, Modifier.semantics { heading() }, style = title) }
+    Column(modifier, Arrangement.spacedBy(5.dp)) {
+        Replacing(if (isServed) "Dinner is ready" else kitchen.step.title) { FittingText(it, title, Modifier.semantics { heading() }) }
         RoomFor(steps.map { it.text } + SERVED, evenly, Modifier.fillMaxWidth()) {
             Replacing(if (isServed) SERVED else kitchen.step.text) { Text(it, style = evenly) }
         }
@@ -80,9 +80,9 @@ private const val SMALL = 0.36f
 /** Everything about the current step in one column, for pages that show its time somewhere else. */
 @Composable
 internal fun CookingStep(kitchen: KitchenState, modifier: Modifier = Modifier) {
-    Column(modifier, Arrangement.spacedBy(14.dp)) {
+    Column(modifier, Arrangement.spacedBy(10.dp)) {
         StepMarks(kitchen)
         StepWords(kitchen)
-        StepControls(kitchen, Modifier.padding(top = 2.dp))
+        StepControls(kitchen)
     }
 }

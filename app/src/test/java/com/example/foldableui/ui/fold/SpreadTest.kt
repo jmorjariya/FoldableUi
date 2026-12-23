@@ -59,6 +59,18 @@ class SpreadTest {
     }
 
     @Test
+    fun `where two pages are narrow the dock lies under the first one and leaves both as wide as they are`() {
+        val bars = PageInsets(top = 30.dp, bottom = 20.dp)
+        val environment = foldEnvironment(TestWindow.NarrowUnfolded.size, TestWindow.NarrowUnfolded.hinge, hasDock = true, bars)
+
+        assertEquals(DockSide.Bottom, environment.dock)
+        assertEquals(Spread.Facing(336.5.dp, 0.dp), environment.spread)
+        val (first, second) = environment.pageInsets
+        assertEquals(bars.bottom + DockHeight + DockGap * 2, first.bottom)
+        assertEquals(bars.bottom, second.bottom)
+    }
+
+    @Test
     fun `the side dock narrows the left page so the gutter stays on the crease`() {
         val environment = foldEnvironment(TestWindow.Unfolded.size, TestWindow.Unfolded.hinge, hasDock = true)
 
