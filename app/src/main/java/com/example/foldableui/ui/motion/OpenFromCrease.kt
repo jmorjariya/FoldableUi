@@ -7,10 +7,12 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.layer.CompositingStrategy
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.unit.IntOffset
@@ -77,6 +79,7 @@ private fun DrawScope.drawHalf(layer: GraphicsLayer, page: GraphicsLayer, half: 
     }
     layer.topLeft = IntOffset(bounds.left.toInt(), bounds.top.toInt())
     layer.clip = true
+    layer.compositingStrategy = CompositingStrategy.Offscreen
     layer.cameraDistance = CAMERA
     val angle = EDGE_ON * closed * if (half.isFirst) 1f else -1f
     if (half.isVertical) {
@@ -94,5 +97,7 @@ private fun DrawScope.drawShade(half: Half, shade: Color, closed: Float) {
     val overall = if (half.isFirst) LIT_SHADE else FAR_SHADE
     val towardsCrease = listOf(shade.copy(alpha = overall * closed), shade.copy(alpha = VALLEY_SHADE * closed))
     val colors = if (half.isFirst) towardsCrease else towardsCrease.reversed()
-    drawRect(if (half.isVertical) Brush.horizontalGradient(colors) else Brush.verticalGradient(colors))
+    val brush = if (half.isVertical) Brush.horizontalGradient(colors) else Brush.verticalGradient(colors)
+    // Only where there is paper, so a card with rounded corners does not get a square shadow.
+    drawRect(brush, blendMode = BlendMode.SrcAtop)
 }

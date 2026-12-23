@@ -8,9 +8,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -123,11 +129,14 @@ fun Modifier.pagePadding(horizontal: Dp = PageMargin, vertical: Dp = PageMargin)
 
 private val FadeLength = 14.dp
 
-/** Lets scrolling content fade out before it reaches the clock, the dock or the crease. */
+/** Lets scrolling content fade out before it reaches the clock, the dock or the crease, if there is more there. */
 @Composable
-private fun Modifier.fadeUnderBars(scroll: ScrollState): Modifier {
+fun Modifier.fadeUnderBars(
+    hiddenAbove: Density.() -> Float,
+    hiddenBelow: Density.() -> Float,
+    insets: PageInsets = LocalPage.current,
+): Modifier {
     val ground = Orime.sheet.ground
-    val insets = LocalPage.current
     return drawWithContent {
         drawContent()
         val fade = FadeLength.toPx()
@@ -135,11 +144,10 @@ private fun Modifier.fadeUnderBars(scroll: ScrollState): Modifier {
         val bottom = insets.bottom.toPx() + fade
         val clear = ground.copy(alpha = 0f)
         val fromTop = Brush.verticalGradient(0f to ground, (top - fade) / top to ground, 1f to clear, endY = top)
-        drawRect(fromTop, size = Size(size.width, top), alpha = (scroll.value / fade).coerceAtMost(1f))
+        drawRect(fromTop, size = Size(size.width, top), alpha = (hiddenAbove() / fade).coerceIn(0f, 1f))
         val start = size.height - bottom
         val toBottom = Brush.verticalGradient(0f to clear, fade / bottom to ground, 1f to ground, startY = start, endY = size.height)
-        val remaining = (scroll.maxValue - scroll.value) / fade
-        drawRect(toBottom, Offset(0f, start), Size(size.width, bottom), alpha = remaining.coerceIn(0f, 1f))
+        drawRect(toBottom, Offset(0f, start), Size(size.width, bottom), alpha = (hiddenBelow() / fade).coerceIn(0f, 1f))
     }
 }
 
@@ -151,9 +159,39 @@ fun Page(
     spacing: Dp = 16.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val fade = Modifier.fadeUnderBars({ scroll.value.toFloat() }, { (scroll.maxValue - scroll.value).toFloat() })
     Column(
-        modifier = modifier.fillMaxSize().fadeUnderBars(scroll).verticalScroll(scroll).pagePadding(),
+        modifier = modifier.fillMaxSize().then(fade).verticalScroll(scroll).pagePadding(),
         verticalArrangement = Arrangement.spacedBy(spacing),
+        content = content,
+    )
+}
+
+/** A page of items that can come and go, in two columns where one page is wide enough for them. */
+@Composable
+fun LazyPage(
+    modifier: Modifier = Modifier,
+    scroll: LazyGridState = rememberLazyGridState(),
+    spacing: Dp = 10.dp,
+    content: LazyGridScope.() -> Unit,
+) {
+    val insets = LocalPage.current
+    val fade = Modifier.fadeUnderBars(
+        hiddenAbove = { if (scroll.firstVisibleItemIndex > 0) FadeLength.toPx() else scroll.firstVisibleItemScrollOffset.toFloat() },
+        hiddenBelow = { if (scroll.canScrollForward) FadeLength.toPx() else 0f },
+    )
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(if (hasWidePages) 2 else 1),
+        modifier = modifier.fillMaxSize().then(fade),
+        state = scroll,
+        contentPadding = PaddingValues(
+            start = insets.start + PageMargin,
+            top = insets.top + PageMargin,
+            end = insets.end + PageMargin,
+            bottom = insets.bottom + PageMargin,
+        ),
+        verticalArrangement = Arrangement.spacedBy(spacing),
+        horizontalArrangement = Arrangement.spacedBy(spacing),
         content = content,
     )
 }

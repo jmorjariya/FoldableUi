@@ -30,8 +30,8 @@ import androidx.compose.ui.unit.DpSize
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
+import com.example.foldableui.feature.mail.MailScreen
 import com.example.foldableui.feature.reader.ReaderScreen
-import com.example.foldableui.feature.today.Glance
 import com.example.foldableui.feature.today.TodayScreen
 import com.example.foldableui.feature.welcome.WelcomeScreen
 import com.example.foldableui.ui.fold.FoldEnvironment
@@ -128,8 +128,9 @@ private fun Screen(destination: Destination, controls: ShellControls, model: Ori
         Destination.Pack -> PackScreen(navigator::open)
         Destination.Today -> {
             var isPlaying by rememberSaveable { mutableStateOf(false) }
-            TodayScreen(model.agenda, Glance(isPlaying = isPlaying), controls.isDark, controls.setDark, navigator::open) { isPlaying = it }
+            TodayScreen(model.agenda, model.glance.copy(isPlaying = isPlaying), controls.isDark, controls.setDark, navigator::open) { isPlaying = it }
         }
+        Destination.Mail -> MailScreen(model.mail)
         Destination.Reader -> ReaderScreen(model.reader, navigator::back)
         else -> BlankSheet(destination, navigator::back)
     }

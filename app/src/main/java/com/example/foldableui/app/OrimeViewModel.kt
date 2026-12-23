@@ -2,10 +2,20 @@ package com.example.foldableui.app
 
 import androidx.lifecycle.ViewModel
 import com.example.foldableui.day.Agenda
+import com.example.foldableui.feature.mail.MailState
 import com.example.foldableui.feature.reader.ReaderState
+import com.example.foldableui.feature.today.Glance
 
 /** Holds the work people do in the app, so folding, rotating or recreating the activity never loses it. */
 class OrimeViewModel : ViewModel() {
     val agenda = Agenda()
     val reader = ReaderState()
+    val mail = MailState()
+
+    /** What the tiles on Today say. Every value comes from the screen that its tile opens. */
+    val glance: Glance
+        get() = Glance(
+            unread = mail.unread,
+            newestLetter = mail.newest?.let { "${it.from.name}: ${it.subject}" } ?: "The letter box is empty",
+        )
 }

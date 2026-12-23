@@ -163,11 +163,17 @@ private fun LettersTile(glance: Glance, onOpen: (Destination) -> Unit, modifier:
         Row(Modifier.fillMaxHeight(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
             FoldedPaper(Destination.Mail.figure, Modifier.size(56.dp))
             Column(Modifier.weight(1f).padding(end = 16.dp)) {
-                Text("${glance.unread} new letters", style = Orime.type.heading)
+                Text(newLetters(glance.unread), style = Orime.type.heading)
                 Text(glance.newestLetter, color = Orime.sheet.onGroundSoft, style = Orime.type.body)
             }
         }
     }
+}
+
+private fun newLetters(count: Int) = when (count) {
+    0 -> "No new letters"
+    1 -> "1 new letter"
+    else -> "$count new letters"
 }
 
 /** Paper with its coloured side up. The figure sits in the lower corner, turned by [turn] degrees. */

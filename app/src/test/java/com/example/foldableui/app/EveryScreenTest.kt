@@ -9,6 +9,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.foldableui.testing.TestWindow
@@ -54,7 +55,7 @@ class EveryScreenTest {
                     addAll(controls.filter { it.isTooSmall() }.map { "${it.label()} is too small to touch: ${it.size}" })
                     addAll(controls.filter { it.crossesCrease(window) }.map { "${it.label()} lies on the crease" })
                     if (fontScale == 1f) {
-                        addAll(texts { it.isCutOff() }.map { "text is cut off: $it" })
+                        addAll(texts { it.isCutOff() && !it.isShortened() }.map { "text is cut off: $it" })
                         addAll(texts { it.breaksAWord() }.map { "a word is broken in two: $it" })
                     }
                 }
@@ -107,6 +108,9 @@ class EveryScreenTest {
         multiParagraph.didExceedMaxLines ||
             multiParagraph.height > size.height + 1f ||
             (0 until lineCount).any { isLineEllipsized(it) || getLineRight(it) - getLineLeft(it) > size.width + 1f }
+
+    /** Ending a preview in dots is a choice somebody made; running out of room is not. */
+    private fun TextLayoutResult.isShortened() = layoutInput.overflow == TextOverflow.Ellipsis
 
     private fun TextLayoutResult.breaksAWord(): Boolean {
         val text = layoutInput.text.text

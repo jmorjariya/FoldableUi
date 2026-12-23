@@ -26,19 +26,23 @@ val isPageFullWidth: Boolean
     @Composable get() = LocalFold.current.spread !is Spread.Facing
 
 /**
- * A page filled with one coloured sheet. Alone in the window it runs off every edge. Beside another
+ * A page with a [background] of its own. Alone in the window it runs off every edge. Beside another
  * page it is a card instead, so the status bar never has to cross two colours at once.
  */
+@Composable
+fun PagePanel(background: Modifier, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+    val bleeds = isPageFullWidth
+    val paper = if (bleeds) Modifier else Modifier.pagePadding(PanelMargin, PanelMargin).paperShadow().clip(CardShape)
+    Box(modifier.fillMaxSize().then(paper).then(background)) {
+        CompositionLocalProvider(LocalPage provides if (bleeds) LocalPage.current else PageInsets()) { content() }
+    }
+}
+
+/** A page filled with one coloured sheet. */
 @Composable
 fun SheetPanel(
     color: () -> Color,
     modifier: Modifier = Modifier,
     creases: Creases = Creases.Fan,
     content: @Composable BoxScope.() -> Unit,
-) {
-    val bleeds = isPageFullWidth
-    val paper = if (bleeds) Modifier else Modifier.pagePadding(PanelMargin, PanelMargin).paperShadow().clip(CardShape)
-    Box(modifier.fillMaxSize().then(paper).creased(creases, color = color)) {
-        CompositionLocalProvider(LocalPage provides if (bleeds) LocalPage.current else PageInsets()) { content() }
-    }
-}
+) = PagePanel(Modifier.creased(creases, color = color), modifier, content)
