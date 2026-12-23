@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -15,6 +16,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.unit.Constraints
@@ -23,6 +28,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
 import com.example.foldableui.ui.motion.Motion
+import com.example.foldableui.ui.theme.Orime
 
 /** Space between a page's edge, or the crease, and what is printed on it. */
 val PageMargin = 20.dp
@@ -85,6 +91,24 @@ private fun PageSlot(insets: PageInsets, scope: LookaheadScope, content: @Compos
     }
 }
 
+/** True where a single page is wide enough for two columns, as each half of an unfolded tabletop is. */
+val hasWidePages: Boolean
+    @Composable get() = LocalFold.current.let { it.spread !is Spread.Facing && it.window.width >= FacingMinWidth }
+
+/** Two columns on one wide page. Each keeps clear only of the edges it touches. */
+@Composable
+fun WideColumns(first: @Composable () -> Unit, second: @Composable () -> Unit) {
+    val insets = LocalPage.current
+    Row(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f)) {
+            CompositionLocalProvider(LocalPage provides insets.copy(end = 0.dp), content = first)
+        }
+        Box(Modifier.weight(1f)) {
+            CompositionLocalProvider(LocalPage provides insets.copy(start = 0.dp), content = second)
+        }
+    }
+}
+
 /** Padding that keeps content off the system bars, the dock and the crease. */
 @Composable
 fun Modifier.pagePadding(horizontal: Dp = PageMargin, vertical: Dp = PageMargin): Modifier {
@@ -97,6 +121,28 @@ fun Modifier.pagePadding(horizontal: Dp = PageMargin, vertical: Dp = PageMargin)
     )
 }
 
+private val FadeLength = 14.dp
+
+/** Lets scrolling content fade out before it reaches the clock, the dock or the crease. */
+@Composable
+private fun Modifier.fadeUnderBars(scroll: ScrollState): Modifier {
+    val ground = Orime.sheet.ground
+    val insets = LocalPage.current
+    return drawWithContent {
+        drawContent()
+        val fade = FadeLength.toPx()
+        val top = insets.top.toPx() + fade
+        val bottom = insets.bottom.toPx() + fade
+        val clear = ground.copy(alpha = 0f)
+        val fromTop = Brush.verticalGradient(0f to ground, (top - fade) / top to ground, 1f to clear, endY = top)
+        drawRect(fromTop, size = Size(size.width, top), alpha = (scroll.value / fade).coerceAtMost(1f))
+        val start = size.height - bottom
+        val toBottom = Brush.verticalGradient(0f to clear, fade / bottom to ground, 1f to ground, startY = start, endY = size.height)
+        val remaining = (scroll.maxValue - scroll.value) / fade
+        drawRect(toBottom, Offset(0f, start), Size(size.width, bottom), alpha = remaining.coerceIn(0f, 1f))
+    }
+}
+
 /** A page that scrolls when its content is longer than the paper. */
 @Composable
 fun Page(
@@ -106,7 +152,7 @@ fun Page(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
-        modifier = modifier.fillMaxSize().verticalScroll(scroll).pagePadding(),
+        modifier = modifier.fillMaxSize().fadeUnderBars(scroll).verticalScroll(scroll).pagePadding(),
         verticalArrangement = Arrangement.spacedBy(spacing),
         content = content,
     )

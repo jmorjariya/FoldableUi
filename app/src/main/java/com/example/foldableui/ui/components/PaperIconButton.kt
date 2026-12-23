@@ -84,6 +84,7 @@ fun PaperIconToggle(
     label: String,
     modifier: Modifier = Modifier,
     size: Dp = 48.dp,
+    container: Color = Color.Transparent,
     tint: Color = LocalContentColor.current,
     checkedTint: Color = Orime.sheet.front,
 ) {
@@ -101,7 +102,7 @@ fun PaperIconToggle(
             }
             .semantics { contentDescription = label }
             .clip(ControlShape)
-            .background(interactions.pressedTint(Color.Transparent)),
+            .background(interactions.pressedTint(container)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

@@ -17,6 +17,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasTextExactly
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -105,6 +106,24 @@ class ShellTest {
             waitForIdle()
             assertShowing(Destination.Mail)
         }
+    }
+
+    @Test
+    fun `an open screen spreads over both pages as soon as the device unfolds`() = runComposeUiTest {
+        var window by mutableStateOf(TestWindow.GalaxyS26Ultra)
+        setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(window.size)) {
+                OrimeApp(start = listOf(Destination.Today), hinge = window.hinge)
+            }
+        }
+        val plan = onNodeWithText("Show the way")
+        val tile = onNodeWithText("Clear all day")
+        assertTrue(tile.getUnclippedBoundsInRoot().left < plan.getUnclippedBoundsInRoot().right)
+
+        window = TestWindow.Unfolded
+        waitForIdle()
+
+        assertTrue(tile.getUnclippedBoundsInRoot().left > plan.getUnclippedBoundsInRoot().right)
     }
 
     @Test

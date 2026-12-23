@@ -107,7 +107,7 @@ private fun Navigator.isLaidOnTop(destination: Destination) = current == destina
 /** While a back gesture is still being dragged the screen leaving is still the current one. */
 private fun Navigator.isTakenAway(destination: Destination) = current == destination || isReturning
 
-private fun FoldEnvironment.crease(): Crease = when (spread) {
+internal fun FoldEnvironment.crease(): Crease = when (spread) {
     is Spread.Facing -> {
         val rail = if (dock == DockSide.Start) RailWidth else 0.dp
         Crease((spread.first + rail + spread.gutter / 2) / window.width, isVertical = true)
