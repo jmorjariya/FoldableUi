@@ -42,16 +42,23 @@ import com.example.foldableui.ui.motion.openFromCrease
 import com.example.foldableui.ui.theme.OnSheet
 import com.example.foldableui.ui.theme.Orime
 import com.example.foldableui.ui.theme.PaperColors
+import com.example.foldableui.ui.theme.Sheet
 import com.example.foldableui.ui.theme.SheetColors
 import com.example.foldableui.ui.theme.colors
 
 private const val CLOSE_MILLIS = 420
 
-/** Puts a screen on its sheet of paper, tells it where the crease is, and opens and closes it. */
+/** Puts a screen on its [sheet] of paper, tells it where the crease is, and opens and closes it. */
 @Composable
-fun ScreenFrame(destination: Destination, navigator: Navigator, fold: FoldEnvironment, content: @Composable () -> Unit) {
+fun ScreenFrame(
+    destination: Destination,
+    navigator: Navigator,
+    fold: FoldEnvironment,
+    sheet: Sheet = destination.sheet,
+    content: @Composable () -> Unit,
+) {
     val paper = Orime.paper
-    val colors = remember(destination, paper) { destination.colors(paper) }
+    val colors = remember(destination, paper, sheet) { destination.colors(paper, sheet) }
     val transition = LocalNavAnimatedContentScope.current.transition
     val open = transition.openness(destination, navigator)
     val cover = transition.cover(destination, navigator)
@@ -73,7 +80,7 @@ fun ScreenFrame(destination: Destination, navigator: Navigator, fold: FoldEnviro
 }
 
 /** The screen's sheet the way it lies on the desk. */
-internal fun Destination.colors(paper: PaperColors): SheetColors {
+internal fun Destination.colors(paper: PaperColors, sheet: Sheet = this.sheet): SheetColors {
     val colors = sheet.colors(paper.isDark)
     return when {
         isOnDesk -> colors.onDesk(paper)

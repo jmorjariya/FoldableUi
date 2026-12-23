@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import com.example.foldableui.day.Agenda
 import com.example.foldableui.feature.atlas.AtlasState
 import com.example.foldableui.feature.calendar.CalendarState
+import com.example.foldableui.feature.kirigami.KirigamiState
 import com.example.foldableui.feature.kitchen.KitchenState
 import com.example.foldableui.feature.mail.MailState
 import com.example.foldableui.feature.music.MusicState
@@ -26,6 +27,7 @@ class OrimeViewModel : ViewModel() {
     val kitchen = KitchenState()
     val rooms = RoomsState()
     val atlas = AtlasState()
+    val kirigami = KirigamiState()
 
     /** What the tiles on Today say. Every value comes from the screen that its tile opens. */
     val glance: Glance

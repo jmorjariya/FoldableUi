@@ -13,6 +13,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
+private const val FLAT_ANGLE = 170f
+private const val FOLDED_ANGLE = 95f
+
+/** How much of the paper on it a device open to [degrees] has folded: none when flat, all near a right angle. */
+fun foldForHinge(degrees: Float): Float = ((FLAT_ANGLE - degrees) / (FLAT_ANGLE - FOLDED_ANGLE)).coerceIn(0f, 1f)
+
 /** How far the device is open in degrees, 180 when flat, or null where there is no hinge to measure. */
 @Composable
 fun rememberHingeAngle(): State<Float?> {

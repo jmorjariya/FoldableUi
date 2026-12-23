@@ -10,15 +10,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.example.foldableui.ui.fold.foldForHinge
 import com.example.foldableui.ui.motion.Motion
 
-private const val FLAT_ANGLE = 170f
-private const val FOLDED_ANGLE = 95f
 private const val LET_GO = 0.42f
 private const val FOLD_MILLIS = 1500
-
-/** How much of the crane a device open to [degrees] has folded: none when flat, all near a right angle. */
-fun foldForHinge(degrees: Float): Float = ((FLAT_ANGLE - degrees) / (FLAT_ANGLE - FOLDED_ANGLE)).coerceIn(0f, 1f)
 
 /** The sheet on the welcome screen. A finger, the button and the hinge all fold the same paper. */
 @Stable

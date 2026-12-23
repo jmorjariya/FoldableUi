@@ -1,4 +1,4 @@
-package com.example.foldableui.feature.welcome
+package com.example.foldableui.ui.fold
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

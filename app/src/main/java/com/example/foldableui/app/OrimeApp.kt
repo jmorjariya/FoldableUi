@@ -32,6 +32,7 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import com.example.foldableui.feature.atlas.AtlasScreen
 import com.example.foldableui.feature.calendar.CalendarScreen
+import com.example.foldableui.feature.kirigami.KirigamiScreen
 import com.example.foldableui.feature.kitchen.KitchenScreen
 import com.example.foldableui.feature.mail.MailScreen
 import com.example.foldableui.feature.music.MusicScreen
@@ -68,7 +69,8 @@ fun OrimeApp(
     val isDark = darkChoice ?: systemDark
     val swap = rememberFoldSwap()
     val scope = rememberCoroutineScope()
-    val controls = ShellControls(navigator, isDark) { dark -> scope.launch { swap.change { darkChoice = dark } } }
+    val refold = { change: () -> Unit -> scope.launch { swap.change(change) }; Unit }
+    val controls = ShellControls(navigator, isDark, { dark -> refold { darkChoice = dark } }, refold)
     RunningClocks(model)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val window = DpSize(maxWidth, maxHeight)
@@ -88,8 +90,13 @@ fun OrimeApp(
     }
 }
 
-/** What a screen may ask of the app around it. */
-private class ShellControls(val navigator: Navigator, val isDark: Boolean, val setDark: (Boolean) -> Unit)
+/** What a screen may ask of the app around it. [refold] applies a change under a picture of the old look, which then folds away. */
+private class ShellControls(
+    val navigator: Navigator,
+    val isDark: Boolean,
+    val setDark: (Boolean) -> Unit,
+    val refold: (change: () -> Unit) -> Unit,
+)
 
 /** The pile of open screens. [foldFor] describes the device as each of them sees it. */
 @Composable
@@ -107,7 +114,8 @@ private fun Screens(controls: ShellControls, model: OrimeViewModel, foldFor: (De
         predictivePopTransitionSpec = { layered() },
     ) { destination ->
         NavEntry(destination, contentKey = destination.name) {
-            ScreenFrame(destination, navigator, latestFold(destination)) { Screen(destination, latestControls, model) }
+            val sheet = if (destination == Destination.Kirigami) model.kirigami.sheet else destination.sheet
+            ScreenFrame(destination, navigator, latestFold(destination), sheet) { Screen(destination, latestControls, model) }
         }
     }
 }
@@ -141,6 +149,7 @@ private fun Screen(destination: Destination, controls: ShellControls, model: Ori
         Destination.Wallet -> WalletScreen(model.wallet)
         Destination.Rooms -> RoomsScreen(model.rooms)
         Destination.Kitchen -> KitchenScreen(model.kitchen)
+        Destination.Kirigami -> KirigamiScreen(model.kirigami) { sheet -> controls.refold { model.kirigami.sheet = sheet } }
         Destination.Atlas -> AtlasScreen(model.atlas)
         Destination.Weather -> WeatherScreen(model.weather)
         Destination.Mail -> MailScreen(model.mail)
