@@ -55,9 +55,20 @@ internal fun Player(music: MusicState, modifier: Modifier = Modifier) {
                 pleats = PLEATS,
                 pleatHeight = { loudness(music.index, it) },
             )
-            Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, Arrangement.SpaceBetween) {
-                RollingText(seconds.asClock(), Orime.type.small, color = Orime.sheet.onGroundSoft, isClock = true)
-                RollingText(music.track.seconds.asClock(), Orime.type.small, color = Orime.sheet.onGroundSoft)
+            Row(Modifier
+                .fillMaxWidth()
+                .clearAndSetSemantics {}, Arrangement.SpaceBetween) {
+                RollingText(
+                    seconds.asClock(),
+                    Orime.type.small,
+                    color = Orime.sheet.onGroundSoft,
+                    isClock = true
+                )
+                RollingText(
+                    music.track.seconds.asClock(),
+                    Orime.type.small,
+                    color = Orime.sheet.onGroundSoft
+                )
             }
         }
         Transport(music)
@@ -95,7 +106,12 @@ private fun Transport(music: MusicState) {
             label = "Shuffle",
             container = slipIf(music.isShuffled),
         )
-        PaperIconButton(R.drawable.ic_skip_previous_fill, "Previous track", music::previous, size = 60.dp)
+        PaperIconButton(
+            R.drawable.ic_skip_previous_fill,
+            "Previous track",
+            music::previous,
+            size = 60.dp
+        )
         PaperIconToggle(
             checked = music.isPlaying,
             onCheckedChange = { music.isPlaying = it },
@@ -111,7 +127,9 @@ private fun Transport(music: MusicState) {
         PaperIconButton(
             icon = if (music.repeat == Repeat.Track) R.drawable.ic_repeat_one else R.drawable.ic_repeat,
             label = "Repeat",
-            onClick = { music.repeat = Repeat.entries[(music.repeat.ordinal + 1) % Repeat.entries.size] },
+            onClick = {
+                music.repeat = Repeat.entries[(music.repeat.ordinal + 1) % Repeat.entries.size]
+            },
             modifier = Modifier.semantics { stateDescription = music.repeat.label },
             container = slipIf(music.repeat != Repeat.Off),
             tint = if (music.repeat == Repeat.Off) sheet.onGround else sheet.mark,

@@ -41,7 +41,9 @@ private val MarkInset = (MarkArea - MarkSize) / 2
 /** One square of paper for each step. It is folded in half when the step is done, and tapping it goes there. */
 @Composable
 internal fun StepMarks(kitchen: KitchenState, modifier: Modifier = Modifier) {
-    Row(modifier.offset(x = -MarkInset).selectableGroup()) {
+    Row(modifier
+        .offset(x = -MarkInset)
+        .selectableGroup()) {
         kitchen.recipe.steps.forEachIndexed { index, step ->
             val isCurrent = index == kitchen.index && !kitchen.isServed
             StepMark(index, step.title, isCurrent, kitchen.isDone(index)) { kitchen.goTo(index) }
@@ -50,10 +52,20 @@ internal fun StepMarks(kitchen: KitchenState, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun StepMark(index: Int, title: String, isCurrent: Boolean, isDone: Boolean, onChoose: () -> Unit) {
+private fun StepMark(
+    index: Int,
+    title: String,
+    isCurrent: Boolean,
+    isDone: Boolean,
+    onChoose: () -> Unit
+) {
     val sheet = Orime.sheet
     val folded by animateFloatAsState(if (isDone) 1f else 0f, Motion.settle(), label = "folded")
-    val paper by animateColorAsState(if (isCurrent) sheet.front else sheet.line, Motion.settle(), label = "mark")
+    val paper by animateColorAsState(
+        if (isCurrent) sheet.front else sheet.line,
+        Motion.settle(),
+        label = "mark"
+    )
     val ink = if (isCurrent) sheet.onFront else sheet.onGround
     val path = remember { Path() }
     Box(
@@ -66,13 +78,32 @@ private fun StepMark(index: Int, title: String, isCurrent: Boolean, isDone: Bool
             },
         Alignment.Center,
     ) {
-        Canvas(Modifier.size(MarkSize)) { drawHalfFolded(path, folded.coerceIn(0f, 1f), paper, sheet.back, sheet.mark) }
-        Text("${index + 1}", Modifier.drawWithContent { if (folded < 0.5f) drawContent() }, ink, style = Orime.type.label)
+        Canvas(Modifier.size(MarkSize)) {
+            drawHalfFolded(
+                path,
+                folded.coerceIn(0f, 1f),
+                paper,
+                sheet.back,
+                sheet.mark
+            )
+        }
+        Text(
+            "${index + 1}",
+            Modifier.drawWithContent { if (folded < 0.5f) drawContent() },
+            ink,
+            style = Orime.type.label
+        )
     }
 }
 
 /** A square whose lower left corner is brought over to the upper right one, showing the back of the paper. */
-private fun DrawScope.drawHalfFolded(path: Path, folded: Float, front: Color, back: Color, edge: Color) {
+private fun DrawScope.drawHalfFolded(
+    path: Path,
+    folded: Float,
+    front: Color,
+    back: Color,
+    edge: Color
+) {
     val corner = Offset(size.width, 0f)
     val opposite = Offset(0f, size.height)
     val tip = center + (opposite - center) * cos(PI.toFloat() * folded)

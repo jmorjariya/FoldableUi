@@ -62,7 +62,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 private val foldings = listOf(6, 8, 12)
-private val papers = listOf(Sheet.Violet, Sheet.Vermilion, Sheet.Cobalt, Sheet.Pine, Sheet.Marigold, Sheet.Plum)
+private val papers =
+    listOf(Sheet.Violet, Sheet.Vermilion, Sheet.Cobalt, Sheet.Pine, Sheet.Marigold, Sheet.Plum)
 
 /** What the packet and its tools take up under the opened sheet on a phone, dock included. */
 private val TableHeight = 470.dp
@@ -86,17 +87,27 @@ fun KirigamiScreen(kirigami: KirigamiState, onPaper: (Sheet) -> Unit) {
 @Composable
 private fun OpenedPage(kirigami: KirigamiState) {
     if (hasWidePages) {
-        Row(Modifier.fillMaxSize().pagePadding(vertical = 16.dp), Arrangement.spacedBy(28.dp)) {
-            Column(Modifier.weight(1f).fillMaxHeight(), Arrangement.SpaceBetween) {
+        Row(Modifier
+            .fillMaxSize()
+            .pagePadding(vertical = 16.dp), Arrangement.spacedBy(28.dp)) {
+            Column(Modifier
+                .weight(1f)
+                .fillMaxHeight(), Arrangement.SpaceBetween) {
                 SheetTitle(kirigami)
                 OpenControl(kirigami)
             }
-            OpenedSheet(kirigami, Modifier.weight(1f).fillMaxHeight())
+            OpenedSheet(kirigami, Modifier
+                .weight(1f)
+                .fillMaxHeight())
         }
     } else {
-        Column(Modifier.fillMaxSize().pagePadding(vertical = 14.dp), Arrangement.spacedBy(10.dp)) {
+        Column(Modifier
+            .fillMaxSize()
+            .pagePadding(vertical = 14.dp), Arrangement.spacedBy(10.dp)) {
             SheetTitle(kirigami)
-            OpenedSheet(kirigami, Modifier.weight(1f).fillMaxWidth())
+            OpenedSheet(kirigami, Modifier
+                .weight(1f)
+                .fillMaxWidth())
             OpenControl(kirigami)
         }
     }
@@ -105,8 +116,19 @@ private fun OpenedPage(kirigami: KirigamiState) {
 @Composable
 private fun SheetTitle(kirigami: KirigamiState) {
     Column(Modifier.unfoldIn(1)) {
-        Replacing(kirigami.design.name) { FittingText(it, Orime.type.title, Modifier.semantics { heading() }) }
-        Replacing(kirigami.design.summary) { Text(it, color = Orime.sheet.onGroundSoft, style = Orime.type.label) }
+        Replacing(kirigami.design.name) {
+            FittingText(
+                it,
+                Orime.type.title,
+                Modifier.semantics { heading() })
+        }
+        Replacing(kirigami.design.summary) {
+            Text(
+                it,
+                color = Orime.sheet.onGroundSoft,
+                style = Orime.type.label
+            )
+        }
     }
 }
 
@@ -116,14 +138,25 @@ private fun OpenControl(kirigami: KirigamiState) {
     val scope = rememberCoroutineScope()
     var folding by remember { mutableStateOf<Job?>(null) }
     val target = if (kirigami.open > 0.5f) 0f else 1f
-    Row(Modifier.fillMaxWidth().unfoldIn(3), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .unfoldIn(3),
+        Arrangement.spacedBy(12.dp),
+        Alignment.CenterVertically
+    ) {
         PaperIconButton(
             icon = R.drawable.ic_unfold_more,
             label = if (target == 0f) "Fold it up" else "Open it",
             onClick = {
                 folding?.cancel()
                 folding = scope.launch {
-                    animate(kirigami.open, target, 0f, tween(OPEN_MILLIS, easing = FastOutSlowInEasing)) { value, _ -> kirigami.pullOpen(value) }
+                    animate(
+                        kirigami.open,
+                        target,
+                        0f,
+                        tween(OPEN_MILLIS, easing = FastOutSlowInEasing)
+                    ) { value, _ -> kirigami.pullOpen(value) }
                 }
             },
             container = Orime.sheet.line,
@@ -143,8 +176,12 @@ private fun OpenControl(kirigami: KirigamiState) {
 @Composable
 private fun CuttingPage(kirigami: KirigamiState, onPaper: (Sheet) -> Unit) {
     if (hasWidePages) {
-        Row(Modifier.fillMaxSize().pagePadding(vertical = 14.dp), Arrangement.spacedBy(28.dp)) {
-            Workplace(kirigami, Modifier.weight(1f).fillMaxHeight())
+        Row(Modifier
+            .fillMaxSize()
+            .pagePadding(vertical = 14.dp), Arrangement.spacedBy(28.dp)) {
+            Workplace(kirigami, Modifier
+                .weight(1f)
+                .fillMaxHeight())
             Column(Modifier.weight(1f), Arrangement.spacedBy(16.dp)) {
                 LayerTabs(kirigami)
                 Hint()
@@ -152,10 +189,14 @@ private fun CuttingPage(kirigami: KirigamiState, onPaper: (Sheet) -> Unit) {
             }
         }
     } else {
-        Column(Modifier.fillMaxSize().pagePadding(vertical = 12.dp), Arrangement.spacedBy(8.dp)) {
+        Column(Modifier
+            .fillMaxSize()
+            .pagePadding(vertical = 12.dp), Arrangement.spacedBy(8.dp)) {
             LayerTabs(kirigami)
             Hint()
-            Workplace(kirigami, Modifier.weight(1f).fillMaxWidth())
+            Workplace(kirigami, Modifier
+                .weight(1f)
+                .fillMaxWidth())
             Papers(kirigami.sheet, onPaper)
         }
     }
@@ -172,7 +213,9 @@ private fun LayerTabs(kirigami: KirigamiState) = FoldTabs(
 @Composable
 private fun Hint() = Text(
     text = "Drag to cut, tap to punch a hole",
-    modifier = Modifier.fillMaxWidth().unfoldIn(3),
+    modifier = Modifier
+        .fillMaxWidth()
+        .unfoldIn(3),
     color = Orime.sheet.onGroundSoft,
     textAlign = TextAlign.Center,
     style = Orime.type.label,
@@ -188,7 +231,12 @@ private fun Workplace(kirigami: KirigamiState, modifier: Modifier) {
             Tool(R.drawable.ic_redo, "Redo", kirigami::redo, kirigami.canRedo)
         }
         Row(Modifier.align(Alignment.BottomEnd), Arrangement.spacedBy(8.dp)) {
-            Tool(R.drawable.ic_draft, "New sheet", kirigami::newSheet, enabled = kirigami.design.cuts.isNotEmpty())
+            Tool(
+                R.drawable.ic_draft,
+                "New sheet",
+                kirigami::newSheet,
+                enabled = kirigami.design.cuts.isNotEmpty()
+            )
             Tool(R.drawable.ic_ac_unit, "Another pattern", kirigami::nextPattern)
         }
     }
@@ -196,12 +244,28 @@ private fun Workplace(kirigami: KirigamiState, modifier: Modifier) {
 
 @Composable
 private fun Tool(icon: Int, label: String, onClick: () -> Unit, enabled: Boolean = true) =
-    PaperIconButton(icon, label, onClick, Modifier.paperShadow(ControlShape), container = Orime.sheet.raised, enabled = enabled)
+    PaperIconButton(
+        icon,
+        label,
+        onClick,
+        Modifier.paperShadow(ControlShape),
+        container = Orime.sheet.raised,
+        enabled = enabled
+    )
 
 @Composable
 private fun Papers(chosen: Sheet, onChoose: (Sheet) -> Unit) {
-    Row(Modifier.fillMaxWidth().unfoldIn(4).selectableGroup(), Arrangement.SpaceBetween) {
-        papers.forEach { sheet -> Paper(sheet, sheet == chosen) { if (sheet != chosen) onChoose(sheet) } }
+    Row(Modifier
+        .fillMaxWidth()
+        .unfoldIn(4)
+        .selectableGroup(), Arrangement.SpaceBetween) {
+        papers.forEach { sheet ->
+            Paper(sheet, sheet == chosen) {
+                if (sheet != chosen) onChoose(
+                    sheet
+                )
+            }
+        }
     }
 }
 

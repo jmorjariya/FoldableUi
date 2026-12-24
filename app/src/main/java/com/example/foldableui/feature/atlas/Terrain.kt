@@ -26,10 +26,16 @@ private const val TONE_STEPS = 5
 /** The hills around the city as folded paper. The plain between them stays flat and is left out. */
 internal fun foldHills(): List<Facets> {
     val corners = scatteredCorners()
-    val triangles = trianglesBetween(COLUMNS, ROWS) { column, row -> corners[row * (COLUMNS + 1) + column] }
+    val triangles =
+        trianglesBetween(COLUMNS, ROWS) { column, row -> corners[row * (COLUMNS + 1) + column] }
     return triangles
         .filter { triangle -> triangle.any { it.height > 0f } }
-        .groupBy { triangle -> heightStep(triangle) to (toneOf(triangle, RELIEF) * TONE_STEPS).roundToInt() }
+        .groupBy { triangle ->
+            heightStep(triangle) to (toneOf(
+                triangle,
+                RELIEF
+            ) * TONE_STEPS).roundToInt()
+        }
         .map { (steps, alike) ->
             val path = Path().apply { alike.forEach { add(it) } }
             Facets(steps.first / HEIGHT_STEPS.toFloat(), steps.second / TONE_STEPS.toFloat(), path)
@@ -40,10 +46,14 @@ internal fun foldHills(): List<Facets> {
 private fun scatteredCorners(): List<Corner> {
     val random = Random(seed = 5)
     val cell = Offset(mapSheet.width / COLUMNS, mapSheet.height / ROWS)
-    fun nudge(index: Int, last: Int) = if (index == 0 || index == last) 0f else (random.nextFloat() - 0.5f) * SCATTER
+    fun nudge(index: Int, last: Int) =
+        if (index == 0 || index == last) 0f else (random.nextFloat() - 0.5f) * SCATTER
     return (0..ROWS).flatMap { row ->
         (0..COLUMNS).map { column ->
-            val at = mapSheet.topLeft + Offset((column + nudge(column, COLUMNS)) * cell.x, (row + nudge(row, ROWS)) * cell.y)
+            val at = mapSheet.topLeft + Offset(
+                (column + nudge(column, COLUMNS)) * cell.x,
+                (row + nudge(row, ROWS)) * cell.y
+            )
             Corner(at, heightAt(at))
         }
     }
@@ -57,4 +67,5 @@ private fun heightAt(place: Offset): Float {
     return if (height < LOWEST) 0f else height.coerceAtMost(1f)
 }
 
-private fun heightStep(triangle: List<Corner>): Int = (triangle.map { it.height }.average() * HEIGHT_STEPS).roundToInt()
+private fun heightStep(triangle: List<Corner>): Int =
+    (triangle.map { it.height }.average() * HEIGHT_STEPS).roundToInt()

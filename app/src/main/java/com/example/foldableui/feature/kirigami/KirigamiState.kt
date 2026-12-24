@@ -34,7 +34,8 @@ class KirigamiState {
     private var angle: Float? = null
     private var rest: Float? = null
 
-    internal fun cut(cut: Cut) = change(design.copy(name = "Your own cut", cuts = design.cuts + cut))
+    internal fun cut(cut: Cut) =
+        change(design.copy(name = "Your own cut", cuts = design.cuts + cut))
 
     fun fold(layers: Int) {
         if (layers != design.layers) change(design.copy(layers = layers))

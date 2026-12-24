@@ -20,16 +20,27 @@ import com.example.foldableui.ui.components.RoomFor
 import com.example.foldableui.ui.motion.Replacing
 import com.example.foldableui.ui.theme.Orime
 
-private const val SERVED = "Eat it while the glaze still bubbles. What is left over is good cold tomorrow."
+private const val SERVED =
+    "Eat it while the glaze still bubbles. What is left over is good cold tomorrow."
 
 /** What to do now and what it takes. Every step has the room that the longest one needs. */
 @Composable
-internal fun StepWords(kitchen: KitchenState, modifier: Modifier = Modifier, title: TextStyle = Orime.type.title, text: TextStyle = Orime.type.body) {
+internal fun StepWords(
+    kitchen: KitchenState,
+    modifier: Modifier = Modifier,
+    title: TextStyle = Orime.type.title,
+    text: TextStyle = Orime.type.body
+) {
     val steps = kitchen.recipe.steps
     val isServed = kitchen.isServed
     val evenly = text.copy(lineBreak = LineBreak.Heading)
     Column(modifier, Arrangement.spacedBy(5.dp)) {
-        Replacing(if (isServed) "Dinner is ready" else kitchen.step.title) { FittingText(it, title, Modifier.semantics { heading() }) }
+        Replacing(if (isServed) "Dinner is ready" else kitchen.step.title) {
+            FittingText(
+                it,
+                title,
+                Modifier.semantics { heading() })
+        }
         RoomFor(steps.map { it.text } + SERVED, evenly, Modifier.fillMaxWidth()) {
             Replacing(if (isServed) SERVED else kitchen.step.text) { Text(it, style = evenly) }
         }
@@ -48,7 +59,13 @@ internal fun StepControls(kitchen: KitchenState, modifier: Modifier = Modifier) 
     val isTimeUp = kitchen.isTimeUp && !isServed
     Column(modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PaperButton("+1 min", kitchen::addMinute, Modifier.weight(SMALL), tone = ButtonTone.Quiet, enabled = !isServed)
+            PaperButton(
+                "+1 min",
+                kitchen::addMinute,
+                Modifier.weight(SMALL),
+                tone = ButtonTone.Quiet,
+                enabled = !isServed
+            )
             PaperButton(
                 text = if (kitchen.isRunning) "Pause timer" else "Start timer",
                 onClick = kitchen::startOrPause,
@@ -59,7 +76,13 @@ internal fun StepControls(kitchen: KitchenState, modifier: Modifier = Modifier) 
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PaperButton("Back", kitchen::back, Modifier.weight(SMALL), tone = ButtonTone.Quiet, enabled = kitchen.index > 0 || isServed)
+            PaperButton(
+                "Back",
+                kitchen::back,
+                Modifier.weight(SMALL),
+                tone = ButtonTone.Quiet,
+                enabled = kitchen.index > 0 || isServed
+            )
             PaperButton(
                 text = when {
                     isServed -> "Cook it again"

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -60,10 +59,16 @@ private const val MAX_LABEL_SCALE = 1.25f
  * stays at the bottom, under the first of them, so that no tab ever lies on the crease.
  */
 @Composable
-fun Dock(current: Destination, fold: FoldEnvironment, insets: PageInsets, onOpen: (Destination) -> Unit) {
+fun Dock(
+    current: Destination,
+    fold: FoldEnvironment,
+    insets: PageInsets,
+    onOpen: (Destination) -> Unit
+) {
     val isRail = fold.dock == DockSide.Start
     val spread = fold.spread
-    val page = if (spread is Spread.Facing && !isRail) Modifier.width(spread.first) else Modifier.fillMaxWidth()
+    val page =
+        if (spread is Spread.Facing && !isRail) Modifier.width(spread.first) else Modifier.fillMaxWidth()
     val clear = if (isRail) insets.copy(end = 0.dp) else PageInsets(bottom = insets.bottom)
     LookaheadScope {
         Box(page.fillMaxHeight()) {
@@ -72,11 +77,26 @@ fun Dock(current: Destination, fold: FoldEnvironment, insets: PageInsets, onOpen
                 modifier = Modifier
                     .align(if (isRail) Alignment.CenterStart else Alignment.BottomCenter)
                     .padding(clear.start, clear.top, clear.end, clear.bottom),
-                enter = if (isRail) slideInHorizontally(Motion.settle()) { -it * 2 } else slideInVertically(Motion.settle()) { it * 2 },
-                exit = if (isRail) slideOutHorizontally(Motion.settle()) { -it * 2 } else slideOutVertically(Motion.settle()) { it * 2 },
+                enter = if (isRail) slideInHorizontally(Motion.settle()) { -it * 2 } else slideInVertically(
+                    Motion.settle()
+                ) { it * 2 },
+                exit = if (isRail) slideOutHorizontally(Motion.settle()) { -it * 2 } else slideOutVertically(
+                    Motion.settle()
+                ) { it * 2 },
             ) {
-                val strip = if (isRail) Modifier.width(RailWidth) else Modifier.widthIn(max = DockMaxWidth).fillMaxWidth()
-                DockStrip(current, isRail, onOpen, this@LookaheadScope, strip.padding(DockGap).glide(this@LookaheadScope))
+                val strip =
+                    if (isRail) Modifier.width(RailWidth) else Modifier
+                        .widthIn(max = DockMaxWidth)
+                        .fillMaxWidth()
+                DockStrip(
+                    current,
+                    isRail,
+                    onOpen,
+                    this@LookaheadScope,
+                    strip
+                        .padding(DockGap)
+                        .glide(this@LookaheadScope)
+                )
             }
         }
     }
@@ -91,24 +111,55 @@ private fun DockStrip(
     modifier: Modifier,
 ) {
     val active = if (current in Destination.docked) current else Destination.Pack
-    val position = animateFloatAsState(Destination.docked.indexOf(active).toFloat(), Motion.settle(), label = "slip")
+    val position = animateFloatAsState(
+        Destination.docked.indexOf(active).toFloat(),
+        Motion.settle(),
+        label = "slip"
+    )
     Layout(
         content = {
-            Box(Modifier.layoutId(SLIP).padding(5.dp).clip(ControlShape).background(Orime.sheet.line))
+            Box(
+                Modifier
+                    .layoutId(SLIP)
+                    .padding(5.dp)
+                    .clip(ControlShape)
+                    .background(Orime.sheet.line)
+            )
             Destination.docked.forEach { destination ->
-                DockTab(destination, destination == active, current, { onOpen(destination) }, Modifier.glide(scope))
+                DockTab(
+                    destination,
+                    destination == active,
+                    current,
+                    { onOpen(destination) },
+                    Modifier.glide(scope)
+                )
             }
         },
-        modifier = modifier.paperShadow().clip(CardShape).background(Orime.sheet.raised).selectableGroup(),
+        modifier = modifier
+            .paperShadow()
+            .clip(CardShape)
+            .background(Orime.sheet.raised)
+            .selectableGroup(),
     ) { measurables, constraints ->
         val count = Destination.docked.size
         val width = if (isRail) constraints.maxWidth else constraints.maxWidth / count
-        val height = if (isRail) minOf(RailTabHeight.roundToPx(), constraints.maxHeight / count) else DockHeight.roundToPx()
+        val height = if (isRail) minOf(
+            RailTabHeight.roundToPx(),
+            constraints.maxHeight / count
+        ) else DockHeight.roundToPx()
         val cells = measurables.map { it.measure(Constraints.fixed(width, height)) }
         layout(if (isRail) width else width * count, if (isRail) height * count else height) {
-            fun place(index: Float) = if (isRail) 0 to (height * index).roundToInt() else (width * index).roundToInt() to 0
+            fun place(index: Float) =
+                if (isRail) 0 to (height * index).roundToInt() else (width * index).roundToInt() to 0
             place(position.value).let { (x, y) -> cells.first().place(x, y) }
-            cells.drop(1).forEachIndexed { index, cell -> place(index.toFloat()).let { (x, y) -> cell.place(x, y) } }
+            cells.drop(1).forEachIndexed { index, cell ->
+                place(index.toFloat()).let { (x, y) ->
+                    cell.place(
+                        x,
+                        y
+                    )
+                }
+            }
         }
     }
 }
@@ -124,7 +175,11 @@ private fun DockTab(
     modifier: Modifier,
 ) {
     val sheet = Orime.sheet
-    val ink by animateColorAsState(if (isActive) sheet.onGround else sheet.onGroundSoft, Motion.settle(), label = "ink")
+    val ink by animateColorAsState(
+        if (isActive) sheet.onGround else sheet.onGroundSoft,
+        Motion.settle(),
+        label = "ink"
+    )
     Column(
         modifier = modifier.selectable(isActive, role = Role.Tab, onClick = onClick),
         verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
@@ -135,6 +190,14 @@ private fun DockTab(
         } else {
             DyedFigure(destination.figure, destination.sheet, isActive, Modifier.size(30.dp))
         }
-        CapFontScale(MAX_LABEL_SCALE) { Text(destination.title, color = ink, style = Orime.type.small.copy(fontSize = 11.5.sp), maxLines = 1, softWrap = false) }
+        CapFontScale(MAX_LABEL_SCALE) {
+            Text(
+                destination.title,
+                color = ink,
+                style = Orime.type.small.copy(fontSize = 11.5.sp),
+                maxLines = 1,
+                softWrap = false
+            )
+        }
     }
 }

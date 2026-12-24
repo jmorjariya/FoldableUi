@@ -32,7 +32,16 @@ internal fun foldMountain(climb: Climb, top: Float, size: Size): List<Slopes> {
     return trianglesBetween(columns, ROWS) { column, row -> corners[row * (columns + 1) + column] }
         .groupBy { triangle -> (toneOf(triangle, relief = 1f) * TONE_STEPS).roundToInt() }
         .map { (step, alike) ->
-            val path = Path().apply { alike.forEach { add(it) { at -> Offset(at.x * size.width, at.y * size.height) } } }
+            val path = Path().apply {
+                alike.forEach {
+                    add(it) { at ->
+                        Offset(
+                            at.x * size.width,
+                            at.y * size.height
+                        )
+                    }
+                }
+            }
             Slopes(step / TONE_STEPS.toFloat(), path)
         }
 }
@@ -45,9 +54,13 @@ private fun scatteredCorners(climb: Climb, top: Float): List<Corner> {
         climb.readings.mapIndexed { index, reading ->
             val isInside = row in 1 until ROWS
             val isEnd = index == 0 || index == climb.readings.lastIndex
-            val along = reading.kilometres / climb.length + if (isInside && !isEnd) nudge(NUDGE_ALONG) else 0f
+            val along =
+                reading.kilometres / climb.length + if (isInside && !isEnd) nudge(NUDGE_ALONG) else 0f
             val down = row / ROWS.toFloat() + if (isInside) nudge(NUDGE_DOWN) else 0f
-            Corner(Offset(along, 1f - reading.height / top * (1f - down)), row * STEP_FORWARD + random.nextFloat() * ROUGHNESS)
+            Corner(
+                Offset(along, 1f - reading.height / top * (1f - down)),
+                row * STEP_FORWARD + random.nextFloat() * ROUGHNESS
+            )
         }
     }
 }

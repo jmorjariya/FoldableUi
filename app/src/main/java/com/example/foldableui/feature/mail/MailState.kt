@@ -95,9 +95,11 @@ class MailState(letters: List<Letter> = letterBox) {
 
     private fun change(id: String, change: (Letter) -> Letter) {
         letters = letters.map { if (it.id == id) change(it) else it }
-        archived = archived?.let { if (it.letter.id == id) it.copy(letter = change(it.letter)) else it }
+        archived =
+            archived?.let { if (it.letter.id == id) it.copy(letter = change(it.letter)) else it }
     }
 }
 
 /** Takes away what has been sent, and leaves what was typed since. */
-private fun TextFieldState.takeOut(sent: String) = edit { if (asCharSequence().startsWith(sent)) delete(0, sent.length) }
+private fun TextFieldState.takeOut(sent: String) =
+    edit { if (asCharSequence().startsWith(sent)) delete(0, sent.length) }

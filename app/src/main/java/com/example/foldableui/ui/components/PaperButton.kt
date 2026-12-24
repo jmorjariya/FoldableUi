@@ -67,7 +67,11 @@ fun PaperButton(
     val paper = animateColorAsState(container, Motion.settle(), label = "paper")
     val ink by animateColorAsState(content, Motion.settle(), label = "ink")
     val isFaded = !enabled && phase == ActionPhase.Idle
-    val strength by animateFloatAsState(if (isFaded) DISABLED_ALPHA else 1f, Motion.settle(), label = "strength")
+    val strength by animateFloatAsState(
+        if (isFaded) DISABLED_ALPHA else 1f,
+        Motion.settle(),
+        label = "strength"
+    )
     val haptics = LocalHapticFeedback.current
     LaunchedEffect(phase) {
         if (phase == ActionPhase.Done) haptics.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -76,7 +80,11 @@ fun PaperButton(
         modifier = modifier
             .graphicsLayer { alpha = strength }
             .heightIn(min = 54.dp)
-            .clickable(enabled = enabled && phase == ActionPhase.Idle, role = Role.Button, onClick = onClick)
+            .clickable(
+                enabled = enabled && phase == ActionPhase.Idle,
+                role = Role.Button,
+                onClick = onClick
+            )
             .semantics {
                 liveRegion = LiveRegionMode.Polite
                 if (phase != ActionPhase.Idle) stateDescription = phase.name
@@ -86,7 +94,11 @@ fun PaperButton(
             .padding(horizontal = 16.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
-        val away = animateFloatAsState(if (phase == ActionPhase.Idle) 0f else 1f, Motion.crisp(), label = "label")
+        val away = animateFloatAsState(
+            if (phase == ActionPhase.Idle) 0f else 1f,
+            Motion.crisp(),
+            label = "label"
+        )
         ButtonLabel(text, icon, ink, Modifier.foldAway { away.value })
         ButtonProgress(phase, ink)
     }
@@ -95,7 +107,12 @@ fun PaperButton(
 @Composable
 private fun ButtonLabel(text: String, @DrawableRes icon: Int?, color: Color, modifier: Modifier) {
     Row(modifier, Arrangement.spacedBy(9.dp), Alignment.CenterVertically) {
-        if (icon != null) Icon(painterResource(icon), contentDescription = null, Modifier.size(21.dp), tint = color)
+        if (icon != null) Icon(
+            painterResource(icon),
+            contentDescription = null,
+            Modifier.size(21.dp),
+            tint = color
+        )
         FittingText(text, Orime.type.label, color = color, maxLines = 1)
     }
 }
@@ -103,11 +120,21 @@ private fun ButtonLabel(text: String, @DrawableRes icon: Int?, color: Color, mod
 @Composable
 private fun BoxScope.ButtonProgress(phase: ActionPhase, color: Color) {
     Box(Modifier.matchParentSize(), Alignment.Center) {
-        val working by animateFloatAsState(if (phase == ActionPhase.Working) 1f else 0f, Motion.settle(), label = "loader")
+        val working by animateFloatAsState(
+            if (phase == ActionPhase.Working) 1f else 0f,
+            Motion.settle(),
+            label = "loader"
+        )
         if (working > 0.01f) {
-            FoldLoader(color, Modifier.graphicsLayer { alpha = working; scaleX = working; scaleY = working })
+            FoldLoader(
+                color,
+                Modifier.graphicsLayer { alpha = working; scaleX = working; scaleY = working })
         }
-        val done = animateFloatAsState(if (phase == ActionPhase.Done) 1f else 0f, Motion.settle(), label = "tick")
+        val done = animateFloatAsState(
+            if (phase == ActionPhase.Done) 1f else 0f,
+            Motion.settle(),
+            label = "tick"
+        )
         Tick(color, { done.value })
     }
 }

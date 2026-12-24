@@ -46,11 +46,17 @@ fun RollingText(
     isClock: Boolean = false,
 ) {
     val cell = if (isClock) Modifier.width(widestDigit(style)) else Modifier
-    Row(modifier.clearAndSetSemantics { this.text = AnnotatedString(text) }.shrinkToWidth()) {
+    Row(modifier
+        .clearAndSetSemantics { this.text = AnnotatedString(text) }
+        .shrinkToWidth()) {
         text.forEachIndexed { index, char ->
             // Keyed from the right, so units stay units when a number gains a digit.
             key(text.length - index) {
-                if (char.isDigit()) RollingDigit(char, style, color, cell) else Glyph(char, style, color)
+                if (char.isDigit()) RollingDigit(char, style, color, cell) else Glyph(
+                    char,
+                    style,
+                    color
+                )
             }
         }
     }
@@ -74,7 +80,9 @@ private fun widestDigit(style: TextStyle): Dp {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     return remember(style, density) {
-        with(density) { ('0'..'9').maxOf { measurer.measure(it.toString(), style).size.width }.toDp() }
+        with(density) {
+            ('0'..'9').maxOf { measurer.measure(it.toString(), style).size.width }.toDp()
+        }
     }
 }
 
@@ -92,8 +100,10 @@ private fun RollingDigit(digit: Char, style: TextStyle, color: Color, modifier: 
 /** Larger digits arrive from below, smaller ones from above, like a counter. */
 private fun AnimatedContentTransitionScope<Char>.roll(): ContentTransform {
     val direction = if (targetState > initialState) 1 else -1
-    val enter = slideInVertically(Motion.settle()) { it * direction * 2 / 3 } + fadeIn(Motion.settle())
-    val exit = slideOutVertically(Motion.settle()) { -it * direction * 2 / 3 } + fadeOut(Motion.settle())
+    val enter =
+        slideInVertically(Motion.settle()) { it * direction * 2 / 3 } + fadeIn(Motion.settle())
+    val exit =
+        slideOutVertically(Motion.settle()) { -it * direction * 2 / 3 } + fadeOut(Motion.settle())
     return enter togetherWith exit using SizeTransform(clip = false)
 }
 

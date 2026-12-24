@@ -65,7 +65,11 @@ internal fun Pieces(atlas: AtlasState) {
     Layout(
         content = {
             stops.forEachIndexed { index, stop ->
-                Piece(stop, index, isChosen = stop.at == atlas.stop.at) { atlas.choose(atlas.route.stops.indexOfLast { it.at == stop.at }) }
+                Piece(
+                    stop,
+                    index,
+                    isChosen = stop.at == atlas.stop.at
+                ) { atlas.choose(atlas.route.stops.indexOfLast { it.at == stop.at }) }
             }
             Boat(atlas)
         },
@@ -87,24 +91,37 @@ internal fun Pieces(atlas: AtlasState) {
 private fun Piece(stop: Stop, index: Int, isChosen: Boolean, onChoose: () -> Unit) {
     val colors = stop.sheet.colors(Orime.sheet.isDark)
     val entrance = LocalEntrance.current
-    val size by animateFloatAsState(if (isChosen) 1f else AT_REST, spring(dampingRatio = 0.5f, stiffness = 320f), label = "size")
+    val size by animateFloatAsState(
+        if (isChosen) 1f else AT_REST,
+        spring(dampingRatio = 0.5f, stiffness = 320f),
+        label = "size"
+    )
     val flag by animateFloatAsState(if (isChosen) 1f else 0f, Motion.settle(), label = "flag")
-    fun standing() = ((entrance() - STANDS_UP - index * 0.04f) / (1f - STANDS_UP - 0.2f)).coerceIn(0f, 1f)
+    fun standing() =
+        ((entrance() - STANDS_UP - index * 0.04f) / (1f - STANDS_UP - 0.2f)).coerceIn(0f, 1f)
     Box(
         modifier = Modifier
             .size(PieceSize)
-            .selectable(isChosen, remember { MutableInteractionSource() }, indication = null, role = Role.RadioButton, onClick = onChoose)
+            .selectable(
+                isChosen,
+                remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.RadioButton,
+                onClick = onChoose
+            )
             .semantics { contentDescription = "${stop.place} on the map" },
         contentAlignment = Alignment.BottomCenter,
     ) {
         Box(
-            Modifier.fillMaxSize().graphicsLayer {
-                transformOrigin = TransformOrigin(0.5f, 1f)
-                translationY = -lerp(Behind, BehindBoat, flag).toPx()
-                scaleX = size
-                scaleY = size * Motion.Unfold.transform(standing())
-                alpha = (standing() * 3f).coerceAtMost(1f)
-            },
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    transformOrigin = TransformOrigin(0.5f, 1f)
+                    translationY = -lerp(Behind, BehindBoat, flag).toPx()
+                    scaleX = size
+                    scaleY = size * Motion.Unfold.transform(standing())
+                    alpha = (standing() * 3f).coerceAtMost(1f)
+                },
         ) {
             FigureShadow(stop.figure, Modifier.fillMaxSize(), height = 5.dp)
             FoldedPaper(stop.figure, Modifier.fillMaxSize(), colors)
@@ -142,12 +159,14 @@ private fun Flag(name: String, shown: () -> Float) {
 private fun Boat(atlas: AtlasState) {
     val entrance = LocalEntrance.current
     Box(
-        Modifier.size(BoatSize).graphicsLayer {
-            transformOrigin = TransformOrigin(0.5f, 0.8f)
-            rotationZ = ROCKING * sin(atlas.boat * WAVES * 2 * PI.toFloat())
-            translationY = size.height * 0.4f
-            alpha = ((entrance() - STANDS_UP) * 4f).coerceIn(0f, 1f)
-        },
+        Modifier
+            .size(BoatSize)
+            .graphicsLayer {
+                transformOrigin = TransformOrigin(0.5f, 0.8f)
+                rotationZ = ROCKING * sin(atlas.boat * WAVES * 2 * PI.toFloat())
+                translationY = size.height * 0.4f
+                alpha = ((entrance() - STANDS_UP) * 4f).coerceIn(0f, 1f)
+            },
     ) {
         FigureShadow(Figures.Boat, Modifier.fillMaxSize(), height = 4.dp)
         FoldedPaper(Figures.Boat, Modifier.fillMaxSize(), Orime.sheet.turnedOver())

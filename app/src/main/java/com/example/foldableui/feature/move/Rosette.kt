@@ -70,11 +70,16 @@ private val rings = Measure.entries.map { Ring(it.ordinal) }
  */
 @Composable
 internal fun Rosette(move: MoveState, modifier: Modifier = Modifier) {
-    val summary = Measure.entries.joinToString { "${it.unit} ${(move.progress(it) * 100).roundToInt()} percent" }
+    val summary =
+        Measure.entries.joinToString { "${it.unit} ${(move.progress(it) * 100).roundToInt()} percent" }
     Box(modifier, Alignment.Center) {
         Box(Modifier.aspectRatio(1f), Alignment.Center) {
-            val rings = Modifier.fillMaxSize().choosingRings { move.chosen = it }
-            PleatedRings(move, rings.clearAndSetSemantics { contentDescription = "Goals: $summary" })
+            val rings = Modifier
+                .fillMaxSize()
+                .choosingRings { move.chosen = it }
+            PleatedRings(
+                move,
+                rings.clearAndSetSemantics { contentDescription = "Goals: $summary" })
             RosetteHeart(move, Modifier.fillMaxSize(HEART))
         }
     }
@@ -93,15 +98,33 @@ private fun ringAt(touch: Offset, radius: Float): Measure? {
 private fun PleatedRings(move: MoveState, modifier: Modifier) {
     val sheet = Orime.sheet
     val entrance = LocalEntrance.current
-    val filled = Measure.entries.map { animateFloatAsState(move.progress(it), Motion.settle(), label = "filled") }
-    val nearness = Measure.entries.map { animateFloatAsState(if (it == move.chosen) 1f else 0f, Motion.settle(), label = "nearness") }
+    val filled = Measure.entries.map {
+        animateFloatAsState(
+            move.progress(it),
+            Motion.settle(),
+            label = "filled"
+        )
+    }
+    val nearness = Measure.entries.map {
+        animateFloatAsState(
+            if (it == move.chosen) 1f else 0f,
+            Motion.settle(),
+            label = "nearness"
+        )
+    }
     val icons = Measure.entries.map { painterResource(it.icon) }
     val isWalking = move.stage == WalkStage.Walking
     val glint = rememberTurning(isWalking)
     val glow by animateFloatAsState(if (isWalking) 1f else 0f, Motion.settle(), label = "glow")
     val path = remember { Path() }
     PaperShadow(Modifier.fillMaxSize(), height = 7.dp) {
-        rings.forEach { drawCircle(sheet.shadow, size.width / 2 * (it.outer + it.inner) / 2, style = Stroke(size.width / 2 * RING_WIDTH)) }
+        rings.forEach {
+            drawCircle(
+                sheet.shadow,
+                size.width / 2 * (it.outer + it.inner) / 2,
+                style = Stroke(size.width / 2 * RING_WIDTH)
+            )
+        }
     }
     Canvas(modifier) {
         val opening = Motion.Unfold.transform(entrance())
@@ -116,7 +139,12 @@ private fun PleatedRings(move: MoveState, modifier: Modifier) {
 }
 
 /** How the pleats of one ring are coloured. A glint runs around them while a walk is under way. */
-private class RingLight(val sheet: SheetColors, val nearness: Float, val glint: Float, val glow: Float) {
+private class RingLight(
+    val sheet: SheetColors,
+    val nearness: Float,
+    val glint: Float,
+    val glow: Float
+) {
 
     fun empty(tone: Float): Color = lerp(sheet.ground, sheet.back, 0.17f + 0.07f * tone)
 
@@ -137,7 +165,13 @@ private fun DrawScope.drawRing(path: Path, ring: Ring, filled: Float, light: Rin
         // A second round lies on top of the first, so only the upper one of the two is drawn.
         val round = if (turn - ring.pleats > pleat) 1 else 0
         val open = (turn - round * ring.pleats - pleat).coerceIn(0f, 1f)
-        if (round == 1 && open < 1f) drawPleat(path, ring, pleat, 1f, light.paper(tone, along, round = 0))
+        if (round == 1 && open < 1f) drawPleat(
+            path,
+            ring,
+            pleat,
+            1f,
+            light.paper(tone, along, round = 0)
+        )
         if (open > 0f) drawPleat(path, ring, pleat, open, light.paper(tone, along, round))
     }
     if (filled > 1f) drawEdge(path, ring, turn - ring.pleats, light.sheet.shadow)
@@ -151,7 +185,11 @@ private fun toneOf(pleat: Int, along: Float): Float {
 
 private fun DrawScope.drawPleat(path: Path, ring: Ring, pleat: Int, open: Float, color: Color) {
     val radius = size.width / 2
-    fun corner(fold: Float, reach: Float) = Offset(sin(fold / ring.pleats * FULL_TURN), -cos(fold / ring.pleats * FULL_TURN)) * (reach * radius)
+    fun corner(fold: Float, reach: Float) = Offset(
+        sin(fold / ring.pleats * FULL_TURN),
+        -cos(fold / ring.pleats * FULL_TURN)
+    ) * (reach * radius)
+
     val isRising = pleat % 2 == 0
     val from = pleat.toFloat()
     // A hair wider than it is, so that nothing shows between two pleats.
@@ -162,7 +200,12 @@ private fun DrawScope.drawPleat(path: Path, ring: Ring, pleat: Int, open: Float,
         corner(from, ring.outer * if (isRising) VALLEY else 1f),
         corner(to, ring.outer * if (isRising) 1f else VALLEY),
         corner(to, ring.inner),
-    ).forEachIndexed { index, at -> if (index == 0) path.moveTo(at.x, at.y) else path.lineTo(at.x, at.y) }
+    ).forEachIndexed { index, at ->
+        if (index == 0) path.moveTo(at.x, at.y) else path.lineTo(
+            at.x,
+            at.y
+        )
+    }
     path.close()
     drawPath(path, color)
 }
@@ -179,6 +222,12 @@ private fun DrawScope.drawIcon(ring: Ring, icon: Painter, color: Color) {
     val side = RING_WIDTH * ICON_SHARE * radius
     val middle = (ring.outer + ring.inner) / 2 * radius
     translate(side * 0.18f, -middle - side / 2) {
-        with(icon) { draw(Size(side, side), alpha = color.alpha, colorFilter = ColorFilter.tint(color.copy(alpha = 1f))) }
+        with(icon) {
+            draw(
+                Size(side, side),
+                alpha = color.alpha,
+                colorFilter = ColorFilter.tint(color.copy(alpha = 1f))
+            )
+        }
     }
 }

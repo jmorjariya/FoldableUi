@@ -44,15 +44,39 @@ internal fun OpenBook(
     val passed = { if (turn.turned < 0f) 1f + turn.turned else turn.turned }
 
     if (frame.second == null) {
-        Lying(frame.first, shade = { if (direction == 0) 0f else 1f - passed() }) { page(later[0], false) }
-        if (direction != 0) Leaf(frame.first, frame.isUpright, isSecond = true, { EDGE_ON * passed() }) { page(earlier[0], false) }
+        Lying(frame.first, shade = { if (direction == 0) 0f else 1f - passed() }) {
+            page(
+                later[0],
+                false
+            )
+        }
+        if (direction != 0) Leaf(
+            frame.first,
+            frame.isUpright,
+            isSecond = true,
+            { EDGE_ON * passed() }) { page(earlier[0], false) }
         return
     }
     Lying(frame.first, shade = { if (direction == 0) 0f else passed() }) { page(earlier[0], false) }
-    Lying(frame.second, shade = { if (direction == 0) 0f else 1f - passed() }) { page(later[1], true) }
+    Lying(frame.second, shade = { if (direction == 0) 0f else 1f - passed() }) {
+        page(
+            later[1],
+            true
+        )
+    }
     if (direction != 0) {
-        Leaf(frame.second, frame.isUpright, isSecond = true, { FLAT * passed() }) { page(earlier[1], true) }
-        Leaf(frame.first, frame.isUpright, isSecond = false, { FLAT * passed() - FLAT }) { page(later[0], false) }
+        Leaf(frame.second, frame.isUpright, isSecond = true, { FLAT * passed() }) {
+            page(
+                earlier[1],
+                true
+            )
+        }
+        Leaf(frame.first, frame.isUpright, isSecond = false, { FLAT * passed() - FLAT }) {
+            page(
+                later[0],
+                false
+            )
+        }
     }
 }
 
@@ -61,7 +85,10 @@ internal fun OpenBook(
 private fun Lying(rect: DpRect, shade: () -> Float, content: @Composable () -> Unit) {
     val shadow = Orime.sheet.shadow
     val layer = Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-    Box(Modifier.at(rect).then(layer).shaded(shadow) { CAST_SHADE * shade() }) { content() }
+    Box(Modifier
+        .at(rect)
+        .then(layer)
+        .shaded(shadow) { CAST_SHADE * shade() }) { content() }
 }
 
 /** One side of the leaf in the air, [angle] degrees from lying flat. It hinges on its edge at the spine. */
@@ -84,7 +111,8 @@ private fun Leaf(
                 alpha = if (turned > -EDGE_ON && turned < EDGE_ON) 1f else 0f
                 cameraDistance = CAMERA
                 compositingStrategy = CompositingStrategy.Offscreen
-                transformOrigin = if (isUpright) TransformOrigin(spine, 0.5f) else TransformOrigin(0.5f, spine)
+                transformOrigin =
+                    if (isUpright) TransformOrigin(spine, 0.5f) else TransformOrigin(0.5f, spine)
                 if (isUpright) rotationY = -turned else rotationX = turned
             }
             .shaded(shadow) { LEAF_SHADE * sin(angle() * PI.toFloat() / FLAT).let { if (it < 0f) -it else it } },

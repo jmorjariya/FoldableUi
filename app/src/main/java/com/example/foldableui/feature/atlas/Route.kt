@@ -40,7 +40,11 @@ internal class Leg(val way: Way, val minutes: Int, val arrive: LocalTime, val pa
         val distance = share.coerceIn(0f, 1f) * length
         val starts = pieces.runningFold(0f, Float::plus)
         val piece = pieces.indices.last { it == 0 || starts[it] <= distance }
-        return lerp(path[piece], path[piece + 1], ((distance - starts[piece]) / pieces[piece]).coerceAtMost(1f))
+        return lerp(
+            path[piece],
+            path[piece + 1],
+            ((distance - starts[piece]) / pieces[piece]).coerceAtMost(1f)
+        )
     }
 
     /** The part of the way between two shares of its length. */
@@ -73,19 +77,41 @@ internal class Route(val stops: List<Stop>, val legs: List<Leg>) {
 private val ways: List<Triple<Way, Int, List<Offset>>> = listOf(
     Triple(
         Way.Train, 38,
-        listOf(kyoto(35.0300, 135.7595), kyoto(34.9858, 135.7595), kyoto(34.9812, 135.7690), kyoto(34.9700, 135.7712)),
+        listOf(
+            kyoto(35.0300, 135.7595),
+            kyoto(34.9858, 135.7595),
+            kyoto(34.9812, 135.7690),
+            kyoto(34.9700, 135.7712)
+        ),
     ),
     Triple(
         Way.Train, 26,
-        listOf(kyoto(34.9690, 135.7693), kyoto(34.9815, 135.7700), kyoto(34.9893, 135.7686), kyoto(34.9957, 135.7690), kyoto(35.0038, 135.7690), kyoto(35.0038, 135.7649)),
+        listOf(
+            kyoto(34.9690, 135.7693),
+            kyoto(34.9815, 135.7700),
+            kyoto(34.9893, 135.7686),
+            kyoto(34.9957, 135.7690),
+            kyoto(35.0038, 135.7690),
+            kyoto(35.0038, 135.7649)
+        ),
     ),
     Triple(
         Way.Walk, 30,
-        listOf(kyoto(35.0050, 135.7690), kyoto(35.0090, 135.7690), kyoto(35.0090, 135.7780), kyoto(35.0130, 135.7780)),
+        listOf(
+            kyoto(35.0050, 135.7690),
+            kyoto(35.0090, 135.7690),
+            kyoto(35.0090, 135.7780),
+            kyoto(35.0130, 135.7780)
+        ),
     ),
     Triple(
         Way.Walk, 32,
-        listOf(kyoto(35.0090, 135.7828), kyoto(35.0050, 135.7815), kyoto(35.0000, 135.7812), kyoto(34.9965, 135.7806)),
+        listOf(
+            kyoto(35.0090, 135.7828),
+            kyoto(35.0050, 135.7815),
+            kyoto(35.0000, 135.7812),
+            kyoto(34.9965, 135.7806)
+        ),
     ),
     Triple(
         Way.Bus, 38,
@@ -97,7 +123,12 @@ internal val todaysRoute: Route = run {
     val events = tripPlan.filter { it.date == Day.date }.sortedBy { it.start }
     val stops = listOf(Stop("Machiya", event = null)) + events.map { Stop(it.place, it) }
     val legs = ways.mapIndexed { index, (way, minutes, corners) ->
-        Leg(way, minutes, events[index].start, listOf(stops[index].at) + corners + stops[index + 1].at)
+        Leg(
+            way,
+            minutes,
+            events[index].start,
+            listOf(stops[index].at) + corners + stops[index + 1].at
+        )
     }
     Route(stops, legs)
 }

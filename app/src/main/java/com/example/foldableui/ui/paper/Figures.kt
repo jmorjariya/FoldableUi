@@ -34,7 +34,12 @@ object Figures {
     )
 
     val Pinwheel = PaperFigure(
-        listOf(0.65f to 0.35f, 0.25f to -0.1f, -0.2f to 0.1f, 0.3f to 0.5f).flatMapIndexed { quarter, (blade, fold) ->
+        listOf(
+            0.65f to 0.35f,
+            0.25f to -0.1f,
+            -0.2f to 0.1f,
+            0.3f to 0.5f
+        ).flatMapIndexed { quarter, (blade, fold) ->
             listOf(front(blade, 50, 50, 50, 3, 84, 16), back(fold, 50, 50, 84, 16, 67, 50))
                 .map { it.turned(quarter * 90f) }
         },
@@ -48,7 +53,12 @@ object Figures {
     )
 
     val FortuneTeller = PaperFigure(
-        listOf(0.7f to 0.25f, 0.1f to -0.35f, -0.3f to -0.7f, 0.35f to -0.1f).flatMapIndexed { quarter, (outer, inner) ->
+        listOf(
+            0.7f to 0.25f,
+            0.1f to -0.35f,
+            -0.3f to -0.7f,
+            0.35f to -0.1f
+        ).flatMapIndexed { quarter, (outer, inner) ->
             listOf(
                 front(outer, 48, 48, 4, 26, 26, 4),
                 back(inner, 48, 48, 4, 26, 22, 50),
@@ -144,7 +154,8 @@ object Figures {
         back(-0.1f, 63, 23, 72, 5, 80, 9, 74, 27),
     )
 
-    val MapleLeaf = PaperFigure(mapleLobes.flatMap(::mapleLobe) + front(-0.6f, 48, 56, 52, 56, 55, 96, 52, 97))
+    val MapleLeaf =
+        PaperFigure(mapleLobes.flatMap(::mapleLobe) + front(-0.6f, 48, 56, 52, 56, 55, 96, 52, 97))
 
     val Torii = figure(
         front(0.5f, 2, 14, 50, 20, 50, 30, 8, 26),
@@ -198,10 +209,19 @@ private fun mapleLobe(lobe: Lobe): List<Facet> {
     val base = Offset(GRID / 2, 56f)
     fun at(degrees: Float, distance: Float) =
         base + Offset(cos(degrees.toRadians()), sin(degrees.toRadians())) * distance
+
     val tip = at(lobe.angle, lobe.length)
     return listOf(
-        Facet(listOf(base, at(lobe.angle - lobe.spread, lobe.length / 2), tip), lobe.tone + 0.3f, 0f),
-        Facet(listOf(base, tip, at(lobe.angle + lobe.spread, lobe.length / 2)), lobe.tone - 0.35f, 0f),
+        Facet(
+            listOf(base, at(lobe.angle - lobe.spread, lobe.length / 2), tip),
+            lobe.tone + 0.3f,
+            0f
+        ),
+        Facet(
+            listOf(base, tip, at(lobe.angle + lobe.spread, lobe.length / 2)),
+            lobe.tone - 0.35f,
+            0f
+        ),
     )
 }
 
@@ -221,5 +241,9 @@ private fun Float.toRadians() = this * PI.toFloat() / 180f
 private fun Facet.turned(degrees: Float) = Facet(corners.map { it.turned(degrees) }, tone, backness)
 
 private fun List<Facet>.withMirror(shade: Float) = this + map { facet ->
-    Facet(facet.corners.map { Offset(GRID - it.x, it.y) }, (facet.tone - shade).coerceAtLeast(-1f), facet.backness)
+    Facet(
+        facet.corners.map { Offset(GRID - it.x, it.y) },
+        (facet.tone - shade).coerceAtLeast(-1f),
+        facet.backness
+    )
 }

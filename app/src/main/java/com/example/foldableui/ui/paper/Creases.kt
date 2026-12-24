@@ -46,14 +46,19 @@ private const val LIGHTEN = 0.16f
 private const val DARKEN = 0.2f
 
 /** Fills the surface with [color], lit differently on each side of every fold. */
-fun Modifier.creased(color: Color, creases: Creases = Creases.Slant, strength: Float = 1f): Modifier =
+fun Modifier.creased(
+    color: Color,
+    creases: Creases = Creases.Slant,
+    strength: Float = 1f
+): Modifier =
     creased(creases, strength) { color }
 
 /** As above, for a [color] that animates: it is only read while drawing. */
 fun Modifier.creased(creases: Creases, strength: Float = 1f, color: () -> Color): Modifier =
     drawWithCache {
         val panels = creases.panels.map { panel ->
-            val points = panel.xy.toList().chunked(2) { (x, y) -> Offset(x / 100f * size.width, y / 100f * size.height) }
+            val points = panel.xy.toList()
+                .chunked(2) { (x, y) -> Offset(x / 100f * size.width, y / 100f * size.height) }
             val path = Path().apply {
                 moveTo(points.first().x, points.first().y)
                 points.drop(1).forEach { lineTo(it.x, it.y) }
@@ -69,4 +74,8 @@ fun Modifier.creased(creases: Creases, strength: Float = 1f, color: () -> Color)
     }
 
 private fun Color.litBy(tone: Float) =
-    if (tone >= 0f) lerp(this, Color.White, tone * LIGHTEN) else lerp(this, Color.Black, -tone * DARKEN)
+    if (tone >= 0f) lerp(this, Color.White, tone * LIGHTEN) else lerp(
+        this,
+        Color.Black,
+        -tone * DARKEN
+    )

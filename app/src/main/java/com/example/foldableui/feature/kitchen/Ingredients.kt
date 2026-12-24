@@ -41,7 +41,9 @@ import com.example.foldableui.ui.theme.Orime
 internal fun Ingredients(kitchen: KitchenState, modifier: Modifier = Modifier) {
     Column(modifier) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            FittingText("Servings", Orime.type.title, Modifier.weight(1f).semantics { heading() })
+            FittingText("Servings", Orime.type.title, Modifier
+                .weight(1f)
+                .semantics { heading() })
             PaperStepper(kitchen.servings, { kitchen.servings = it }, SERVINGS, "Servings")
         }
         kitchen.recipe.ingredients.forEachIndexed { index, ingredient ->
@@ -56,11 +58,25 @@ internal fun Ingredients(kitchen: KitchenState, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun IngredientRow(name: String, amount: String, isGathered: Boolean, modifier: Modifier, onGather: () -> Unit) {
+private fun IngredientRow(
+    name: String,
+    amount: String,
+    isGathered: Boolean,
+    modifier: Modifier,
+    onGather: () -> Unit
+) {
     val sheet = Orime.sheet
     val haptics = LocalHapticFeedback.current
-    val crossed by animateFloatAsState(if (isGathered) 1f else 0f, Motion.glide(), label = "crossed")
-    val ink by animateColorAsState(if (isGathered) sheet.onGroundSoft else sheet.onGround, Motion.settle(), label = "ink")
+    val crossed by animateFloatAsState(
+        if (isGathered) 1f else 0f,
+        Motion.glide(),
+        label = "crossed"
+    )
+    val ink by animateColorAsState(
+        if (isGathered) sheet.onGroundSoft else sheet.onGround,
+        Motion.settle(),
+        label = "ink"
+    )
     Row(
         modifier
             .fillMaxWidth()
@@ -79,7 +95,12 @@ private fun IngredientRow(name: String, amount: String, isGathered: Boolean, mod
                 name,
                 Modifier.drawWithContent {
                     drawContent()
-                    if (crossed > 0f) drawLine(ink, Offset(0f, center.y), Offset(size.width * crossed, center.y), 1.5.dp.toPx())
+                    if (crossed > 0f) drawLine(
+                        ink,
+                        Offset(0f, center.y),
+                        Offset(size.width * crossed, center.y),
+                        1.5.dp.toPx()
+                    )
                 },
                 color = ink,
                 style = Orime.type.body,
@@ -99,8 +120,19 @@ private fun PaperCheck(isChecked: Boolean) {
             val line = 2.dp.toPx()
             val round = CornerRadius(7.dp.toPx())
             val inner = Size(size.width - line, size.height - line)
-            drawRoundRect(sheet.onGroundSoft, Offset(line / 2, line / 2), inner, round, Stroke(line), alpha = 1f - open)
-            drawRoundRect(sheet.front, size = Size(size.width * open, size.height), cornerRadius = round)
+            drawRoundRect(
+                sheet.onGroundSoft,
+                Offset(line / 2, line / 2),
+                inner,
+                round,
+                Stroke(line),
+                alpha = 1f - open
+            )
+            drawRoundRect(
+                sheet.front,
+                size = Size(size.width * open, size.height),
+                cornerRadius = round
+            )
         }
         Tick(sheet.onFront, { (open * 2f - 1f).coerceAtLeast(0f) }, size = 18.dp)
     }

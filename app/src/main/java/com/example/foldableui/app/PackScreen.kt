@@ -42,11 +42,11 @@ import com.example.foldableui.ui.paper.FoldedPaper
 import com.example.foldableui.ui.theme.Orime
 import com.example.foldableui.ui.theme.colors
 import com.example.foldableui.ui.theme.lerp
+import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.absoluteValue
 import kotlin.math.floor
 import kotlin.math.sin
-import kotlinx.coroutines.launch
 
 /**
  * Leads to every sheet. The large one can be swiped through, refolding from figure to figure; the
@@ -77,6 +77,7 @@ private fun LargeSheet(pager: PagerState, onOpen: (Destination) -> Unit) {
     fun blend(position: Float) = floor(position).toInt().let { left ->
         lerp(sheets[left], sheets[(left + 1).coerceAtMost(sheets.lastIndex)], position - left)
     }
+
     val settled = sheets[pager.currentPage]
     if (isPageFullWidth) StatusBarOver(settled.front) else StatusBarOver(null)
     SheetPanel(color = { blend(pager.position).front }) {
@@ -87,7 +88,10 @@ private fun LargeSheet(pager: PagerState, onOpen: (Destination) -> Unit) {
                 .fillMaxWidth(SHARE_OF_WIDTH)
                 .fillMaxHeight(SHARE_OF_HEIGHT),
         )
-        HorizontalPager(pager, Modifier.fillMaxSize(), key = { Destination.packed[it].name }) { page ->
+        HorizontalPager(
+            pager,
+            Modifier.fillMaxSize(),
+            key = { Destination.packed[it].name }) { page ->
             SheetPage(Destination.packed[page], pager, page, onOpen)
         }
         Ear(pager, sheets.map { it.back })
@@ -106,33 +110,65 @@ private const val TILT = 10f
 private fun RefoldingFigure(pager: PagerState, modifier: Modifier) {
     val dark = Orime.paper.isDark
     val sheets = remember(dark) { Destination.packed.map { it.sheet.colors(dark).turnedOver() } }
-    val left by remember { derivedStateOf { floor(pager.position).toInt().coerceAtMost(sheets.lastIndex - 1) } }
+    val left by remember {
+        derivedStateOf {
+            floor(pager.position).toInt().coerceAtMost(sheets.lastIndex - 1)
+        }
+    }
     val entrance = LocalEntrance.current
     val isArriving by remember { derivedStateOf { entrance() < 1f } }
     val from = if (isArriving) Figures.Square else Destination.packed[left].figure
-    val to = if (isArriving) Destination.packed[pager.currentPage].figure else Destination.packed[left + 1].figure
-    val colors by remember(sheets) { derivedStateOf { lerp(sheets[left], sheets[left + 1], pager.position - left) } }
+    val to =
+        if (isArriving) Destination.packed[pager.currentPage].figure else Destination.packed[left + 1].figure
+    val colors by remember(sheets) {
+        derivedStateOf {
+            lerp(
+                sheets[left],
+                sheets[left + 1],
+                pager.position - left
+            )
+        }
+    }
     val progress = { if (isArriving) entrance() else pager.position - left }
-    Box(modifier.graphicsLayer { rotationZ = TILT * sin((pager.position - left) * PI.toFloat() * 2) }) {
+    Box(modifier.graphicsLayer {
+        rotationZ = TILT * sin((pager.position - left) * PI.toFloat() * 2)
+    }) {
         FigureShadow(to, Modifier.fillMaxSize(), colors.shadow, from, progress = progress)
         FoldedPaper(to, Modifier.fillMaxSize(), colors, from, progress = progress)
     }
 }
 
 @Composable
-private fun SheetPage(destination: Destination, pager: PagerState, page: Int, onOpen: (Destination) -> Unit) {
+private fun SheetPage(
+    destination: Destination,
+    pager: PagerState,
+    page: Int,
+    onOpen: (Destination) -> Unit
+) {
     val ink = destination.sheet.colors(Orime.paper.isDark).onFront
     Box(
         Modifier
             .fillMaxSize()
             .clickable(onClickLabel = "Open", role = Role.Button) { onOpen(destination) }
-            .graphicsLayer { alpha = 1f - ((pager.position - page).absoluteValue * 2).coerceAtMost(1f) }
+            .graphicsLayer {
+                alpha = 1f - ((pager.position - page).absoluteValue * 2).coerceAtMost(1f)
+            }
             .pagePadding(),
         Alignment.BottomStart,
     ) {
         Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) {
-            FittingText(destination.title, Orime.type.display, Modifier.semantics { heading() }, color = ink)
-            Text(destination.blurb, Modifier.widthIn(max = 320.dp), color = ink, style = Orime.type.body.copy(lineBreak = LineBreak.Heading))
+            FittingText(
+                destination.title,
+                Orime.type.display,
+                Modifier.semantics { heading() },
+                color = ink
+            )
+            Text(
+                destination.blurb,
+                Modifier.widthIn(max = 320.dp),
+                color = ink,
+                style = Orime.type.body.copy(lineBreak = LineBreak.Heading)
+            )
         }
     }
 }
@@ -142,9 +178,11 @@ private fun SheetPage(destination: Destination, pager: PagerState, page: Int, on
 private fun BoxScope.Ear(pager: PagerState, backs: List<Color>) {
     if (isPageFullWidth) return
     Box(
-        Modifier.matchParentSize().drawWithContent {
-            drawEar(EarSize.toPx(), backs[pager.currentPage])
-        },
+        Modifier
+            .matchParentSize()
+            .drawWithContent {
+                drawEar(EarSize.toPx(), backs[pager.currentPage])
+            },
     )
 }
 

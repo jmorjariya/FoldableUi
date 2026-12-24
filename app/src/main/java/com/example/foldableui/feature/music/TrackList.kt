@@ -42,15 +42,30 @@ import com.example.foldableui.ui.theme.Orime
 internal fun TrackList(music: MusicState, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth()) {
         music.tracks.forEachIndexed { index, track ->
-            TrackRow(index + 1, track, isCurrent = index == music.index, isPlaying = music.isPlaying) { music.play(index) }
+            TrackRow(
+                index + 1,
+                track,
+                isCurrent = index == music.index,
+                isPlaying = music.isPlaying
+            ) { music.play(index) }
         }
     }
 }
 
 @Composable
-private fun TrackRow(number: Int, track: Track, isCurrent: Boolean, isPlaying: Boolean, onPlay: () -> Unit) {
+private fun TrackRow(
+    number: Int,
+    track: Track,
+    isCurrent: Boolean,
+    isPlaying: Boolean,
+    onPlay: () -> Unit
+) {
     val sheet = Orime.sheet
-    val paper by animateColorAsState(if (isCurrent) sheet.raised else sheet.raised.copy(alpha = 0f), Motion.settle(), label = "row")
+    val paper by animateColorAsState(
+        if (isCurrent) sheet.raised else sheet.raised.copy(alpha = 0f),
+        Motion.settle(),
+        label = "row"
+    )
     Row(
         Modifier
             .fillMaxWidth()
@@ -63,7 +78,11 @@ private fun TrackRow(number: Int, track: Track, isCurrent: Boolean, isPlaying: B
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(34.dp)) {
-            if (isCurrent) Levels(isPlaying) else Text("$number", color = sheet.onGroundSoft, style = Orime.type.label)
+            if (isCurrent) Levels(isPlaying) else Text(
+                "$number",
+                color = sheet.onGroundSoft,
+                style = Orime.type.label
+            )
         }
         Text(track.title, Modifier.weight(1f), style = Orime.type.heading)
         Text(track.seconds.asClock(), color = sheet.onGroundSoft, style = Orime.type.label)
@@ -92,7 +111,10 @@ private fun Levels(isPlaying: Boolean) {
 private fun dance(): List<() -> Float> {
     val dance = rememberInfiniteTransition(label = "levels")
     return beats.map { millis ->
-        val beat = infiniteRepeatable(tween<Float>(millis, easing = FastOutSlowInEasing), RepeatMode.Reverse)
+        val beat = infiniteRepeatable(
+            tween<Float>(millis, easing = FastOutSlowInEasing),
+            RepeatMode.Reverse
+        )
         val level = dance.animateFloat(LOWEST, 1f, beat, label = "level");
         { level.value }
     }

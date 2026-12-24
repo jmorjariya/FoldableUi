@@ -49,7 +49,12 @@ private val WordsWidth = 120.dp
 @Composable
 internal fun DayPad(calendar: CalendarState, fillsPage: Boolean, modifier: Modifier = Modifier) {
     val size = if (fillsPage) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
-    LeafPad(calendar.selected, { it.toEpochDay() }, Orime.sheet.shadow, modifier.leavesBelow()) { date ->
+    LeafPad(
+        calendar.selected,
+        { it.toEpochDay() },
+        Orime.sheet.shadow,
+        modifier.leavesBelow()
+    ) { date ->
         DayLeaf(date, calendar.on(date), size)
     }
 }
@@ -58,11 +63,29 @@ internal fun DayPad(calendar: CalendarState, fillsPage: Boolean, modifier: Modif
 private fun DayLeaf(date: LocalDate, events: List<Event>, modifier: Modifier) {
     val sheet = Orime.sheet
     CompositionLocalProvider(LocalContentColor provides sheet.onFront) {
-        Box(modifier.clip(CardShape).creased(sheet.front, Creases.Slant).punched()) {
+        Box(modifier
+            .clip(CardShape)
+            .creased(sheet.front, Creases.Slant)
+            .punched()) {
             // Fits into whatever height the text beside it needs, or the page gives.
-            Box(Modifier.matchParentSize().padding(start = WordsWidth * LocalDensity.current.fontScale, end = 18.dp, top = 26.dp, bottom = 14.dp), Alignment.BottomEnd) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .padding(
+                        start = WordsWidth * LocalDensity.current.fontScale,
+                        end = 18.dp,
+                        top = 26.dp,
+                        bottom = 14.dp
+                    ), Alignment.BottomEnd
+            ) {
                 val figure = events.mainKind()?.figure ?: Figures.FortuneTeller
-                FoldedPaper(figure, Modifier.sizeIn(maxWidth = LargestFigure, maxHeight = LargestFigure).aspectRatio(1f), sheet.turnedOver())
+                FoldedPaper(
+                    figure,
+                    Modifier
+                        .sizeIn(maxWidth = LargestFigure, maxHeight = LargestFigure)
+                        .aspectRatio(1f),
+                    sheet.turnedOver()
+                )
             }
             Column(Modifier.padding(start = 20.dp, top = 20.dp, bottom = 16.dp)) {
                 FittingText("${date.dayOfMonth}", Orime.type.hero)
@@ -74,7 +97,8 @@ private fun DayLeaf(date: LocalDate, events: List<Event>, modifier: Modifier) {
 }
 
 /** What the day is mostly about: whatever takes longest. */
-private fun List<Event>.mainKind(): EventKind? = maxByOrNull { minutesAt(it.end) - minutesAt(it.start) }?.kind
+private fun List<Event>.mainKind(): EventKind? =
+    maxByOrNull { minutesAt(it.end) - minutesAt(it.start) }?.kind
 
 internal fun countOf(events: List<Event>): String = when (events.size) {
     0 -> "Nothing planned"
@@ -88,7 +112,13 @@ private fun Modifier.punched(): Modifier {
     val hole = lerp(Orime.sheet.front, Orime.sheet.shadow, 0.6f)
     return drawWithContent {
         drawContent()
-        listOf(0.36f, 0.64f).forEach { drawCircle(hole, HoleRadius.toPx(), Offset(size.width * it, 13.dp.toPx())) }
+        listOf(0.36f, 0.64f).forEach {
+            drawCircle(
+                hole,
+                HoleRadius.toPx(),
+                Offset(size.width * it, 13.dp.toPx())
+            )
+        }
     }
 }
 
@@ -100,7 +130,12 @@ private fun Modifier.leavesBelow(): Modifier {
         val leaf = size.copy(height = size.height - (Peek * LEAVES_BELOW).toPx())
         for (depth in LEAVES_BELOW downTo 1) {
             val color = lerp(sheet.front, sheet.shadow, 0.16f * depth)
-            drawRoundRect(color, Offset(0f, (Peek * depth).toPx()), leaf, CornerRadius(radius.toPx()))
+            drawRoundRect(
+                color,
+                Offset(0f, (Peek * depth).toPx()),
+                leaf,
+                CornerRadius(radius.toPx())
+            )
         }
     }.padding(bottom = Peek * LEAVES_BELOW)
 }

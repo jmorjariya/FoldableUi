@@ -90,12 +90,28 @@ internal fun PlanHeader(calendar: CalendarState, modifier: Modifier = Modifier) 
  * another day unfold one after the other, the first of them as number [first].
  */
 @Composable
-internal fun PlanEntries(entries: List<DayEntry>, calendar: CalendarState, first: Int, modifier: Modifier = Modifier) {
+internal fun PlanEntries(
+    entries: List<DayEntry>,
+    calendar: CalendarState,
+    first: Int,
+    modifier: Modifier = Modifier
+) {
     ItemEntrance(calendar.selected) {
         Column(modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
-            entries.forEachIndexed { index, entry -> PlanEntry(entry, calendar, Modifier.unfoldIn(first + index)) }
+            entries.forEachIndexed { index, entry ->
+                PlanEntry(
+                    entry,
+                    calendar,
+                    Modifier.unfoldIn(first + index)
+                )
+            }
             if (entries.isEmpty()) {
-                Text("Nothing is planned. The whole day is free.", Modifier.unfoldIn(first), Orime.sheet.onGroundSoft, style = Orime.type.body)
+                Text(
+                    "Nothing is planned. The whole day is free.",
+                    Modifier.unfoldIn(first),
+                    Orime.sheet.onGroundSoft,
+                    style = Orime.type.body
+                )
             }
         }
     }
@@ -116,16 +132,25 @@ private fun PlannedEvent(event: Event, modifier: Modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             val isTimeBeside = LocalDensity.current.fontScale < LARGE_LETTERS
             if (isTimeBeside) {
-                Column(Modifier.width(clockWidth).padding(top = 2.dp)) {
+                Column(Modifier
+                    .width(clockWidth)
+                    .padding(top = 2.dp)) {
                     Text(event.start.clock(), style = Orime.type.label)
                     Text(event.end.clock(), color = sheet.onGroundSoft, style = Orime.type.label)
                 }
             }
             Column(Modifier.weight(1f)) {
-                if (!isTimeBeside) Text("${event.start.clock()} to ${event.end.clock()}", style = Orime.type.label)
+                if (!isTimeBeside) Text(
+                    "${event.start.clock()} to ${event.end.clock()}",
+                    style = Orime.type.label
+                )
                 FittingText(event.title, Orime.type.heading)
                 FittingText(event.place, Orime.type.label, color = sheet.onGroundSoft)
-                if (event.note.isNotEmpty()) FittingText(event.note, Orime.type.body, Modifier.padding(top = 4.dp))
+                if (event.note.isNotEmpty()) FittingText(
+                    event.note,
+                    Orime.type.body,
+                    Modifier.padding(top = 4.dp)
+                )
             }
             KindFigure(event.kind, Modifier.size(38.dp))
         }
@@ -162,7 +187,11 @@ private fun Modifier.dashedOutline(color: Color): Modifier = drawBehind {
     val width = 1.5.dp.toPx()
     val dash = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 5.dp.toPx()))
     inset(width / 2) {
-        drawRoundRect(color, cornerRadius = CornerRadius(ControlRadius.toPx()), style = Stroke(width, pathEffect = dash))
+        drawRoundRect(
+            color,
+            cornerRadius = CornerRadius(ControlRadius.toPx()),
+            style = Stroke(width, pathEffect = dash)
+        )
     }
 }
 
@@ -174,7 +203,12 @@ internal fun ComingUp(calendar: CalendarState, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) {
         FittingText("Coming up", Orime.type.title)
         ItemEntrance(events) {
-            events.forEachIndexed { index, event -> ComingEvent(event, Modifier.unfoldIn(index + 1)) { calendar.select(event.date) } }
+            events.forEachIndexed { index, event ->
+                ComingEvent(
+                    event,
+                    Modifier.unfoldIn(index + 1)
+                ) { calendar.select(event.date) }
+            }
         }
     }
 }
@@ -192,7 +226,11 @@ private fun ComingEvent(event: Event, modifier: Modifier, onOpen: () -> Unit) {
         KindFigure(event.kind, Modifier.size(34.dp))
         Column(Modifier.weight(1f)) {
             FittingText(event.title, Orime.type.heading)
-            Text("${event.date.short()}, ${event.start.clock()}", color = Orime.sheet.onGroundSoft, style = Orime.type.label)
+            Text(
+                "${event.date.short()}, ${event.start.clock()}",
+                color = Orime.sheet.onGroundSoft,
+                style = Orime.type.label
+            )
         }
     }
 }

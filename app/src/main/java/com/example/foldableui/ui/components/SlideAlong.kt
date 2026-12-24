@@ -49,7 +49,10 @@ fun Modifier.slideAlong(
         }
 }
 
-private suspend fun PointerInputScope.detectSlide(onHold: (Boolean) -> Unit, onMove: (Float) -> Unit) =
+private suspend fun PointerInputScope.detectSlide(
+    onHold: (Boolean) -> Unit,
+    onMove: (Float) -> Unit
+) =
     detectHorizontalDragGestures(
         onDragStart = { onHold(true) },
         onDragEnd = { onHold(false) },

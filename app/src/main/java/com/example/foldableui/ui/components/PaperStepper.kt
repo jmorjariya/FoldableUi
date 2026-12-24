@@ -1,6 +1,7 @@
 package com.example.foldableui.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
@@ -11,7 +12,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.Box
 import com.example.foldableui.R
 import com.example.foldableui.ui.theme.ControlShape
 import com.example.foldableui.ui.theme.Orime
@@ -38,12 +38,27 @@ fun PaperStepper(
         haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
         onValueChange((value + by).coerceIn(range))
     }
-    Row(modifier.clip(ControlShape).background(Orime.sheet.line), verticalAlignment = Alignment.CenterVertically) {
-        PaperIconButton(R.drawable.ic_remove, "Decrease $name", { change(-step) }, enabled = value > range.first)
+    Row(
+        modifier
+            .clip(ControlShape)
+            .background(Orime.sheet.line),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        PaperIconButton(
+            R.drawable.ic_remove,
+            "Decrease $name",
+            { change(-step) },
+            enabled = value > range.first
+        )
         Box(Modifier.widthIn(min = valueWidth), Alignment.Center) {
             Box(Modifier.onlyRoom()) { RollingText(widest, Orime.type.heading) }
             RollingText(format(value), Orime.type.heading)
         }
-        PaperIconButton(R.drawable.ic_add, "Increase $name", { change(step) }, enabled = value < range.last)
+        PaperIconButton(
+            R.drawable.ic_add,
+            "Increase $name",
+            { change(step) },
+            enabled = value < range.last
+        )
     }
 }

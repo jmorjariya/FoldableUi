@@ -21,8 +21,8 @@ import com.example.foldableui.day.clock
 import com.example.foldableui.day.long
 import com.example.foldableui.day.timeAt
 import com.example.foldableui.ui.components.PagePanel
-import com.example.foldableui.ui.components.isPageFullWidth
 import com.example.foldableui.ui.components.RollingText
+import com.example.foldableui.ui.components.isPageFullWidth
 import com.example.foldableui.ui.fold.FoldPages
 import com.example.foldableui.ui.fold.LocalPage
 import com.example.foldableui.ui.fold.Page
@@ -63,15 +63,25 @@ private fun SkyPage(weather: WeatherState) {
                     weather.share += across / size.width
                 }
             }
-            .clearAndSetSemantics { contentDescription = "${sky.label} over Kyoto at $time, ${weather.temperature} degrees" },
+            .clearAndSetSemantics {
+                contentDescription =
+                    "${sky.label} over Kyoto at $time, ${weather.temperature} degrees"
+            },
     ) {
         Landscape(weather, Modifier.fillMaxSize())
         CompositionLocalProvider(LocalContentColor provides Color.White) {
-            Column(Modifier.padding(start = page.start + PageMargin, top = page.top + 14.dp).unfoldIn(2)) {
+            Column(
+                Modifier
+                    .padding(start = page.start + PageMargin, top = page.top + 14.dp)
+                    .unfoldIn(2)
+            ) {
                 RollingText("${weather.temperature}°", Orime.type.hero)
                 Replacing(sky.label) { Text(it, style = Orime.type.heading) }
                 Row {
-                    Text("${weather.forecast.date.long().substringBefore(' ')}, ", style = Orime.type.label)
+                    Text(
+                        "${weather.forecast.date.long().substringBefore(' ')}, ",
+                        style = Orime.type.label
+                    )
                     RollingText(time, Orime.type.label)
                 }
             }

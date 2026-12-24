@@ -25,10 +25,16 @@ internal fun PicturePage(
     below: @Composable () -> Unit,
 ) {
     val scroll = rememberScrollState()
-    val fade = Modifier.fadeUnderBars({ scroll.value.toFloat() }, { (scroll.maxValue - scroll.value).toFloat() })
+    val fade = Modifier.fadeUnderBars(
+        { scroll.value.toFloat() },
+        { (scroll.maxValue - scroll.value).toFloat() })
     Layout(
         contents = listOf(above, picture, below),
-        modifier = Modifier.fillMaxSize().then(fade).verticalScroll(scroll).pagePadding(vertical = margin),
+        modifier = Modifier
+            .fillMaxSize()
+            .then(fade)
+            .verticalScroll(scroll)
+            .pagePadding(vertical = margin),
     ) { (above, picture, below), constraints ->
         val gap = spacing.roundToPx()
         val upper = above.map { it.measure(constraints.copy(minHeight = 0)) }

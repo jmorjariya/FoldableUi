@@ -24,7 +24,13 @@ private const val TRACK_TINT = 0.78f
 
 /** How much of a limit is used. The rest of the track is a lighter step of the same colour. */
 @Composable
-fun Meter(share: Float, label: String, modifier: Modifier = Modifier, color: Color = Orime.sheet.mark, thickness: Dp = 8.dp) {
+fun Meter(
+    share: Float,
+    label: String,
+    modifier: Modifier = Modifier,
+    color: Color = Orime.sheet.mark,
+    thickness: Dp = 8.dp
+) {
     val track = lerp(color, Orime.sheet.raised, TRACK_TINT)
     val filled by animateFloatAsState(share.coerceIn(0f, 1f), Motion.settle(), label = "meter")
     val entrance = LocalEntrance.current
@@ -38,6 +44,10 @@ fun Meter(share: Float, label: String, modifier: Modifier = Modifier, color: Col
         val radius = CornerRadius(size.height / 2)
         drawRoundRect(track, cornerRadius = radius)
         val width = size.width * filled * Motion.Unfold.transform(entrance())
-        if (width >= size.height) drawRoundRect(color, size = Size(width, size.height), cornerRadius = radius)
+        if (width >= size.height) drawRoundRect(
+            color,
+            size = Size(width, size.height),
+            cornerRadius = radius
+        )
     }
 }

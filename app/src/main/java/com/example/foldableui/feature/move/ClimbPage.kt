@@ -57,9 +57,16 @@ private const val PICTURE_WEIGHT = 1.35f
 @Composable
 internal fun ClimbPage(move: MoveState) {
     if (hasWidePages) {
-        Row(Modifier.fillMaxSize().pagePadding(vertical = 14.dp), Arrangement.spacedBy(28.dp)) {
-            ClimbPicture(move, Modifier.weight(PICTURE_WEIGHT).fillMaxHeight().unfoldIn(3))
-            Column(Modifier.weight(1f).fillMaxHeight(), Arrangement.SpaceBetween) {
+        Row(Modifier
+            .fillMaxSize()
+            .pagePadding(vertical = 14.dp), Arrangement.spacedBy(28.dp)) {
+            ClimbPicture(move, Modifier
+                .weight(PICTURE_WEIGHT)
+                .fillMaxHeight()
+                .unfoldIn(3))
+            Column(Modifier
+                .weight(1f)
+                .fillMaxHeight(), Arrangement.SpaceBetween) {
                 Whereabouts(move)
                 NextWalk(move)
             }
@@ -86,7 +93,13 @@ internal fun ClimbPage(move: MoveState) {
 @Composable
 private fun Whereabouts(move: MoveState) {
     val place = climb.at(move.share)
-    Row(Modifier.fillMaxWidth().unfoldIn(2), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .unfoldIn(2),
+        Arrangement.spacedBy(8.dp),
+        Alignment.CenterVertically
+    ) {
         Column(Modifier.weight(1f)) {
             StopName(move.stop.name)
             val along = "%.1f km".format(Locale.UK, place.kilometres)
@@ -96,31 +109,54 @@ private fun Whereabouts(move: MoveState) {
                 color = Orime.sheet.onGroundSoft,
             )
         }
-        Arrow(R.drawable.ic_chevron_left, "Previous stop", move.previousStop) { move.share = it.share }
+        Arrow(R.drawable.ic_chevron_left, "Previous stop", move.previousStop) {
+            move.share = it.share
+        }
         Arrow(R.drawable.ic_chevron_right, "Next stop", move.nextStop) { move.share = it.share }
     }
 }
 
 /** In the room that the longest of the names needs, so that the arrows never move. */
 @Composable
-private fun StopName(name: String) = RoomFor(climb.stops.map { it.name }, Orime.type.title, maxLines = 1) {
-    Replacing(name) { FittingText(it, Orime.type.title, Modifier.semantics { heading() }, maxLines = 1) }
-}
+private fun StopName(name: String) =
+    RoomFor(climb.stops.map { it.name }, Orime.type.title, maxLines = 1) {
+        Replacing(name) {
+            FittingText(
+                it,
+                Orime.type.title,
+                Modifier.semantics { heading() },
+                maxLines = 1
+            )
+        }
+    }
 
 @Composable
 private fun Arrow(icon: Int, label: String, stop: Stop?, onGo: (Stop) -> Unit) =
-    PaperIconButton(icon, label, { stop?.let(onGo) }, container = Orime.sheet.raised, enabled = stop != null)
+    PaperIconButton(
+        icon,
+        label,
+        { stop?.let(onGo) },
+        container = Orime.sheet.raised,
+        enabled = stop != null
+    )
 
 @Composable
 private fun Stops(move: MoveState) {
-    Column(Modifier.fillMaxWidth().unfoldIn(4).selectableGroup()) {
+    Column(Modifier
+        .fillMaxWidth()
+        .unfoldIn(4)
+        .selectableGroup()) {
         climb.stops.forEach { stop -> StopRow(stop, stop == move.stop) { move.share = stop.share } }
     }
 }
 
 @Composable
 private fun StopRow(stop: Stop, isHere: Boolean, onGo: () -> Unit) {
-    val container by animateColorAsState(if (isHere) Orime.sheet.raised else Color.Transparent, Motion.settle(), label = "stop")
+    val container by animateColorAsState(
+        if (isHere) Orime.sheet.raised else Color.Transparent,
+        Motion.settle(),
+        label = "stop"
+    )
     val place = climb.at(stop.share)
     Row(
         modifier = Modifier
@@ -134,9 +170,17 @@ private fun StopRow(stop: Stop, isHere: Boolean, onGo: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(stop.name, Modifier.weight(1f), style = Orime.type.heading)
-        Text("${place.height.roundToInt()} m", color = Orime.sheet.onGroundSoft, style = Orime.type.label)
+        Text(
+            "${place.height.roundToInt()} m",
+            color = Orime.sheet.onGroundSoft,
+            style = Orime.type.label
+        )
         RoomFor(climb.stops.map { climb.at(it.share).time.clock() }, Orime.type.heading) {
-            Text(place.time.clock(), Modifier.align(Alignment.CenterEnd), style = Orime.type.heading)
+            Text(
+                place.time.clock(),
+                Modifier.align(Alignment.CenterEnd),
+                style = Orime.type.heading
+            )
         }
     }
 }
@@ -151,10 +195,32 @@ private fun NextWalk(move: MoveState) {
         WalkStage.Paused -> "Go on" to R.drawable.ic_play_arrow_fill
     }
     Column(Modifier.unfoldIn(5), Arrangement.spacedBy(8.dp)) {
-        Replacing(move.stage) { RollingText(move.noteOn(it), Orime.type.label, color = Orime.sheet.onGroundSoft) }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            PaperButton(text, move::startOrPause, Modifier.weight(1f), icon = icon, tone = if (move.isRunning) ButtonTone.Back else ButtonTone.Front)
-            PaperIconButton(R.drawable.ic_flag, "Finish the walk", move::finish, size = 54.dp, container = Orime.sheet.line, enabled = move.canFinish)
+        Replacing(move.stage) {
+            RollingText(
+                move.noteOn(it),
+                Orime.type.label,
+                color = Orime.sheet.onGroundSoft
+            )
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            PaperButton(
+                text,
+                move::startOrPause,
+                Modifier.weight(1f),
+                icon = icon,
+                tone = if (move.isRunning) ButtonTone.Back else ButtonTone.Front
+            )
+            PaperIconButton(
+                R.drawable.ic_flag,
+                "Finish the walk",
+                move::finish,
+                size = 54.dp,
+                container = Orime.sheet.line,
+                enabled = move.canFinish
+            )
         }
     }
 }

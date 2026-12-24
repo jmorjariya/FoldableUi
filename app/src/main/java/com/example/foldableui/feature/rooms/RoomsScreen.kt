@@ -51,15 +51,33 @@ fun RoomsScreen(rooms: RoomsState) {
 private fun HousePage(rooms: RoomsState) {
     val isTall = !isPageFullWidth
     CompositionLocalProvider(LocalContentColor provides Color.White) {
-        Box(Modifier.fillMaxSize().pagePadding(vertical = if (isTall) PageMargin else 14.dp)) {
+        Box(Modifier
+            .fillMaxSize()
+            .pagePadding(vertical = if (isTall) PageMargin else 14.dp)) {
             Night(Modifier.fillMaxSize())
             val numbers = (if (isTall) 58.dp else 42.dp) * LocalDensity.current.fontScale
-            HousePicture(rooms, Modifier.fillMaxSize().padding(top = numbers, bottom = if (isTall) 70.dp else 0.dp))
+            HousePicture(
+                rooms,
+                Modifier
+                    .fillMaxSize()
+                    .padding(top = numbers, bottom = if (isTall) 70.dp else 0.dp)
+            )
             Column(Modifier.unfoldIn(1)) {
-                Replacing(rooms.lamps) { FittingText(it, if (isTall) Orime.type.display.copy(fontSize = 32.sp) else Orime.type.title, maxLines = 1) }
+                Replacing(rooms.lamps) {
+                    FittingText(
+                        it,
+                        if (isTall) Orime.type.display.copy(fontSize = 32.sp) else Orime.type.title,
+                        maxLines = 1
+                    )
+                }
                 Replacing(rooms.warmth) { FittingText(it, Orime.type.label, maxLines = 1) }
             }
-            if (isTall) EverythingOffButton(rooms, Modifier.align(Alignment.BottomCenter).unfoldIn(5))
+            if (isTall) EverythingOffButton(
+                rooms,
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .unfoldIn(5)
+            )
         }
     }
 }
@@ -70,12 +88,16 @@ private fun ControlsPage(rooms: RoomsState) = when {
     // Close enough together for all of it to lie on the lower half of a flip phone.
     isPageFullWidth -> Page(spacing = 8.dp, above = 12.dp) {
         RoomControls(rooms)
-        EverythingOffButton(rooms, Modifier.padding(top = 6.dp).unfoldIn(5))
+        EverythingOffButton(rooms, Modifier
+            .padding(top = 6.dp)
+            .unfoldIn(5))
     }
 
     else -> Page(spacing = 12.dp) {
         RoomControls(rooms)
-        AllLamps(rooms, Modifier.padding(top = 18.dp).unfoldIn(5))
+        AllLamps(rooms, Modifier
+            .padding(top = 18.dp)
+            .unfoldIn(5))
     }
 }
 

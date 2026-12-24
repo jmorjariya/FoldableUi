@@ -72,7 +72,12 @@ internal fun Timetable(atlas: AtlasState, scroll: ScrollState) {
     Box {
         ChosenSlip(atlas) { rows }
         Column(Modifier.selectableGroup()) {
-            atlas.route.stops.indices.forEach { index -> StopAndLeg(atlas, index) { if (rows[index] != it) rows = rows + (index to it) } }
+            atlas.route.stops.indices.forEach { index ->
+                StopAndLeg(
+                    atlas,
+                    index
+                ) { if (rows[index] != it) rows = rows + (index to it) }
+            }
         }
     }
 }
@@ -100,7 +105,12 @@ private fun ChosenSlip(atlas: AtlasState, rows: () -> Map<Int, Rect>) {
                 val from = position.toInt().coerceIn(atlas.route.legs.indices)
                 val start = rows()[from] ?: Rect.Zero
                 val place = lerp(start, rows()[from + 1] ?: start, position - from)
-                val paper = slip.measure(Constraints.fixed(constraints.maxWidth, place.height.roundToInt().coerceAtLeast(0)))
+                val paper = slip.measure(
+                    Constraints.fixed(
+                        constraints.maxWidth,
+                        place.height.roundToInt().coerceAtLeast(0)
+                    )
+                )
                 layout(constraints.maxWidth, 0) { paper.place(0, place.top.roundToInt()) }
             }
             .unfoldIn(first)
@@ -115,7 +125,13 @@ private fun StopRow(stop: Stop, isChosen: Boolean, onChoose: () -> Unit, modifie
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .selectable(isChosen, remember { MutableInteractionSource() }, indication = null, role = Role.RadioButton, onClick = onChoose)
+            .selectable(
+                isChosen,
+                remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.RadioButton,
+                onClick = onChoose
+            )
             .heightIn(min = 62.dp)
             .padding(horizontal = RowInset, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -124,7 +140,8 @@ private fun StopRow(stop: Stop, isChosen: Boolean, onChoose: () -> Unit, modifie
         FoldedPaper(stop.figure, Modifier.size(FigureSize), stop.sheet.colors(sheet.isDark))
         Column(Modifier.weight(1f)) {
             FittingText(stop.title, Orime.type.heading)
-            val until = stop.event?.let { "${it.place}, until ${it.end.clock()}" } ?: "Where the day begins"
+            val until =
+                stop.event?.let { "${it.place}, until ${it.end.clock()}" } ?: "Where the day begins"
             FittingText(until, Orime.type.label, color = sheet.onGroundSoft)
         }
         stop.event?.let { Text(it.start.clock(), style = Orime.type.heading) }
@@ -141,21 +158,42 @@ private fun LegRow(leg: Leg, modifier: Modifier, travelled: () -> Float) {
             .heightIn(min = 44.dp)
             .drawBehind {
                 val x = (RowInset + FigureSize / 2).toPx()
-                val (top, bottom) = Offset(x, -LineReach.toPx()) to Offset(x, size.height + LineReach.toPx())
+                val (top, bottom) = Offset(x, -LineReach.toPx()) to Offset(
+                    x,
+                    size.height + LineReach.toPx()
+                )
                 drawLine(sheet.line, top, bottom, LineWidth.toPx(), StrokeCap.Round)
                 val share = travelled().coerceIn(0f, 1f)
-                if (share > 0f) drawLine(sheet.mark, top, lerp(top, bottom, share), LineWidth.toPx(), StrokeCap.Round)
+                if (share > 0f) drawLine(
+                    sheet.mark,
+                    top,
+                    lerp(top, bottom, share),
+                    LineWidth.toPx(),
+                    StrokeCap.Round
+                )
             }
             .padding(horizontal = RowInset),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(FigureSize, 30.dp), Alignment.Center) {
-            Box(Modifier.size(26.dp).background(sheet.ground, ControlShape), Alignment.Center) {
-                Icon(painterResource(leg.way.icon), contentDescription = null, Modifier.size(20.dp), tint = sheet.onGroundSoft)
+            Box(Modifier
+                .size(26.dp)
+                .background(sheet.ground, ControlShape), Alignment.Center) {
+                Icon(
+                    painterResource(leg.way.icon),
+                    contentDescription = null,
+                    Modifier.size(20.dp),
+                    tint = sheet.onGroundSoft
+                )
             }
         }
-        Text("${leg.minutes} min ${leg.way.label}", Modifier.weight(1f), color = sheet.onGroundSoft, style = Orime.type.label)
+        Text(
+            "${leg.minutes} min ${leg.way.label}",
+            Modifier.weight(1f),
+            color = sheet.onGroundSoft,
+            style = Orime.type.label
+        )
         Text(leg.leave.clock(), color = sheet.onGroundSoft, style = Orime.type.label)
     }
 }

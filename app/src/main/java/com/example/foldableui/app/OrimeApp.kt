@@ -67,7 +67,13 @@ fun OrimeApp(
     model: OrimeViewModel = viewModel { OrimeViewModel() },
 ) {
     // English, on paper that is read from left to right: pages, tabs and digits keep that order on every device.
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Shell(start, hinge, model) }
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Shell(
+            start,
+            hinge,
+            model
+        )
+    }
 }
 
 @Composable
@@ -79,7 +85,8 @@ private fun Shell(start: List<Destination>, hinge: Hinge?, model: OrimeViewModel
     val swap = rememberFoldSwap()
     val scope = rememberCoroutineScope()
     val refold = { change: () -> Unit -> scope.launch { swap.change(change) }; Unit }
-    val controls = ShellControls(navigator, isDark, { dark -> refold { darkChoice = dark } }, refold)
+    val controls =
+        ShellControls(navigator, isDark, { dark -> refold { darkChoice = dark } }, refold)
     RunningClocks(model)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val window = DpSize(maxWidth, maxHeight)
@@ -88,7 +95,12 @@ private fun Shell(start: List<Destination>, hinge: Hinge?, model: OrimeViewModel
         val typeWidth = if (withDock.spread is Spread.Facing) OPEN_WIDTH else CLOSED_WIDTH
         val displayWidth by animateIntAsState(typeWidth, Motion.settle(), label = "type width")
         val foldFor = { destination: Destination ->
-            if (destination.isImmersive) foldEnvironment(window, hinge, hasDock = false, insets) else withDock
+            if (destination.isImmersive) foldEnvironment(
+                window,
+                hinge,
+                hasDock = false,
+                insets
+            ) else withDock
         }
         OrimeTheme(dark = isDark, displayWidth = displayWidth) {
             FoldSwapHost(swap, withDock.crease()) {
@@ -109,22 +121,34 @@ private class ShellControls(
 
 /** The pile of open screens. [foldFor] describes the device as each of them sees it. */
 @Composable
-private fun Screens(controls: ShellControls, model: OrimeViewModel, foldFor: (Destination) -> FoldEnvironment) {
+private fun Screens(
+    controls: ShellControls,
+    model: OrimeViewModel,
+    foldFor: (Destination) -> FoldEnvironment
+) {
     val navigator = controls.navigator
     // Entries are built once and kept, so an open screen has to look these up again each time they change.
     val latestControls by rememberUpdatedState(controls)
     val latestFold by rememberUpdatedState(foldFor)
     NavDisplay(
         backStack = navigator.backStack,
-        modifier = Modifier.fillMaxSize().background(Orime.paper.desk),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Orime.paper.desk),
         onBack = navigator::back,
         transitionSpec = { layered() },
         popTransitionSpec = { layered() },
         predictivePopTransitionSpec = { layered() },
     ) { destination ->
         NavEntry(destination, contentKey = destination.name) {
-            val sheet = if (destination == Destination.Kirigami) model.kirigami.sheet else destination.sheet
-            ScreenFrame(destination, navigator, latestFold(destination), sheet) { Screen(destination, latestControls, model) }
+            val sheet =
+                if (destination == Destination.Kirigami) model.kirigami.sheet else destination.sheet
+            ScreenFrame(
+                destination,
+                navigator,
+                latestFold(destination),
+                sheet
+            ) { Screen(destination, latestControls, model) }
         }
     }
 }
@@ -152,13 +176,25 @@ private fun Screen(destination: Destination, controls: ShellControls, model: Ori
         Destination.Welcome -> WelcomeScreen(onStart = { navigator.open(Destination.Today) })
         Destination.Pack -> PackScreen(navigator::open)
         Destination.Today ->
-            TodayScreen(model.agenda, model.glance, controls.isDark, controls.setDark, navigator::open) { model.music.isPlaying = it }
+            TodayScreen(
+                model.agenda,
+                model.glance,
+                controls.isDark,
+                controls.setDark,
+                navigator::open
+            ) { model.music.isPlaying = it }
+
         Destination.Music -> MusicScreen(model.music)
         Destination.Calendar -> CalendarScreen(model.calendar)
         Destination.Wallet -> WalletScreen(model.wallet)
         Destination.Rooms -> RoomsScreen(model.rooms)
         Destination.Kitchen -> KitchenScreen(model.kitchen)
-        Destination.Kirigami -> KirigamiScreen(model.kirigami) { sheet -> controls.refold { model.kirigami.sheet = sheet } }
+        Destination.Kirigami -> KirigamiScreen(model.kirigami) { sheet ->
+            controls.refold {
+                model.kirigami.sheet = sheet
+            }
+        }
+
         Destination.Atlas -> AtlasScreen(model.atlas)
         Destination.Weather -> WeatherScreen(model.weather)
         Destination.Mail -> MailScreen(model.mail)

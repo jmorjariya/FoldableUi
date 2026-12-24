@@ -36,7 +36,11 @@ import com.example.foldableui.ui.theme.SmallShape
 internal fun LeftToday(wallet: WalletState, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth()) {
         RollingText(wallet.leftToday.yen(), Orime.type.hero)
-        Text("left of today's ${wallet.dailyBudget.yen()}", color = Orime.sheet.onGroundSoft, style = Orime.type.body)
+        Text(
+            "left of today's ${wallet.dailyBudget.yen()}",
+            color = Orime.sheet.onGroundSoft,
+            style = Orime.type.body
+        )
         val used = wallet.spentOn(Day.date) / wallet.dailyBudget.toFloat()
         Meter(used, "Budget used today", Modifier.padding(top = 12.dp))
     }
@@ -50,7 +54,13 @@ internal fun LeftToday(wallet: WalletState, modifier: Modifier = Modifier) {
 internal fun PaymentList(wallet: WalletState, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Replacing(wallet.day.long(), Modifier.weight(1f)) { Text(it, Modifier.fillMaxWidth(), style = Orime.type.heading) }
+            Replacing(wallet.day.long(), Modifier.weight(1f)) {
+                Text(
+                    it,
+                    Modifier.fillMaxWidth(),
+                    style = Orime.type.heading
+                )
+            }
             RollingText(wallet.spentOn(wallet.day).yen(), Orime.type.heading)
         }
         Box {
@@ -73,12 +83,23 @@ private fun Payments(payments: List<Payment>, modifier: Modifier = Modifier) {
 private fun PaymentRow(payment: Payment, modifier: Modifier) {
     val sheet = Orime.sheet
     Row(
-        modifier.fillMaxWidth().heightIn(min = 60.dp).padding(vertical = 6.dp),
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 60.dp)
+            .padding(vertical = 6.dp),
         Arrangement.spacedBy(14.dp),
         Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(42.dp).clip(SmallShape).background(sheet.raised), Alignment.Center) {
-            Icon(painterResource(payment.kind.icon), contentDescription = null, Modifier.size(22.dp), tint = sheet.mark)
+        Box(Modifier
+            .size(42.dp)
+            .clip(SmallShape)
+            .background(sheet.raised), Alignment.Center) {
+            Icon(
+                painterResource(payment.kind.icon),
+                contentDescription = null,
+                Modifier.size(22.dp),
+                tint = sheet.mark
+            )
         }
         Column(Modifier.weight(1f)) {
             FittingText(payment.title, Orime.type.heading)

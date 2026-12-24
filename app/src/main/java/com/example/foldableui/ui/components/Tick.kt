@@ -25,8 +25,17 @@ internal fun Tick(color: Color, drawn: () -> Float, size: Dp = 24.dp) {
         }
         val measure = PathMeasure().apply { setPath(whole, forceClosed = false) }
         val visible = Path()
-        measure.getSegment(0f, measure.length * drawn().coerceAtMost(1f), visible, startWithMoveTo = true)
+        measure.getSegment(
+            0f,
+            measure.length * drawn().coerceAtMost(1f),
+            visible,
+            startWithMoveTo = true
+        )
         val stroke = this.size.minDimension / 8
-        drawPath(visible, color, style = Stroke(stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(
+            visible,
+            color,
+            style = Stroke(stroke, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        )
     }
 }

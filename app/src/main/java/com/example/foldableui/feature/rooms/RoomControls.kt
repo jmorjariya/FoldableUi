@@ -23,12 +23,17 @@ import com.example.foldableui.ui.components.PaperButton
 import com.example.foldableui.ui.components.PleatSlider
 import com.example.foldableui.ui.motion.Replacing
 import com.example.foldableui.ui.theme.Orime
-import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Composable
 internal fun RoomTitle(rooms: RoomsState, modifier: Modifier = Modifier) {
-    Replacing(rooms.chosen.label, modifier) { FittingText(it, Orime.type.title, Modifier.semantics { heading() }) }
+    Replacing(rooms.chosen.label, modifier) {
+        FittingText(
+            it,
+            Orime.type.title,
+            Modifier.semantics { heading() })
+    }
 }
 
 /** The switch and the slider work the same lamp: sliding it down to nothing switches it off. */
@@ -58,7 +63,12 @@ internal fun HeaterControl(rooms: RoomsState, modifier: Modifier = Modifier) {
     Column(modifier) {
         val state = if (heater == null) "none" else if (heater.isOn) "on" else "off"
         ControlRow(R.drawable.ic_mode_heat, "Heater", state) {
-            FlapSwitch(heater?.isOn == true, { rooms.switchHeater(rooms.chosen, it) }, "Heater", enabled = heater != null)
+            FlapSwitch(
+                heater?.isOn == true,
+                { rooms.switchHeater(rooms.chosen, it) },
+                "Heater",
+                enabled = heater != null
+            )
         }
         HeatDial(heater, { rooms.heat(rooms.chosen, it) })
     }
@@ -68,9 +78,20 @@ internal fun HeaterControl(rooms: RoomsState, modifier: Modifier = Modifier) {
 private fun ControlRow(icon: Int, name: String, state: String, switch: @Composable () -> Unit) {
     val sheet = Orime.sheet
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-        Icon(painterResource(icon), contentDescription = null, Modifier.size(24.dp), tint = sheet.onGround)
+        Icon(
+            painterResource(icon),
+            contentDescription = null,
+            Modifier.size(24.dp),
+            tint = sheet.onGround
+        )
         Text(name, style = Orime.type.heading)
-        Replacing(state, Modifier.weight(1f)) { Text(it, color = sheet.onGroundSoft, style = Orime.type.label) }
+        Replacing(state, Modifier.weight(1f)) {
+            Text(
+                it,
+                color = sheet.onGroundSoft,
+                style = Orime.type.label
+            )
+        }
         switch()
     }
 }
@@ -82,9 +103,18 @@ internal fun AllLamps(rooms: RoomsState, modifier: Modifier = Modifier) {
         FittingText("Every lamp", Orime.type.title, Modifier.semantics { heading() })
         Room.entries.forEach { room ->
             val lamp = rooms.settings.getValue(room).lamp
-            Row(Modifier.fillMaxWidth().heightIn(min = 50.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 50.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(room.label, Modifier.weight(1f), style = Orime.type.body)
-                FlapSwitch(lamp.isOn, { rooms.switchLamp(room, it) }, "Lamp in the ${room.label.lowercase()}")
+                FlapSwitch(
+                    lamp.isOn,
+                    { rooms.switchLamp(room, it) },
+                    "Lamp in the ${room.label.lowercase()}"
+                )
             }
         }
     }

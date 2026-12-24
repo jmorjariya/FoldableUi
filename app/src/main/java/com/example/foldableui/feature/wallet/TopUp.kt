@@ -34,7 +34,11 @@ internal fun TopUp(wallet: WalletState, onTopUp: () -> Unit, modifier: Modifier 
             icon = R.drawable.ic_add_card,
             enabled = wallet.canTopUp,
         )
-        RoomFor(listOf(TOO_LITTLE, tooMuch, leaving(wallet.held(Purse.Travel))), Orime.type.label, Modifier.padding(top = 10.dp)) {
+        RoomFor(
+            listOf(TOO_LITTLE, tooMuch, leaving(wallet.held(Purse.Travel))),
+            Orime.type.label,
+            Modifier.padding(top = 10.dp)
+        ) {
             Text(wallet.topUpNote, color = Orime.sheet.onGroundSoft, style = Orime.type.label)
         }
     }

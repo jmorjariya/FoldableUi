@@ -26,7 +26,7 @@ internal val letterBox: List<Letter> = listOf(
         body = listOf(
             "Bring something you have folded, however crooked. The crooked ones tell me more.",
             "The door sticks in this weather, so give it a push. We start at two. There will be sweet potato cake, " +
-                "and there will be far too much of it.",
+                    "and there will be far too much of it.",
             "Etsuko",
         ),
         isUnread = true,
@@ -52,7 +52,7 @@ internal val letterBox: List<Letter> = listOf(
         body = listOf(
             "Good morning. The boiler made a noise at six. It was probably not you.",
             "If the water runs cold, turn the small tap behind the washing machine to the left and count to ten. " +
-                "If it runs hot, please do not turn anything.",
+                    "If it runs hot, please do not turn anything.",
             "There are persimmons on the step. They are for you.",
             "Kenji",
         ),
@@ -78,7 +78,7 @@ internal val letterBox: List<Letter> = listOf(
         body = listOf(
             "The fern is fine. The other one was already like that when I arrived.",
             "Your father watched the whole film about the paper village and now wants to make some in the bath. " +
-                "Please send him a photograph of somewhere with proper equipment.",
+                    "Please send him a photograph of somewhere with proper equipment.",
             "Are you eating?",
             "Mum",
         ),
@@ -111,7 +111,7 @@ internal val letterBox: List<Letter> = listOf(
         received = "11 Nov",
         body = listOf(
             "Keep The Book of Tea for as long as you need it. The fourth chapter is about rooms like the one you " +
-                "are sleeping in.",
+                    "are sleeping in.",
             "I have underlined some parts. Please disagree with them.",
             "Etsuko",
         ),

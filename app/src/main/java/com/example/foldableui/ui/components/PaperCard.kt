@@ -42,7 +42,8 @@ private const val SHADOW_DARK = 0.45f
 @Composable
 fun Modifier.paperShadow(shape: Shape = CardShape): Modifier {
     val sheet = Orime.sheet
-    val color = if (sheet.isDark) Color.Black.copy(alpha = SHADOW_DARK) else sheet.deep.copy(alpha = SHADOW_LIGHT)
+    val color =
+        if (sheet.isDark) Color.Black.copy(alpha = SHADOW_DARK) else sheet.deep.copy(alpha = SHADOW_LIGHT)
     return dropShadow(shape, Shadow(radius = 20.dp, color = color, offset = DpOffset(0.dp, 7.dp)))
 }
 
@@ -57,7 +58,11 @@ fun PaperCard(
 ) {
     CompositionLocalProvider(LocalContentColor provides contentColor) {
         Column(
-            modifier = modifier.paperShadow().clip(CardShape).background(color).padding(contentPadding),
+            modifier = modifier
+                .paperShadow()
+                .clip(CardShape)
+                .background(color)
+                .padding(contentPadding),
             content = content,
         )
     }
@@ -81,12 +86,19 @@ fun OpenableCard(
 ) {
     val interactions = remember { MutableInteractionSource() }
     val isPressed by interactions.collectIsPressedAsState()
-    val ear = animateDpAsState(if (isPressed) PressedEar else RestingEar, Motion.crisp(), label = "ear")
+    val ear =
+        animateDpAsState(if (isPressed) PressedEar else RestingEar, Motion.crisp(), label = "ear")
     CompositionLocalProvider(LocalContentColor provides contentColor) {
         Column(
             modifier = modifier
                 .paperShadow()
-                .clickable(interactions, LocalIndication.current, onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)
+                .clickable(
+                    interactions,
+                    LocalIndication.current,
+                    onClickLabel = onClickLabel,
+                    role = Role.Button,
+                    onClick = onClick
+                )
                 .graphicsLayer {
                     shape = DogEarShape(CardRadius, ear.value)
                     clip = true

@@ -25,18 +25,55 @@ private class Ridge(val distance: Float, vararg points: Pair<Float, Float>) {
 }
 
 private val hills = listOf(
-    Ridge(1f, 0f to 0.62f, 0.12f to 0.55f, 0.24f to 0.60f, 0.38f to 0.50f, 0.52f to 0.585f, 0.66f to 0.52f, 0.8f to 0.60f, 0.92f to 0.54f, 1f to 0.58f),
-    Ridge(0.62f, 0f to 0.70f, 0.14f to 0.63f, 0.3f to 0.72f, 0.46f to 0.62f, 0.6f to 0.705f, 0.75f to 0.64f, 0.9f to 0.72f, 1f to 0.68f),
+    Ridge(
+        1f,
+        0f to 0.62f,
+        0.12f to 0.55f,
+        0.24f to 0.60f,
+        0.38f to 0.50f,
+        0.52f to 0.585f,
+        0.66f to 0.52f,
+        0.8f to 0.60f,
+        0.92f to 0.54f,
+        1f to 0.58f
+    ),
+    Ridge(
+        0.62f,
+        0f to 0.70f,
+        0.14f to 0.63f,
+        0.3f to 0.72f,
+        0.46f to 0.62f,
+        0.6f to 0.705f,
+        0.75f to 0.64f,
+        0.9f to 0.72f,
+        1f to 0.68f
+    ),
 )
-private val foothill = Ridge(0.3f, 0f to 0.83f, 0.2f to 0.75f, 0.38f to 0.84f, 0.56f to 0.78f, 0.74f to 0.835f, 0.9f to 0.79f, 1f to 0.84f)
+private val foothill = Ridge(
+    0.3f,
+    0f to 0.83f,
+    0.2f to 0.75f,
+    0.38f to 0.84f,
+    0.56f to 0.78f,
+    0.74f to 0.835f,
+    0.9f to 0.79f,
+    1f to 0.84f
+)
 private val foreground = Ridge(0f, 0f to 0.93f, 0.28f to 0.89f, 0.62f to 0.945f, 1f to 0.90f)
 
 /** A tree in the foreground: how tall it is as a share of the land, and how far it has turned from gold to red. */
 private class Tree(val x: Float, val height: Float, val red: Float)
 
 private val trees = listOf(
-    Tree(0.05f, 0.115f, 0.85f), Tree(0.12f, 0.085f, 0.2f), Tree(0.20f, 0.10f, 0.55f), Tree(0.47f, 0.075f, 0f),
-    Tree(0.54f, 0.105f, 0.7f), Tree(0.62f, 0.085f, 0.25f), Tree(0.70f, 0.10f, 1f), Tree(0.90f, 0.12f, 0.1f), Tree(0.97f, 0.09f, 0.65f),
+    Tree(0.05f, 0.115f, 0.85f),
+    Tree(0.12f, 0.085f, 0.2f),
+    Tree(0.20f, 0.10f, 0.55f),
+    Tree(0.47f, 0.075f, 0f),
+    Tree(0.54f, 0.105f, 0.7f),
+    Tree(0.62f, 0.085f, 0.25f),
+    Tree(0.70f, 0.10f, 1f),
+    Tree(0.90f, 0.12f, 0.1f),
+    Tree(0.97f, 0.09f, 0.65f),
 )
 
 private const val PAGODA_X = 0.8f
@@ -49,7 +86,12 @@ internal fun DrawScope.landY(share: Float): Float = size.height - (1f - share) *
 internal val DrawScope.landHeight: Float get() = min(size.height, size.width * TALLEST_LAND)
 
 /** Hills from the furthest to the nearest, with [behindTown] between them, then the pagoda among its trees. */
-internal fun DrawScope.drawLand(path: Path, colors: SceneColors, sunX: Float, behindTown: DrawScope.() -> Unit) {
+internal fun DrawScope.drawLand(
+    path: Path,
+    colors: SceneColors,
+    sunX: Float,
+    behindTown: DrawScope.() -> Unit
+) {
     hills.forEach { drawRidge(path, it, colors, sunX) }
     behindTown()
     drawRidge(path, foothill, colors, sunX)
@@ -66,7 +108,12 @@ private fun DrawScope.drawRidge(path: Path, ridge: Ridge, colors: SceneColors, s
         val end = Offset(to.x * size.width, landY(to.y))
         drawSlope(path, start - edge, end - edge, colors.dark.copy(alpha = 0.16f))
         val sunSide = ((sunX - (start.x + end.x) / 2) / size.width * 2f).coerceIn(-1f, 1f)
-        drawSlope(path, start, end, colors.slope(ridge.distance, facing = if (end.y > start.y) sunSide else -sunSide))
+        drawSlope(
+            path,
+            start,
+            end,
+            colors.slope(ridge.distance, facing = if (end.y > start.y) sunSide else -sunSide)
+        )
     }
 }
 
@@ -102,18 +149,40 @@ private fun DrawScope.drawPagoda(path: Path, colors: SceneColors) {
         if (colors.light.night > 0f) drawWindows(middle, floor, body, storey, colors)
         drawRoof(path, Offset(middle, floor - storey * 0.62f), body, storey, roof, wood)
     }
-    drawRect(wood, Offset(middle - density, foot - storey * STOREYS - height * 0.13f), Size(2f * density, height * 0.14f))
+    drawRect(
+        wood,
+        Offset(middle - density, foot - storey * STOREYS - height * 0.13f),
+        Size(2f * density, height * 0.14f)
+    )
 }
 
-private fun DrawScope.drawWindows(middle: Float, floor: Float, body: Float, storey: Float, colors: SceneColors) {
+private fun DrawScope.drawWindows(
+    middle: Float,
+    floor: Float,
+    body: Float,
+    storey: Float,
+    colors: SceneColors
+) {
     val pane = Size(body * 0.16f, storey * 0.34f)
     listOf(-0.28f, 0f, 0.28f).forEach { at ->
-        drawRect(colors.lamp, Offset(middle + body * at - pane.width / 2, floor - pane.height * 1.15f), pane, alpha = colors.light.night)
+        drawRect(
+            colors.lamp,
+            Offset(middle + body * at - pane.width / 2, floor - pane.height * 1.15f),
+            pane,
+            alpha = colors.light.night
+        )
     }
 }
 
 /** Curved up at both ends. */
-private fun DrawScope.drawRoof(path: Path, eaves: Offset, body: Float, storey: Float, left: Color, right: Color) =
+private fun DrawScope.drawRoof(
+    path: Path,
+    eaves: Offset,
+    body: Float,
+    storey: Float,
+    left: Color,
+    right: Color
+) =
     drawHalves(path, left, right) { side ->
         moveTo(eaves.x, eaves.y - storey * 0.62f)
         lineTo(eaves.x + side * body * 0.42f, eaves.y - storey * 0.5f)

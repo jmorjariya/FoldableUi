@@ -49,32 +49,42 @@ internal fun PlaneFlight(phase: ActionPhase, from: () -> Offset) {
             ActionPhase.Working -> {
                 flight.snapTo(0f)
                 fold.snapTo(0f)
-                fold.animateTo(1f, tween(PendingAction.WORK_MILLIS.toInt(), easing = FastOutSlowInEasing))
+                fold.animateTo(
+                    1f,
+                    tween(PendingAction.WORK_MILLIS.toInt(), easing = FastOutSlowInEasing)
+                )
             }
+
             ActionPhase.Done -> flight.animateTo(1f, tween(FLIGHT_MILLIS, easing = Motion.TakeOff))
             ActionPhase.Idle -> flight.snapTo(1f)
         }
     }
     Box(
-        Modifier.fillMaxSize().clearAndSetSemantics {}.onGloballyPositioned {
-            origin = it.positionInRoot()
-            window = it.size
-        },
+        Modifier
+            .fillMaxSize()
+            .clearAndSetSemantics {}
+            .onGloballyPositioned {
+                origin = it.positionInRoot()
+                window = it.size
+            },
     ) {
         if (phase == ActionPhase.Idle) return@Box
         FoldedPaper(
             figure = Figures.Plane,
-            modifier = Modifier.size(PlaneSize).graphicsLayer {
-                val start = from() - origin - Offset(size.width / 2, size.height * (0.5f + HOVER))
-                val exit = Offset(window.width + size.width, -size.height * 1.5f)
-                val t = flight.value
-                val low = lerp(start, exit, 0.35f) + Offset(0f, size.height * DIP)
-                val place = lerp(lerp(start, low, t), lerp(low, exit, t), t)
-                translationX = place.x
-                translationY = place.y
-                rotationZ = 14f * (1f - t) * t * 4f
-                alpha = (fold.value * 5f).coerceAtMost(1f)
-            },
+            modifier = Modifier
+                .size(PlaneSize)
+                .graphicsLayer {
+                    val start =
+                        from() - origin - Offset(size.width / 2, size.height * (0.5f + HOVER))
+                    val exit = Offset(window.width + size.width, -size.height * 1.5f)
+                    val t = flight.value
+                    val low = lerp(start, exit, 0.35f) + Offset(0f, size.height * DIP)
+                    val place = lerp(lerp(start, low, t), lerp(low, exit, t), t)
+                    translationX = place.x
+                    translationY = place.y
+                    rotationZ = 14f * (1f - t) * t * 4f
+                    alpha = (fold.value * 5f).coerceAtMost(1f)
+                },
             progress = { fold.value },
         )
     }

@@ -27,8 +27,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import com.example.foldableui.ui.components.paperShadow
 import com.example.foldableui.ui.components.detectTurning
+import com.example.foldableui.ui.components.paperShadow
 import com.example.foldableui.ui.motion.Motion
 import com.example.foldableui.ui.motion.rememberTurning
 import com.example.foldableui.ui.paper.Figures
@@ -80,7 +80,8 @@ internal fun AlbumWheel(music: MusicState, modifier: Modifier = Modifier) {
         modifier
             .semantics {
                 contentDescription = "$ALBUM, turn to move through the album"
-                stateDescription = "Track ${music.index + 1} of ${music.tracks.size}, ${music.track.title}"
+                stateDescription =
+                    "Track ${music.index + 1} of ${music.tracks.size}, ${music.track.title}"
             }
             .pointerInput(music) {
                 detectTurning(onHold = { isHeld = it }) { angle ->
@@ -113,13 +114,22 @@ private fun Hub(music: MusicState, modifier: Modifier) {
             fold.animateTo(1f, Motion.settle())
         }
     }
-    FoldedPaper(Figures.Pinwheel, modifier.graphicsLayer { rotationZ = angle() }, progress = { fold.value.coerceIn(0f, 1f) })
+    FoldedPaper(
+        Figures.Pinwheel,
+        modifier.graphicsLayer { rotationZ = angle() },
+        progress = { fold.value.coerceIn(0f, 1f) })
 }
 
 /** The same place on the wheel as [target], counted in whichever direction is shorter from [from]. */
 private fun nearest(from: Float, target: Float): Float = target + (from - target).roundToInt()
 
-private fun DrawScope.drawRosette(path: Path, sheet: SheetColors, tracks: Int, turn: Float, played: Float) {
+private fun DrawScope.drawRosette(
+    path: Path,
+    sheet: SheetColors,
+    tracks: Int,
+    turn: Float,
+    played: Float
+) {
     val radius = size.minDimension / 2
     val pleats = tracks * PLEATS_PER_TRACK
     val step = FULL_TURN / pleats
@@ -143,7 +153,14 @@ private fun DrawScope.drawRosette(path: Path, sheet: SheetColors, tracks: Int, t
         }
         // Neighbouring pleats lean opposite ways, so the light falls on one and past the other.
         val facing = cos(angle + (if (isShort) 1 else -1) * FULL_TURN / 4 - LIGHT)
-        drawPath(path, if (facing > 0) lerp(base, sheet.onGround, facing * 0.2f) else lerp(base, sheet.shadow, -facing * 0.24f))
+        drawPath(
+            path,
+            if (facing > 0) lerp(base, sheet.onGround, facing * 0.2f) else lerp(
+                base,
+                sheet.shadow,
+                -facing * 0.24f
+            )
+        )
     }
 }
 

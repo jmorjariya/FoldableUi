@@ -63,10 +63,24 @@ private const val GLIDE_FRICTION = 2.4f
 internal fun MapPicture(atlas: AtlasState, modifier: Modifier = Modifier) {
     val insets = LocalPage.current
     val density = LocalDensity.current
-    Box(modifier.clipToBounds().onSizeChanged { atlas.port = density.viewport(it.toSize(), insets) }) {
-        MapSheet(atlas, Modifier.fillMaxSize().moving(atlas).semantics { contentDescription = "Map of Kyoto" })
+    Box(
+        modifier
+            .clipToBounds()
+            .onSizeChanged { atlas.port = density.viewport(it.toSize(), insets) }) {
+        MapSheet(
+            atlas,
+            Modifier
+                .fillMaxSize()
+                .moving(atlas)
+                .semantics { contentDescription = "Map of Kyoto" })
         Pieces(atlas)
-        MapButtons(atlas, Modifier.align(Alignment.BottomEnd).padding(end = insets.end + 12.dp, bottom = 12.dp).unfoldIn(4))
+        MapButtons(
+            atlas,
+            Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = insets.end + 12.dp, bottom = 12.dp)
+                .unfoldIn(4)
+        )
     }
 }
 
@@ -87,7 +101,8 @@ private fun MapSheet(atlas: AtlasState, modifier: Modifier) {
     val map = remember { PrintedMap() }
     val style = Orime.type.small
     val measurer = rememberTextMeasurer()
-    val names = remember(measurer, style) { mapNames.map { it to measurer.measure(it.text, style) } }
+    val names =
+        remember(measurer, style) { mapNames.map { it to measurer.measure(it.text, style) } }
     val entrance = LocalEntrance.current
     val statusBar = LocalPage.current.top
     Canvas(modifier) {
@@ -143,5 +158,12 @@ private fun MapButtons(atlas: AtlasState, modifier: Modifier) {
 @Composable
 private fun MapButton(icon: Int, label: String, onClick: () -> Unit) {
     val sheet = Orime.sheet
-    PaperIconButton(icon, label, onClick, Modifier.paperShadow(ControlShape), container = if (sheet.isDark) sheet.line else sheet.raised, tint = sheet.onGround)
+    PaperIconButton(
+        icon,
+        label,
+        onClick,
+        Modifier.paperShadow(ControlShape),
+        container = if (sheet.isDark) sheet.line else sheet.raised,
+        tint = sheet.onGround
+    )
 }

@@ -66,7 +66,14 @@ fun FoldPages(
             modifier = modifier.fillMaxSize(),
         ) { slots, constraints ->
             val bounds = pageBounds(fold.spread, share, constraints.maxWidth, constraints.maxHeight)
-            val pages = slots.zip(bounds) { slot, box -> slot.measure(Constraints.fixed(box.width, box.height)) }
+            val pages = slots.zip(bounds) { slot, box ->
+                slot.measure(
+                    Constraints.fixed(
+                        box.width,
+                        box.height
+                    )
+                )
+            }
             layout(constraints.maxWidth, constraints.maxHeight) {
                 pages.zip(bounds) { page, box -> page.place(box.topLeft) }
             }
@@ -74,7 +81,12 @@ fun FoldPages(
     }
 }
 
-private fun Density.pageBounds(spread: Spread, share: Float, width: Int, height: Int): List<IntRect> = when (spread) {
+private fun Density.pageBounds(
+    spread: Spread,
+    share: Float,
+    width: Int,
+    height: Int
+): List<IntRect> = when (spread) {
     is Spread.Facing -> {
         val crease = spread.first.roundToPx().coerceIn(0, width)
         val rest = (crease + spread.gutter.roundToPx()).coerceAtMost(width)
@@ -126,7 +138,11 @@ fun WideColumns(first: @Composable () -> Unit, second: @Composable () -> Unit) {
 
 /** Padding that keeps content off the system bars, the dock and the crease. */
 @Composable
-fun Modifier.pagePadding(horizontal: Dp = PageMargin, vertical: Dp = PageMargin, top: Dp = vertical): Modifier {
+fun Modifier.pagePadding(
+    horizontal: Dp = PageMargin,
+    vertical: Dp = PageMargin,
+    top: Dp = vertical
+): Modifier {
     val insets = LocalPage.current
     return padding(
         start = insets.start + horizontal,
@@ -162,11 +178,31 @@ fun Modifier.fadeUnderBars(
         val top = insets.top.toPx() + fade
         val bottom = insets.bottom.toPx() + fade
         val clear = ground.copy(alpha = 0f)
-        val fromTop = Brush.verticalGradient(0f to ground, (top - fade) / top to ground, 1f to clear, endY = top)
-        drawRect(fromTop, size = Size(size.width, top), alpha = (hiddenAbove() / fade).coerceIn(0f, 1f))
+        val fromTop = Brush.verticalGradient(
+            0f to ground,
+            (top - fade) / top to ground,
+            1f to clear,
+            endY = top
+        )
+        drawRect(
+            fromTop,
+            size = Size(size.width, top),
+            alpha = (hiddenAbove() / fade).coerceIn(0f, 1f)
+        )
         val start = size.height - bottom
-        val toBottom = Brush.verticalGradient(0f to clear, fade / bottom to ground, 1f to ground, startY = start, endY = size.height)
-        drawRect(toBottom, Offset(0f, start), Size(size.width, bottom), alpha = (hiddenBelow() / fade).coerceIn(0f, 1f))
+        val toBottom = Brush.verticalGradient(
+            0f to clear,
+            fade / bottom to ground,
+            1f to ground,
+            startY = start,
+            endY = size.height
+        )
+        drawRect(
+            toBottom,
+            Offset(0f, start),
+            Size(size.width, bottom),
+            alpha = (hiddenBelow() / fade).coerceIn(0f, 1f)
+        )
     }
 }
 
@@ -179,9 +215,15 @@ fun Page(
     above: Dp = PageMargin,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val fade = Modifier.fadeUnderBars({ scroll.value.toFloat() }, { (scroll.maxValue - scroll.value).toFloat() })
+    val fade = Modifier.fadeUnderBars(
+        { scroll.value.toFloat() },
+        { (scroll.maxValue - scroll.value).toFloat() })
     Column(
-        modifier = modifier.fillMaxSize().then(fade).verticalScroll(scroll).pagePadding(top = above),
+        modifier = modifier
+            .fillMaxSize()
+            .then(fade)
+            .verticalScroll(scroll)
+            .pagePadding(top = above),
         verticalArrangement = Arrangement.spacedBy(spacing),
         content = content,
     )
@@ -202,7 +244,9 @@ fun LazyPage(
     )
     LazyVerticalGrid(
         columns = GridCells.Fixed(if (hasWidePages) 2 else 1),
-        modifier = modifier.fillMaxSize().then(fade),
+        modifier = modifier
+            .fillMaxSize()
+            .then(fade),
         state = scroll,
         contentPadding = PaddingValues(
             start = insets.start + PageMargin,

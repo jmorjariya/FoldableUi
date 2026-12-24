@@ -78,13 +78,24 @@ fun AtlasScreen(atlas: AtlasState) {
 private fun Sailing(atlas: AtlasState) {
     LaunchedEffect(atlas.chosen) {
         val legs = abs(atlas.chosen - atlas.boat)
-        val millis = (LEG_MILLIS + (legs - 1f).coerceAtLeast(0f) * FURTHER_LEG_MILLIS).toInt().coerceAtMost(LONGEST_MILLIS)
+        val millis = (LEG_MILLIS + (legs - 1f).coerceAtLeast(0f) * FURTHER_LEG_MILLIS).toInt()
+            .coerceAtMost(LONGEST_MILLIS)
         val wait = if (atlas.hasSailed) 0 else OPENING_MILLIS
         atlas.hasSailed = true
-        if (legs > 0f) animate(atlas.boat, atlas.chosen.toFloat(), 0f, tween(millis, wait, EaseInOutCubic)) { value, _ -> atlas.boat = value }
+        if (legs > 0f) animate(
+            atlas.boat,
+            atlas.chosen.toFloat(),
+            0f,
+            tween(millis, wait, EaseInOutCubic)
+        ) { value, _ -> atlas.boat = value }
     }
     LaunchedEffect(atlas.turns) {
-        if (atlas.arrival < 1f) animate(atlas.arrival, 1f, 0f, Motion.glide()) { value, _ -> atlas.arrival = value }
+        if (atlas.arrival < 1f) animate(
+            atlas.arrival,
+            1f,
+            0f,
+            Motion.glide()
+        ) { value, _ -> atlas.arrival = value }
     }
     LaunchedEffect(atlas.isTouring) {
         if (!atlas.isTouring) return@LaunchedEffect
@@ -118,12 +129,21 @@ private fun TimetablePage(atlas: AtlasState) {
         val insets = LocalPage.current
         Column {
             CompositionLocalProvider(LocalPage provides insets.copy(bottom = 0.dp)) {
-                Column(Modifier.pagePadding(vertical = 0.dp).padding(top = PageMargin), Arrangement.spacedBy(10.dp)) {
+                Column(
+                    Modifier
+                        .pagePadding(vertical = 0.dp)
+                        .padding(top = PageMargin),
+                    Arrangement.spacedBy(10.dp)
+                ) {
                     Heading(atlas)
                     if (!isPageFullWidth) Note(atlas)
                 }
             }
-            CompositionLocalProvider(LocalPage provides insets.copy(top = 0.dp)) { ScrollingTimetable(atlas) }
+            CompositionLocalProvider(LocalPage provides insets.copy(top = 0.dp)) {
+                ScrollingTimetable(
+                    atlas
+                )
+            }
         }
     }
 }
@@ -137,13 +157,30 @@ private fun ScrollingTimetable(atlas: AtlasState) {
 /** What the plan says about the chosen stop, where there is room for it. */
 @Composable
 private fun Note(atlas: AtlasState) {
-    val notes = atlas.route.stops.map { it.event?.note ?: "The house is quiet, and the first train leaves soon." }
-    Box(Modifier.fillMaxWidth().unfoldIn(2)) { ChangingLine(notes, atlas.chosen, Orime.type.body, Orime.sheet.onGround) }
+    val notes = atlas.route.stops.map {
+        it.event?.note ?: "The house is quiet, and the first train leaves soon."
+    }
+    Box(Modifier
+        .fillMaxWidth()
+        .unfoldIn(2)) {
+        ChangingLine(
+            notes,
+            atlas.chosen,
+            Orime.type.body,
+            Orime.sheet.onGround
+        )
+    }
 }
 
 /** One of several [texts], in the space that the longest of them needs. */
 @Composable
-private fun ChangingLine(texts: List<String>, shown: Int, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+private fun ChangingLine(
+    texts: List<String>,
+    shown: Int,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
     RoomFor(texts, style) {
         Replacing(texts[shown]) { Text(it, modifier, color = color, style = style) }
     }
@@ -153,10 +190,26 @@ private fun ChangingLine(texts: List<String>, shown: Int, style: TextStyle, colo
 @Composable
 private fun Heading(atlas: AtlasState, modifier: Modifier = Modifier) {
     val stops = atlas.route.stops.indices
-    Row(modifier.fillMaxWidth().unfoldIn(1), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .unfoldIn(1),
+        Arrangement.spacedBy(12.dp),
+        Alignment.CenterVertically
+    ) {
         Column(Modifier.weight(1f)) {
-            ChangingLine(stops.map(atlas::headline), atlas.chosen, Orime.type.title, Orime.sheet.onGround, Modifier.semantics { heading() })
-            ChangingLine(stops.map(atlas::detail), atlas.chosen, Orime.type.label, Orime.sheet.onGroundSoft)
+            ChangingLine(
+                stops.map(atlas::headline),
+                atlas.chosen,
+                Orime.type.title,
+                Orime.sheet.onGround,
+                Modifier.semantics { heading() })
+            ChangingLine(
+                stops.map(atlas::detail),
+                atlas.chosen,
+                Orime.type.label,
+                Orime.sheet.onGroundSoft
+            )
         }
         PaperIconToggle(
             checked = atlas.isTouring,

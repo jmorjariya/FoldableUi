@@ -53,7 +53,12 @@ fun MusicScreen(music: MusicState) {
         )
 
         is Spread.Stacked -> FoldPages(
-            first = { if (hasWidePages) WideAlbumPage(music) else AlbumPage(music, hasTitle = false) },
+            first = {
+                if (hasWidePages) WideAlbumPage(music) else AlbumPage(
+                    music,
+                    hasTitle = false
+                )
+            },
             second = { if (hasWidePages) WidePlayerPage(music) else PlayerPage(music) },
         )
     }
@@ -69,12 +74,23 @@ private fun WidePlayerPage(music: MusicState) =
 
 @Composable
 private fun AlbumPage(music: MusicState, hasTitle: Boolean) {
-    Column(Modifier.fillMaxSize().pagePadding()) {
+    Column(Modifier
+        .fillMaxSize()
+        .pagePadding()) {
         if (hasTitle) AlbumTitle()
-        Box(Modifier.weight(1f).fillMaxWidth().padding(top = if (hasTitle) PointerRoom else 0.dp), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(top = if (hasTitle) PointerRoom else 0.dp),
+            contentAlignment = Alignment.Center
+        ) {
             AlbumWheel(
                 music,
-                Modifier.sizeIn(maxWidth = LargestWheel, maxHeight = LargestWheel).aspectRatio(1f).unfoldIn(1),
+                Modifier
+                    .sizeIn(maxWidth = LargestWheel, maxHeight = LargestWheel)
+                    .aspectRatio(1f)
+                    .unfoldIn(1),
             )
         }
     }
@@ -82,7 +98,12 @@ private fun AlbumPage(music: MusicState, hasTitle: Boolean) {
 
 @Composable
 private fun TitlePage() =
-    Box(Modifier.fillMaxSize().pagePadding(), contentAlignment = Alignment.CenterStart) { AlbumTitle() }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .pagePadding(),
+        contentAlignment = Alignment.CenterStart
+    ) { AlbumTitle() }
 
 @Composable
 private fun AlbumTitle() = PageTitle(ALBUM, "$BAND, 30 minutes", Modifier.unfoldIn(0))

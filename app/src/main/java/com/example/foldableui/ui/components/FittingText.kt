@@ -47,7 +47,10 @@ fun FittingText(
 @Immutable
 private data class WholeWords(private val largest: TextUnit) : TextAutoSize {
 
-    override fun TextAutoSizeLayoutScope.getFontSize(constraints: Constraints, text: AnnotatedString): TextUnit {
+    override fun TextAutoSizeLayoutScope.getFontSize(
+        constraints: Constraints,
+        text: AnnotatedString
+    ): TextUnit {
         fun fits(size: TextUnit) = performLayout(constraints, text, size).fitsInto(constraints)
         if (fits(largest)) return largest
         var fitting = SmallestLetters.toPx()
@@ -62,9 +65,9 @@ private data class WholeWords(private val largest: TextUnit) : TextAutoSize {
 
 private fun TextLayoutResult.fitsInto(constraints: Constraints): Boolean =
     !multiParagraph.didExceedMaxLines &&
-        multiParagraph.height <= constraints.maxHeight &&
-        (0 until lineCount).all { getLineRight(it) - getLineLeft(it) <= constraints.maxWidth } &&
-        (0 until lineCount - 1).none { layoutInput.text.isInsideWord(getLineEnd(it)) }
+            multiParagraph.height <= constraints.maxHeight &&
+            (0 until lineCount).all { getLineRight(it) - getLineLeft(it) <= constraints.maxWidth } &&
+            (0 until lineCount - 1).none { layoutInput.text.isInsideWord(getLineEnd(it)) }
 
 /** Times and amounts are words as well: a line may only end at a space or after a hyphen. */
 private fun AnnotatedString.isInsideWord(at: Int): Boolean =

@@ -39,7 +39,12 @@ private val TabInset = 4.dp
 
 /** Tabs of equal width. One slip of paper slides behind whichever is open. */
 @Composable
-fun FoldTabs(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun FoldTabs(
+    options: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val sheet = Orime.sheet
     val position = animateFloatAsState(selected.toFloat(), Motion.settle(), label = "tab")
     Row(
@@ -51,12 +56,21 @@ fun FoldTabs(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modi
             .selectableGroup()
             .drawBehind {
                 val slip = Size(size.width / options.size, size.height)
-                drawRoundRect(sheet.front, Offset(slip.width * position.value, 0f), slip, CornerRadius(12.dp.toPx()))
+                drawRoundRect(
+                    sheet.front,
+                    Offset(slip.width * position.value, 0f),
+                    slip,
+                    CornerRadius(12.dp.toPx())
+                )
             },
     ) {
         options.forEachIndexed { index, option ->
             val isOpen = index == selected
-            val color by animateColorAsState(if (isOpen) sheet.onFront else sheet.onGround, Motion.settle(), label = "ink")
+            val color by animateColorAsState(
+                if (isOpen) sheet.onFront else sheet.onGround,
+                Motion.settle(),
+                label = "ink"
+            )
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -66,7 +80,13 @@ fun FoldTabs(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modi
                     .padding(horizontal = 8.dp, vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                FittingText(option, Orime.type.label, color = color, textAlign = TextAlign.Center, maxLines = 1)
+                FittingText(
+                    option,
+                    Orime.type.label,
+                    color = color,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1
+                )
             }
         }
     }
@@ -76,8 +96,16 @@ fun FoldTabs(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modi
 @Composable
 fun PaperChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val sheet = Orime.sheet
-    val container by animateColorAsState(if (selected) sheet.front else sheet.raised, Motion.settle(), label = "chip")
-    val ink by animateColorAsState(if (selected) sheet.onFront else sheet.onGround, Motion.settle(), label = "ink")
+    val container by animateColorAsState(
+        if (selected) sheet.front else sheet.raised,
+        Motion.settle(),
+        label = "chip"
+    )
+    val ink by animateColorAsState(
+        if (selected) sheet.onFront else sheet.onGround,
+        Motion.settle(),
+        label = "ink"
+    )
     val ear = animateDpAsState(if (selected) 13.dp else 0.dp, Motion.crisp(), label = "ear")
     Box(
         modifier = modifier
@@ -104,8 +132,18 @@ private fun Modifier.chipPaper(color: () -> Color, ear: State<Dp>, earColor: Col
 
 /** A row of chips with the spacing they share everywhere. */
 @Composable
-fun ChipRow(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun ChipRow(
+    options: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Row(modifier.selectableGroup(), Arrangement.spacedBy(8.dp)) {
-        options.forEachIndexed { index, option -> PaperChip(option, index == selected, { onSelect(index) }) }
+        options.forEachIndexed { index, option ->
+            PaperChip(
+                option,
+                index == selected,
+                { onSelect(index) })
+        }
     }
 }

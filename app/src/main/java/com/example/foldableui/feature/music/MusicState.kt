@@ -15,7 +15,10 @@ private const val JUST_BEGUN = 3f
 
 /** What is playing, how far it has got, and what comes after it. */
 @Stable
-class MusicState(val tracks: List<Track> = eightFolds, private val random: Random = Random.Default) {
+class MusicState(
+    val tracks: List<Track> = eightFolds,
+    private val random: Random = Random.Default
+) {
 
     var index by mutableIntStateOf(tracks.lastIndex)
         private set
@@ -50,7 +53,8 @@ class MusicState(val tracks: List<Track> = eightFolds, private val random: Rando
 
     fun next() = start(neighbour(1))
 
-    fun previous() = start(if (position > JUST_BEGUN || index == order.first()) index else neighbour(-1))
+    fun previous() =
+        start(if (position > JUST_BEGUN || index == order.first()) index else neighbour(-1))
 
     fun seek(share: Float) {
         position = (share * track.seconds).coerceIn(0f, track.seconds - 1f)
@@ -84,7 +88,8 @@ class MusicState(val tracks: List<Track> = eightFolds, private val random: Rando
         if (hasShuffledOrder) order = dealtAfter(index)
     }
 
-    private fun dealtAfter(index: Int): List<Int> = listOf(index) + (tracks.indices - index).shuffled(random)
+    private fun dealtAfter(index: Int): List<Int> =
+        listOf(index) + (tracks.indices - index).shuffled(random)
 
     private fun finish() {
         if (repeat == Repeat.Track) return start(index)

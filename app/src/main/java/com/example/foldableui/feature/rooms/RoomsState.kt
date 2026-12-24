@@ -28,10 +28,19 @@ data class RoomSettings(val lamp: Lamp, val heater: Heater? = null)
 
 private val leftThisMorning = mapOf(
     Room.Garden to RoomSettings(Lamp(isOn = false, brightness = 0.5f)),
-    Room.Bath to RoomSettings(Lamp(isOn = false, brightness = 0.7f), Heater(isOn = false, degrees = 24)),
-    Room.Tatami to RoomSettings(Lamp(isOn = true, brightness = 0.85f), Heater(isOn = true, degrees = 21)),
+    Room.Bath to RoomSettings(
+        Lamp(isOn = false, brightness = 0.7f),
+        Heater(isOn = false, degrees = 24)
+    ),
+    Room.Tatami to RoomSettings(
+        Lamp(isOn = true, brightness = 0.85f),
+        Heater(isOn = true, degrees = 21)
+    ),
     Room.Kitchen to RoomSettings(Lamp(isOn = true, brightness = 0.6f)),
-    Room.Front to RoomSettings(Lamp(isOn = false, brightness = 0.6f), Heater(isOn = false, degrees = 19)),
+    Room.Front to RoomSettings(
+        Lamp(isOn = false, brightness = 0.6f),
+        Heater(isOn = false, degrees = 19)
+    ),
     Room.Entry to RoomSettings(Lamp(isOn = true, brightness = 0.45f)),
 )
 
@@ -63,21 +72,30 @@ class RoomsState {
     val warmth: String
         get() {
             val warm = settings.entries.filter { it.value.heater?.isOn == true }
-            val (room, setting) = warm.find { it.key == Room.Tatami } ?: warm.firstOrNull() ?: return "and no heater on"
+            val (room, setting) = warm.find { it.key == Room.Tatami } ?: warm.firstOrNull()
+            ?: return "and no heater on"
             return "and ${setting.heater?.degrees}° in the ${room.label.lowercase()}"
         }
 
-    fun switchLamp(room: Room, isOn: Boolean) = change(room) { it.copy(lamp = it.lamp.copy(isOn = isOn)) }
+    fun switchLamp(room: Room, isOn: Boolean) =
+        change(room) { it.copy(lamp = it.lamp.copy(isOn = isOn)) }
 
     /** Dimmed to nothing, a lamp goes off. Called again and again while a finger slides, and [keepBrightness] once it lets go. */
     fun dim(room: Room, brightness: Float) = change(room) {
         val isOn = brightness > 0f
-        it.copy(lamp = it.lamp.copy(isOn = isOn, brightness = if (isOn) brightness else it.lamp.usual))
+        it.copy(
+            lamp = it.lamp.copy(
+                isOn = isOn,
+                brightness = if (isOn) brightness else it.lamp.usual
+            )
+        )
     }
 
-    fun keepBrightness(room: Room) = change(room) { it.copy(lamp = it.lamp.copy(usual = it.lamp.brightness)) }
+    fun keepBrightness(room: Room) =
+        change(room) { it.copy(lamp = it.lamp.copy(usual = it.lamp.brightness)) }
 
-    fun switchHeater(room: Room, isOn: Boolean) = change(room) { it.copy(heater = it.heater?.copy(isOn = isOn)) }
+    fun switchHeater(room: Room, isOn: Boolean) =
+        change(room) { it.copy(heater = it.heater?.copy(isOn = isOn)) }
 
     fun heat(room: Room, degrees: Int) = change(room) {
         it.copy(heater = it.heater?.copy(isOn = true, degrees = degrees.coerceIn(HEAT)))

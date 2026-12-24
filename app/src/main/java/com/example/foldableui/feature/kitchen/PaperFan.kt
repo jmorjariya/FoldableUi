@@ -67,7 +67,10 @@ private fun rememberSwing(isTimeUp: Boolean): Animatable<Float, AnimationVector1
     val angle = remember { Animatable(0f) }
     LaunchedEffect(isTimeUp) {
         val swing = spring<Float>(dampingRatio = 0.14f, stiffness = 420f)
-        if (isTimeUp) angle.animateTo(0f, swing, initialVelocity = SWING) else angle.animateTo(0f, Motion.settle())
+        if (isTimeUp) angle.animateTo(0f, swing, initialVelocity = SWING) else angle.animateTo(
+            0f,
+            Motion.settle()
+        )
     }
     return angle
 }
@@ -103,8 +106,15 @@ private class FanDrawing(
     fun draw() {
         repeat(PLEATS) { index ->
             fun shaded(color: Color) =
-                if (index % 2 == 0) lerp(color, Color.White, steepness * 0.4f) else lerp(color, sheet.onFront, steepness)
-            strip(index, shaded(sheet.front)) { edge -> PAPER_START to if (edge % 2 == 0) 1f else 0.972f }
+                if (index % 2 == 0) lerp(color, Color.White, steepness * 0.4f) else lerp(
+                    color,
+                    sheet.onFront,
+                    steepness
+                )
+            strip(
+                index,
+                shaded(sheet.front)
+            ) { edge -> PAPER_START to if (edge % 2 == 0) 1f else 0.972f }
             strip(index, shaded(sheet.ground)) { edge -> discAt(edge) }
         }
         (0..PLEATS step 2).forEach { stick(it, reach = PAPER_START, width = 1.6f) }
@@ -118,7 +128,12 @@ private class FanDrawing(
         val (nearRight, farRight) = between(index + 1)
         if (farLeft == nearLeft && farRight == nearRight) return
         path.rewind()
-        listOf(at(index, nearLeft), at(index, farLeft), at(index + 1, farRight), at(index + 1, nearRight)).forEachIndexed { corner, point ->
+        listOf(
+            at(index, nearLeft),
+            at(index, farLeft),
+            at(index + 1, farRight),
+            at(index + 1, nearRight)
+        ).forEachIndexed { corner, point ->
             if (corner == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
         }
         path.close()
@@ -135,10 +150,19 @@ private class FanDrawing(
     }
 
     private fun stick(edge: Int, reach: Float, width: Float) =
-        scope.drawLine(sheet.onFront, pivot, at(edge, reach), width * scope.density, StrokeCap.Round)
+        scope.drawLine(
+            sheet.onFront,
+            pivot,
+            at(edge, reach),
+            width * scope.density,
+            StrokeCap.Round
+        )
 
     private fun at(edge: Int, distance: Float): Offset {
         val angle = (edge / PLEATS.toFloat() - 0.5f) * span
-        return Offset(pivot.x + sin(angle) * distance * radius, pivot.y - cos(angle) * distance * radius)
+        return Offset(
+            pivot.x + sin(angle) * distance * radius,
+            pivot.y - cos(angle) * distance * radius
+        )
     }
 }

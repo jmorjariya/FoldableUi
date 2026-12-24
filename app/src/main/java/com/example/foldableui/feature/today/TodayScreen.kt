@@ -75,7 +75,10 @@ fun TodayScreen(
 }
 
 @Composable
-private fun PlanPage(next: @Composable ColumnScope.() -> Unit, day: @Composable ColumnScope.() -> Unit) {
+private fun PlanPage(
+    next: @Composable ColumnScope.() -> Unit,
+    day: @Composable ColumnScope.() -> Unit
+) {
     if (hasWidePages) {
         WideColumns(first = { Page(content = next) }, second = { Page(content = day) })
     } else {
@@ -90,9 +93,18 @@ private fun PlanPage(next: @Composable ColumnScope.() -> Unit, day: @Composable 
 private fun Header(isDark: Boolean, onDark: (Boolean) -> Unit) {
     val weekday = Day.date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.UK)
     val month = Day.date.month.getDisplayName(TextStyle.FULL, Locale.UK)
-    Row(Modifier.fillMaxWidth().unfoldIn(0), verticalAlignment = Alignment.Top) {
+    Row(Modifier
+        .fillMaxWidth()
+        .unfoldIn(0), verticalAlignment = Alignment.Top) {
         PageTitle(weekday, "${Day.date.dayOfMonth} $month, Kyoto", Modifier.weight(1f))
-        PaperIconToggle(isDark, onDark, R.drawable.ic_light_mode, R.drawable.ic_dark_mode, "Dark paper", checkedTint = Orime.sheet.onGround)
+        PaperIconToggle(
+            isDark,
+            onDark,
+            R.drawable.ic_light_mode,
+            R.drawable.ic_dark_mode,
+            "Dark paper",
+            checkedTint = Orime.sheet.onGround
+        )
     }
 }
 
@@ -102,11 +114,17 @@ private fun NextEvent(event: Event, onOpen: (Destination) -> Unit) {
     OpenableCard(
         onClick = { onOpen(Destination.Calendar) },
         onClickLabel = "Open the calendar",
-        modifier = Modifier.fillMaxWidth().unfoldIn(1),
+        modifier = Modifier
+            .fillMaxWidth()
+            .unfoldIn(1),
         contentColor = sheet.onFront,
         background = Modifier.creased(sheet.front, Creases.Fan),
     ) {
-        Text(waitingTime(event.minutesFrom(Day.now)), Modifier.padding(end = 24.dp), style = Orime.type.label)
+        Text(
+            waitingTime(event.minutesFrom(Day.now)),
+            Modifier.padding(end = 24.dp),
+            style = Orime.type.label
+        )
         FittingText(event.title, Orime.type.display, Modifier.padding(top = 4.dp))
         Row(verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
@@ -118,7 +136,9 @@ private fun NextEvent(event: Event, onOpen: (Destination) -> Unit) {
         PaperButton(
             text = "Show the way",
             onClick = { onOpen(Destination.Atlas) },
-            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp),
             icon = R.drawable.ic_directions_walk,
             tone = ButtonTone.Back,
         )

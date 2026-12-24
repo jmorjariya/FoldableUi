@@ -65,7 +65,12 @@ private val SeamFade = 72.dp
 
 /** One letter: who it is from on the flap of its envelope, what it says, and room to write back. */
 @Composable
-internal fun LetterPage(letter: Letter, mail: MailState, onSend: () -> Unit, onReplyPlaced: (Offset) -> Unit) {
+internal fun LetterPage(
+    letter: Letter,
+    mail: MailState,
+    onSend: () -> Unit,
+    onReplyPlaced: (Offset) -> Unit
+) {
     val isAlone = LocalFold.current.spread is Spread.Single
     PagePanel(background = Modifier.background(Orime.sheet.ground)) {
         Column(Modifier.fillMaxSize()) {
@@ -82,9 +87,17 @@ internal fun LetterPage(letter: Letter, mail: MailState, onSend: () -> Unit, onR
 }
 
 @Composable
-private fun WideLetter(letter: Letter, mail: MailState, onSend: () -> Unit, onReplyPlaced: (Offset) -> Unit, modifier: Modifier) {
+private fun WideLetter(
+    letter: Letter,
+    mail: MailState,
+    onSend: () -> Unit,
+    onReplyPlaced: (Offset) -> Unit,
+    modifier: Modifier
+) {
     Row(modifier) {
-        Envelope(letter, Modifier.weight(1f).fillMaxHeight())
+        Envelope(letter, Modifier
+            .weight(1f)
+            .fillMaxHeight())
         LetterAndReply(letter, mail, onSend, onReplyPlaced, Modifier.weight(1f)) {}
     }
 }
@@ -93,7 +106,10 @@ private fun WideLetter(letter: Letter, mail: MailState, onSend: () -> Unit, onRe
 @Composable
 private fun Envelope(letter: Letter, modifier: Modifier) {
     Box(modifier.envelopePaper()) {
-        Portrait(letter.from, Modifier.align(Alignment.BottomEnd).padding(PageMargin).size(150.dp))
+        Portrait(letter.from, Modifier
+            .align(Alignment.BottomEnd)
+            .padding(PageMargin)
+            .size(150.dp))
         Sender(letter, Modifier.padding(PageMargin))
     }
 }
@@ -153,12 +169,22 @@ private fun LetterAndReply(
     // On a tabletop the keyboard has the lower half to itself, so the letter above it stays as it is.
     val isAboveKeyboard = LocalFold.current.spread is Spread.Stacked
     Column(if (isAboveKeyboard) modifier else modifier.keepClearOfKeyboard()) {
-        val fade = Modifier.fadeUnderBars({ 0f }, { (scroll.maxValue - scroll.value).toFloat() }, PageInsets())
-        Column(Modifier.weight(1f).then(fade).verticalScroll(scroll)) {
+        val fade = Modifier.fadeUnderBars(
+            { 0f },
+            { (scroll.maxValue - scroll.value).toFloat() },
+            PageInsets()
+        )
+        Column(Modifier
+            .weight(1f)
+            .then(fade)
+            .verticalScroll(scroll)) {
             header()
             Body(letter)
         }
-        ReplyBox(mail.replyTo(letter.id), onSend, Modifier.onGloballyPositioned { onReplyPlaced(it.boundsInRoot().center) })
+        ReplyBox(
+            mail.replyTo(letter.id),
+            onSend,
+            Modifier.onGloballyPositioned { onReplyPlaced(it.boundsInRoot().center) })
     }
 }
 
@@ -190,7 +216,12 @@ private fun YourReply(text: String) {
     val sheet = Orime.sheet
     CompositionLocalProvider(LocalContentColor provides sheet.onBack) {
         Column(
-            Modifier.fillMaxWidth().padding(top = 8.dp).clip(ControlShape).creased(sheet.back, Creases.Slant).padding(16.dp),
+            Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp)
+                .clip(ControlShape)
+                .creased(sheet.back, Creases.Slant)
+                .padding(16.dp),
             Arrangement.spacedBy(4.dp),
         ) {
             Text("You wrote back at ${Day.now.clock()}", style = Orime.type.label)
@@ -210,13 +241,22 @@ private fun Modifier.envelopeFlap(): Modifier =
 private fun Modifier.envelopePaper(): Modifier {
     val front = Orime.sheet.front
     return creased(front, Creases.Slant).drawBehind {
-        drawRect(Brush.verticalGradient(listOf(front, front.copy(alpha = 0f)), endY = SeamFade.toPx()))
+        drawRect(
+            Brush.verticalGradient(
+                listOf(front, front.copy(alpha = 0f)),
+                endY = SeamFade.toPx()
+            )
+        )
     }
 }
 
 /** The opened flap of an envelope: straight sides that run down to a point in the middle. */
 private class FlapShape(private val depth: Dp) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density
+    ): Outline {
         val shoulder = size.height - with(density) { depth.toPx() }
         return Outline.Generic(
             Path().apply {

@@ -36,22 +36,23 @@ private const val COVERED_SHADE = 0.4f
  * start facing each other and swing flat towards the viewer while the shade between them lifts.
  * The [shade] is the paper's own dark ink, because grey shadows make coloured paper look dirty.
  */
-fun Modifier.openFromCrease(crease: Crease, shade: Color, open: () -> Float): Modifier = drawWithCache {
-    val page = obtainGraphicsLayer()
-    val halves = List(2) { obtainGraphicsLayer() }
-    onDrawWithContent {
-        val progress = open()
-        if (progress >= 1f) {
-            drawContent()
-        } else if (progress > 0f) {
-            page.record { this@onDrawWithContent.drawContent() }
-            crease.split(size).forEachIndexed { index, half ->
-                val side = Half(half, crease.isVertical, isFirst = index == 0)
-                drawHalf(halves[index], page, side, shade, closed = 1f - progress)
+fun Modifier.openFromCrease(crease: Crease, shade: Color, open: () -> Float): Modifier =
+    drawWithCache {
+        val page = obtainGraphicsLayer()
+        val halves = List(2) { obtainGraphicsLayer() }
+        onDrawWithContent {
+            val progress = open()
+            if (progress >= 1f) {
+                drawContent()
+            } else if (progress > 0f) {
+                page.record { this@onDrawWithContent.drawContent() }
+                crease.split(size).forEachIndexed { index, half ->
+                    val side = Half(half, crease.isVertical, isFirst = index == 0)
+                    drawHalf(halves[index], page, side, shade, closed = 1f - progress)
+                }
             }
         }
     }
-}
 
 /** Falls into shadow while another sheet lies [cover] of the way over it. */
 fun Modifier.coveredBy(shade: Color, cover: () -> Float): Modifier = drawWithContent {
@@ -71,7 +72,13 @@ private fun Crease.split(size: Size): List<Rect> = if (isVertical) {
     listOf(Rect(0f, 0f, size.width, y), Rect(0f, y, size.width, size.height))
 }
 
-private fun DrawScope.drawHalf(layer: GraphicsLayer, page: GraphicsLayer, half: Half, shade: Color, closed: Float) {
+private fun DrawScope.drawHalf(
+    layer: GraphicsLayer,
+    page: GraphicsLayer,
+    half: Half,
+    shade: Color,
+    closed: Float
+) {
     val bounds = half.bounds
     layer.record(IntSize(ceil(bounds.width).toInt(), ceil(bounds.height).toInt())) {
         translate(-bounds.left, -bounds.top) { drawLayer(page) }
@@ -95,9 +102,11 @@ private fun DrawScope.drawHalf(layer: GraphicsLayer, page: GraphicsLayer, half: 
 /** Darkest in the valley of the fold, and darker overall on the half that faces away from the light. */
 private fun DrawScope.drawShade(half: Half, shade: Color, closed: Float) {
     val overall = if (half.isFirst) LIT_SHADE else FAR_SHADE
-    val towardsCrease = listOf(shade.copy(alpha = overall * closed), shade.copy(alpha = VALLEY_SHADE * closed))
+    val towardsCrease =
+        listOf(shade.copy(alpha = overall * closed), shade.copy(alpha = VALLEY_SHADE * closed))
     val colors = if (half.isFirst) towardsCrease else towardsCrease.reversed()
-    val brush = if (half.isVertical) Brush.horizontalGradient(colors) else Brush.verticalGradient(colors)
+    val brush =
+        if (half.isVertical) Brush.horizontalGradient(colors) else Brush.verticalGradient(colors)
     // Only where there is paper, so a card with rounded corners does not get a square shadow.
     drawRect(brush, blendMode = BlendMode.SrcAtop)
 }

@@ -18,7 +18,12 @@ import androidx.compose.ui.graphics.Color
  * underneath is only there while it can be seen, so it has to keep its state somewhere else.
  */
 @Composable
-fun <T : Any> UnfoldOver(item: T?, shade: Color, under: @Composable () -> Unit, over: @Composable (T) -> Unit) {
+fun <T : Any> UnfoldOver(
+    item: T?,
+    shade: Color,
+    under: @Composable () -> Unit,
+    over: @Composable (T) -> Unit
+) {
     val open = animateFloatAsState(
         targetValue = if (item != null) 1f else 0f,
         animationSpec = tween(Motion.UNFOLD_MILLIS, easing = Motion.Unfold),
@@ -30,10 +35,19 @@ fun <T : Any> UnfoldOver(item: T?, shade: Color, under: @Composable () -> Unit, 
     var last by remember { mutableStateOf(item) }
     if (item != null && item != last) last = item
     Box(Modifier.fillMaxSize()) {
-        if (showsUnder) Box(Modifier.fillMaxSize().coveredBy(shade) { open.value }) { under() }
+        if (showsUnder) Box(Modifier
+            .fillMaxSize()
+            .coveredBy(shade) { open.value }) { under() }
         val shown = last
         if (showsOver && shown != null) {
-            Box(Modifier.fillMaxSize().openFromCrease(Crease(0.5f, isVertical = false), shade) { open.value }) { over(shown) }
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .openFromCrease(Crease(0.5f, isVertical = false), shade) { open.value }) {
+                over(
+                    shown
+                )
+            }
         }
     }
 }

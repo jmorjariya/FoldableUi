@@ -26,13 +26,31 @@ private val creaseTones = listOf(0.3f, -0.12f, -0.3f, 0.12f)
 private class Quarter(val isLeft: Boolean, val isTop: Boolean) {
     val facets: List<Facet> = run {
         val topLeft = Offset(if (isLeft) MARGIN else GRID / 2, if (isTop) MARGIN else GRID / 2)
-        val ring = listOf(Offset(0f, 0f), Offset(HALF, 0f), Offset(HALF, HALF), Offset(0f, HALF)).map { topLeft + it }
+        val ring = listOf(
+            Offset(0f, 0f),
+            Offset(HALF, 0f),
+            Offset(HALF, HALF),
+            Offset(0f, HALF)
+        ).map { topLeft + it }
         val centre = topLeft + Offset(HALF / 2, HALF / 2)
-        ring.indices.map { i -> Facet(listOf(ring[i], ring[(i + 1) % ring.size], centre), creaseTones[i], 0f) }
+        ring.indices.map { i ->
+            Facet(
+                listOf(ring[i], ring[(i + 1) % ring.size], centre),
+                creaseTones[i],
+                0f
+            )
+        }
     }
 }
 
-private val quarters = listOf(true, false).flatMap { isTop -> listOf(true, false).map { isLeft -> Quarter(isLeft, isTop) } }
+private val quarters = listOf(true, false).flatMap { isTop ->
+    listOf(true, false).map { isLeft ->
+        Quarter(
+            isLeft,
+            isTop
+        )
+    }
+}
 
 /** A flat square with the crease pattern every folder starts from: midlines and both diagonals. */
 internal val squareFacets: List<Facet> = quarters.flatMap { it.facets }
@@ -86,12 +104,16 @@ private fun Quarter.turnedOver(left: Turn, top: Turn, standing: Float): List<Fac
     val overLeft = left.takeIf { isLeft }
     val overTop = top.takeIf { isTop }
     val showsBack = (overLeft?.isOver == true) != (overTop?.isOver == true)
-    val glint = listOfNotNull(overLeft, overTop).sumOf { (it.lift * if (it.isOver) -1f else 1f).toDouble() }.toFloat()
+    val glint =
+        listOfNotNull(overLeft, overTop).sumOf { (it.lift * if (it.isOver) -1f else 1f).toDouble() }
+            .toFloat()
     return facets.map { facet ->
         Facet(
             corners = facet.corners.map { corner ->
                 val afterLeft = if (overLeft == null) corner else corner.foldedAcross(overLeft)
-                val afterTop = if (overTop == null) afterLeft else afterLeft.flipped().foldedAcross(overTop).flipped()
+                val afterTop =
+                    if (overTop == null) afterLeft else afterLeft.flipped().foldedAcross(overTop)
+                        .flipped()
                 (afterTop - Offset(left.slide, top.slide)).turned(QUARTER_TURN * standing)
             },
             tone = (facet.tone * (1f - standing) + glint * CATCHES_LIGHT).coerceIn(-1f, 1f),
@@ -127,7 +149,12 @@ private fun opening(figure: PaperFigure, progress: Float): List<Facet> {
 
 private fun packetCorners(size: Float): List<Offset> {
     val reach = packetReach * size
-    return listOf(Offset(0f, -reach), Offset(reach, 0f), Offset(0f, reach), Offset(-reach, 0f)).map { middle + it }
+    return listOf(
+        Offset(0f, -reach),
+        Offset(reach, 0f),
+        Offset(0f, reach),
+        Offset(-reach, 0f)
+    ).map { middle + it }
 }
 
 /** The nearest place on the packet in the same direction from the middle. */
@@ -141,5 +168,8 @@ private fun Offset.onPacket(): Offset {
 internal fun Offset.turned(degrees: Float): Offset {
     val radians = degrees * PI.toFloat() / 180f
     val (dx, dy) = this - middle
-    return middle + Offset(dx * cos(radians) - dy * sin(radians), dx * sin(radians) + dy * cos(radians))
+    return middle + Offset(
+        dx * cos(radians) - dy * sin(radians),
+        dx * sin(radians) + dy * cos(radians)
+    )
 }

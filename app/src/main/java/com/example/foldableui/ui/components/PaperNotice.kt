@@ -61,7 +61,13 @@ fun PaperNotice(
         delay(NOTICE_MILLIS)
         onGone()
     }
-    if (isVisible) Box(Modifier.firstPage(), Alignment.BottomCenter) { Slip(shown.orEmpty(), action, onAction) { fold } }
+    if (isVisible) Box(Modifier.firstPage(), Alignment.BottomCenter) {
+        Slip(
+            shown.orEmpty(),
+            action,
+            onAction
+        ) { fold }
+    }
 }
 
 /** The whole window, or only the page before the crease, which would otherwise run through the slip. */
@@ -70,7 +76,9 @@ private fun Modifier.firstPage(): Modifier {
     val spread = LocalFold.current.spread
     val page = if (spread is Spread.Facing) width(spread.first) else fillMaxWidth()
     val insets = LocalPage.current
-    return page.fillMaxHeight().padding(start = insets.start + Margin, end = Margin, bottom = insets.bottom + 8.dp)
+    return page
+        .fillMaxHeight()
+        .padding(start = insets.start + Margin, end = Margin, bottom = insets.bottom + 8.dp)
 }
 
 @Composable
@@ -88,7 +96,12 @@ private fun Slip(text: String, action: String, onAction: () -> Unit, fold: () ->
             .padding(start = 18.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, Modifier.weight(1f, fill = false), color = sheet.ground, style = Orime.type.label)
+        Text(
+            text,
+            Modifier.weight(1f, fill = false),
+            color = sheet.ground,
+            style = Orime.type.label
+        )
         Box(
             Modifier
                 .clickable(role = Role.Button, onClick = onAction)

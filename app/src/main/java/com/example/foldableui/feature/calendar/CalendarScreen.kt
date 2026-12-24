@@ -44,7 +44,12 @@ fun CalendarScreen(calendar: CalendarState) {
             item = calendar.draft,
             shade = Orime.sheet.shadow,
             under = { DayPage(calendar, scroll) },
-            over = { draft -> NewEvent(calendar, draft, onAdd = { scope.launch { calendar.add() } }) },
+            over = { draft ->
+                NewEvent(
+                    calendar,
+                    draft,
+                    onAdd = { scope.launch { calendar.add() } })
+            },
         )
     }
     Box(Modifier.fillMaxSize()) {
@@ -52,7 +57,11 @@ fun CalendarScreen(calendar: CalendarState) {
             Spread.Single -> day()
             // The month lies on the wider page: the other one shares its width with the dock.
             is Spread.Facing -> FoldPages(first = day, second = { MonthPage(calendar) })
-            is Spread.Stacked -> FoldPages(first = { if (hasWidePages) WideMonthPage(calendar) else LowMonthPage(calendar) }, second = day)
+            is Spread.Stacked -> FoldPages(first = {
+                if (hasWidePages) WideMonthPage(calendar) else LowMonthPage(
+                    calendar
+                )
+            }, second = day)
         }
         PaperNotice(
             text = calendar.lastAdded?.let { "${it.title} is in the calendar" },
@@ -75,7 +84,13 @@ private fun DayPage(calendar: CalendarState, scroll: ScrollState) {
             DayPad(calendar, fillsPage = false, Modifier.unfoldIn(0))
             if (spread is Spread.Single) {
                 MonthHeader(calendar, Modifier.unfoldIn(1))
-                MonthDays(calendar, DayHeight, Modifier.align(Alignment.CenterHorizontally).unfoldIn(2))
+                MonthDays(
+                    calendar,
+                    DayHeight,
+                    Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .unfoldIn(2)
+                )
             }
             PlanHeader(calendar, Modifier.unfoldIn(3))
             PlanEntries(calendar.entries, calendar, first = 2)
@@ -90,7 +105,12 @@ private fun TwoColumns(calendar: CalendarState) {
     val half = (entries.size + 1) / 2
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         PlanEntries(entries.take(half), calendar, first = 1, Modifier.weight(1f))
-        if (entries.size > half) PlanEntries(entries.drop(half), calendar, first = 1 + half, Modifier.weight(1f))
+        if (entries.size > half) PlanEntries(
+            entries.drop(half),
+            calendar,
+            first = 1 + half,
+            Modifier.weight(1f)
+        )
     }
 }
 
@@ -98,7 +118,9 @@ private fun TwoColumns(calendar: CalendarState) {
 private fun MonthPage(calendar: CalendarState) {
     Page {
         MonthHeader(calendar, Modifier.unfoldIn(1))
-        MonthDays(calendar, DayHeight, Modifier.align(Alignment.CenterHorizontally).unfoldIn(2))
+        MonthDays(calendar, DayHeight, Modifier
+            .align(Alignment.CenterHorizontally)
+            .unfoldIn(2))
         ComingUp(calendar, Modifier.unfoldIn(4))
     }
 }
@@ -107,7 +129,9 @@ private fun MonthPage(calendar: CalendarState) {
 private fun LowMonthPage(calendar: CalendarState) {
     Page(spacing = 8.dp) {
         MonthHeader(calendar, Modifier.unfoldIn(1))
-        MonthDays(calendar, LowDayHeight, Modifier.align(Alignment.CenterHorizontally).unfoldIn(2))
+        MonthDays(calendar, LowDayHeight, Modifier
+            .align(Alignment.CenterHorizontally)
+            .unfoldIn(2))
     }
 }
 
@@ -115,9 +139,13 @@ private fun LowMonthPage(calendar: CalendarState) {
 private fun WideMonthPage(calendar: CalendarState) {
     WideColumns(
         first = {
-            Column(Modifier.fillMaxSize().pagePadding(), Arrangement.spacedBy(14.dp)) {
+            Column(Modifier
+                .fillMaxSize()
+                .pagePadding(), Arrangement.spacedBy(14.dp)) {
                 MonthHeader(calendar, Modifier.unfoldIn(0))
-                DayPad(calendar, fillsPage = true, Modifier.weight(1f).unfoldIn(1))
+                DayPad(calendar, fillsPage = true, Modifier
+                    .weight(1f)
+                    .unfoldIn(1))
             }
         },
         second = { Page { MonthDays(calendar, LowDayHeight, Modifier.unfoldIn(2)) } },

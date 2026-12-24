@@ -50,7 +50,8 @@ private val EarSize = 34.dp
 private val SpineShade = 40.dp
 
 private val numerals = listOf("I", "II", "III", "IV", "V", "VI", "VII")
-private val chapterFigures = with(Figures) { listOf(Bowl, FortuneTeller, Koi, House, Sun, Butterfly, Crane) }
+private val chapterFigures =
+    with(Figures) { listOf(Bowl, FortuneTeller, Koi, House, Sun, Butterfly, Crane) }
 
 internal fun numeral(chapter: Int): String = numerals[chapter]
 
@@ -84,13 +85,24 @@ internal fun PagePaper(
             .spineShade(spine),
     ) {
         if (page == null) return@Box
-        Column(Modifier.align(Alignment.TopCenter).width(frame.column.width).padding(top = TopMargin)) {
-            if (page.number == 1) ChapterOpening(page.chapter, book.title(page.chapter), Modifier.height(titleHeight))
+        Column(
+            Modifier
+                .align(Alignment.TopCenter)
+                .width(frame.column.width)
+                .padding(top = TopMargin)
+        ) {
+            if (page.number == 1) ChapterOpening(
+                page.chapter,
+                book.title(page.chapter),
+                Modifier.height(titleHeight)
+            )
             PageText(page, book.layout(page.chapter), book.text(page.chapter), describe)
         }
         Text(
             text = "${page.number}",
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 12.dp),
             color = sheet.onGroundSoft,
             style = Orime.type.small,
         )
@@ -119,14 +131,21 @@ private fun PageText(
 ) {
     val ink = Orime.sheet.onGround
     Canvas(
-        Modifier.fillMaxSize().semantics {
-            this.text = AnnotatedString(text.spoken(page.start, page.end))
-            describe()
-        },
+        Modifier
+            .fillMaxSize()
+            .semantics {
+                this.text = AnnotatedString(text.spoken(page.start, page.end))
+                describe()
+            },
     ) {
         val top = layout.getLineTop(page.lines.first)
         val overhang = 6.dp.toPx()
-        clipRect(-overhang, 0f, size.width + overhang, layout.getLineBottom(page.lines.last) - top) {
+        clipRect(
+            -overhang,
+            0f,
+            size.width + overhang,
+            layout.getLineBottom(page.lines.last) - top
+        ) {
             drawText(layout, ink, Offset(0f, -top))
         }
     }
@@ -139,7 +158,12 @@ private fun BoxScope.CornerToFold(pageNumber: Int, isMarked: Boolean, onMark: ()
         Modifier
             .align(Alignment.TopEnd)
             .size(56.dp)
-            .toggleable(isMarked, interactionSource = null, indication = null, role = Role.Checkbox) {
+            .toggleable(
+                isMarked,
+                interactionSource = null,
+                indication = null,
+                role = Role.Checkbox
+            ) {
                 haptics.performHapticFeedback(if (it) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
                 onMark()
             }

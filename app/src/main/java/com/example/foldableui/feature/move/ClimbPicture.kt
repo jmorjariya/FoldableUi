@@ -60,7 +60,8 @@ internal fun ClimbPicture(move: MoveState, modifier: Modifier = Modifier) {
     val haptics = LocalHapticFeedback.current
     val entrance = LocalEntrance.current
     var isHeld by remember { mutableStateOf(false) }
-    val pace = if (isHeld) Motion.crisp<Float>() else tween(TROT_MILLIS, easing = FastOutSlowInEasing)
+    val pace =
+        if (isHeld) Motion.crisp<Float>() else tween(TROT_MILLIS, easing = FastOutSlowInEasing)
     val share = animateFloatAsState(move.share, pace, label = "share")
     val along = { share.value * Motion.Unfold.transform(entrance()) }
     val place = climb.at(move.share)
@@ -72,19 +73,33 @@ internal fun ClimbPicture(move: MoveState, modifier: Modifier = Modifier) {
             if (move.stop != stop) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
         },
     ) {
-        val scene = rememberScene(Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat()))
+        val scene =
+            rememberScene(Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat()))
         val path = remember { Path() }
-        Canvas(Modifier.fillMaxSize()) { drawScene(scene, path, along(), Motion.Unfold.transform(entrance()), sheet) }
+        Canvas(Modifier.fillMaxSize()) {
+            drawScene(
+                scene,
+                path,
+                along(),
+                Motion.Unfold.transform(entrance()),
+                sheet
+            )
+        }
         ClimbingFox(
-            Modifier.size(FoxSize).graphicsLayer {
-                val now = along()
-                val foot = scene.ridge(now)
-                val hop = (abs(move.share - now) / SLOWING).coerceAtMost(1f) * abs(sin(now * HOPS * PI.toFloat())) * HopHeight.toPx()
-                transformOrigin = TransformOrigin(0.5f, 1f)
-                translationX = (foot.x - size.width / 2).coerceAtMost(scene.size.width - size.width).coerceAtLeast(0f)
-                translationY = foot.y - size.height - hop
-                rotationZ = scene.slope(now) * DEGREES * LEAN
-            },
+            Modifier
+                .size(FoxSize)
+                .graphicsLayer {
+                    val now = along()
+                    val foot = scene.ridge(now)
+                    val hop =
+                        (abs(move.share - now) / SLOWING).coerceAtMost(1f) * abs(sin(now * HOPS * PI.toFloat())) * HopHeight.toPx()
+                    transformOrigin = TransformOrigin(0.5f, 1f)
+                    translationX =
+                        (foot.x - size.width / 2).coerceAtMost(scene.size.width - size.width)
+                            .coerceAtLeast(0f)
+                    translationY = foot.y - size.height - hop
+                    rotationZ = scene.slope(now) * DEGREES * LEAN
+                },
         )
     }
 }

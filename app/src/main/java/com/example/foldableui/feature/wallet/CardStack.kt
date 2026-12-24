@@ -57,11 +57,20 @@ private val FigureSize = 96.dp
 internal fun CardStack(wallet: WalletState, modifier: Modifier = Modifier) {
     val haptics = LocalHapticFeedback.current
     val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-    Box(modifier.fillMaxWidth().height((Peek * (Purse.entries.size - 1) + CardHeight) * scale).selectableGroup()) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height((Peek * (Purse.entries.size - 1) + CardHeight) * scale)
+            .selectableGroup()
+    ) {
         Purse.entries.forEach { purse ->
             key(purse) {
                 // A card further forward is drawn over the others, also while they change places.
-                val slot by animateFloatAsState(wallet.order.indexOf(purse).toFloat(), Motion.glide(), label = "slot")
+                val slot by animateFloatAsState(
+                    wallet.order.indexOf(purse).toFloat(),
+                    Motion.glide(),
+                    label = "slot"
+                )
                 PurseCard(
                     purse = purse,
                     held = wallet.held(purse),
@@ -81,20 +90,56 @@ internal fun CardStack(wallet: WalletState, modifier: Modifier = Modifier) {
 }
 
 /** The paper a card is folded from. All three come from the two sides of this screen's sheet. */
-private class CardPaper(val paper: Color, val ink: Color, val creases: Creases, val figure: PaperFigure, val figurePaper: SheetColors, val icon: Int)
+private class CardPaper(
+    val paper: Color,
+    val ink: Color,
+    val creases: Creases,
+    val figure: PaperFigure,
+    val figurePaper: SheetColors,
+    val icon: Int
+)
 
 @Composable
 private fun Purse.paper(): CardPaper {
     val sheet = Orime.sheet
     return when (this) {
-        Purse.Travel -> CardPaper(sheet.front, sheet.onFront, Creases.Slant, Figures.Koi, sheet.turnedOver(), R.drawable.ic_contactless)
-        Purse.Transit -> CardPaper(sheet.back, sheet.onBack, Creases.Fan, Figures.Boat, sheet, R.drawable.ic_train)
-        Purse.Cash -> CardPaper(sheet.raised, sheet.onGround, Creases.Quarters, Figures.Crane, sheet, R.drawable.ic_payments)
+        Purse.Travel -> CardPaper(
+            sheet.front,
+            sheet.onFront,
+            Creases.Slant,
+            Figures.Koi,
+            sheet.turnedOver(),
+            R.drawable.ic_contactless
+        )
+
+        Purse.Transit -> CardPaper(
+            sheet.back,
+            sheet.onBack,
+            Creases.Fan,
+            Figures.Boat,
+            sheet,
+            R.drawable.ic_train
+        )
+
+        Purse.Cash -> CardPaper(
+            sheet.raised,
+            sheet.onGround,
+            Creases.Quarters,
+            Figures.Crane,
+            sheet,
+            R.drawable.ic_payments
+        )
     }
 }
 
 @Composable
-private fun PurseCard(purse: Purse, held: Int, isInFront: Boolean, onChoose: () -> Unit, modifier: Modifier) {
+private fun PurseCard(
+    purse: Purse,
+    held: Int,
+    isInFront: Boolean,
+    onChoose: () -> Unit,
+    modifier: Modifier
+) {
     val look = purse.paper()
     CompositionLocalProvider(LocalContentColor provides look.ink) {
         Box(
@@ -107,19 +152,34 @@ private fun PurseCard(purse: Purse, held: Int, isInFront: Boolean, onChoose: () 
                 .creased(look.paper, look.creases)
                 .padding(horizontal = 18.dp),
         ) {
-            Row(Modifier.fillMaxWidth().height(Peek * LocalDensity.current.fontScale).clearAndSetSemantics {}, verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(Peek * LocalDensity.current.fontScale)
+                    .clearAndSetSemantics {}, verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(purse.label, Modifier.weight(1f), style = Orime.type.heading)
                 RollingText(held.yen(), Orime.type.title)
             }
             Row(
-                Modifier.align(Alignment.BottomStart).padding(end = FigureSize, bottom = 18.dp).clearAndSetSemantics {},
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(end = FigureSize, bottom = 18.dp)
+                    .clearAndSetSemantics {},
                 Arrangement.spacedBy(8.dp),
                 Alignment.CenterVertically,
             ) {
                 Icon(painterResource(look.icon), contentDescription = null, Modifier.size(22.dp))
                 Text(purse.detail, style = Orime.type.label)
             }
-            FoldedPaper(look.figure, Modifier.align(Alignment.BottomEnd).padding(bottom = 12.dp).size(FigureSize), look.figurePaper)
+            FoldedPaper(
+                look.figure,
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(bottom = 12.dp)
+                    .size(FigureSize),
+                look.figurePaper
+            )
         }
     }
 }

@@ -40,7 +40,10 @@ fun ScreenEntrance(content: @Composable () -> Unit) {
         clock.animateTo(1f, tween(ENTRANCE_MILLIS, easing = LinearEasing))
         played = true
     }
-    CompositionLocalProvider(LocalEntrance provides remember(clock) { { clock.value } }, content = content)
+    CompositionLocalProvider(
+        LocalEntrance provides remember(clock) { { clock.value } },
+        content = content
+    )
 }
 
 /** Lets a new [item] on an open page unfold as a screen does. The first one comes in with the screen itself. */
@@ -55,7 +58,8 @@ fun ItemEntrance(item: Any?, content: @Composable () -> Unit) {
         arrived = item
         clock.animateTo(1f, tween(ENTRANCE_MILLIS, easing = LinearEasing))
     }
-    val entrance = remember(item, screen) { { if (item == arrived) minOf(screen(), clock.value) else 0f } }
+    val entrance =
+        remember(item, screen) { { if (item == arrived) minOf(screen(), clock.value) else 0f } }
     CompositionLocalProvider(LocalEntrance provides entrance, content = content)
 }
 

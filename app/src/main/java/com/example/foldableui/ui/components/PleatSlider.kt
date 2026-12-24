@@ -54,22 +54,35 @@ fun PleatSlider(
     var isHeld by remember { mutableStateOf(false) }
     val lift by animateFloatAsState(if (isHeld) 1f else 0f, Motion.settle(), label = "lift")
     Canvas(
-        modifier.fillMaxWidth().height(48.dp).slideAlong(value, label, valueText, { isHeld = it }, onValueChangeFinished) { target ->
-            if ((target * pleats).toInt() != (value * pleats).toInt()) haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
-            onValueChange(target)
-        },
+        modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .slideAlong(value, label, valueText, { isHeld = it }, onValueChangeFinished) { target ->
+                if ((target * pleats).toInt() != (value * pleats).toInt()) haptics.performHapticFeedback(
+                    HapticFeedbackType.SegmentFrequentTick
+                )
+                onValueChange(target)
+            },
     ) {
         repeat(pleats) { drawPleat(it, pleats, value, lift, pleatHeight(it), sheet) }
         drawThumb(value, lift, sheet.onGround)
     }
 }
 
-private fun DrawScope.drawPleat(index: Int, count: Int, value: Float, lift: Float, shape: Float, sheet: SheetColors) {
+private fun DrawScope.drawPleat(
+    index: Int,
+    count: Int,
+    value: Float,
+    lift: Float,
+    shape: Float,
+    sheet: SheetColors
+) {
     val width = size.width / count
     val open = (value * count - index).coerceIn(0f, 1f)
     val distance = ((index + 0.5f) / count - value) / LIFT_REACH
     val rise = LIFT * lift * exp(-distance * distance / 2)
-    val height = size.height * (CLOSED_HEIGHT + (OPEN_HEIGHT - CLOSED_HEIGHT) * open) * shape + size.height * rise
+    val height =
+        size.height * (CLOSED_HEIGHT + (OPEN_HEIGHT - CLOSED_HEIGHT) * open) * shape + size.height * rise
     val color = lerp(sheet.line, sheet.front, open)
     val gap = width * 0.12f
     val half = Size((width - gap) / 2, height.coerceAtMost(size.height))
@@ -83,5 +96,10 @@ private fun DrawScope.drawThumb(value: Float, lift: Float, color: Color) {
     val width = (5 + 2 * lift).dp.toPx()
     val height = size.height * (0.78f + 0.22f * lift)
     val x = (value * size.width - width / 2).coerceIn(0f, size.width - width)
-    drawRoundRect(color, Offset(x, (size.height - height) / 2), Size(width, height), CornerRadius(width / 2))
+    drawRoundRect(
+        color,
+        Offset(x, (size.height - height) / 2),
+        Size(width, height),
+        CornerRadius(width / 2)
+    )
 }

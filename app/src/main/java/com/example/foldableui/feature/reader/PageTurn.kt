@@ -55,7 +55,10 @@ internal class PageTurn(
             if (leaf.value != 0f) finish()
             if (canTurn(direction)) {
                 landing = direction
-                leaf.animateTo(direction.toFloat(), tween(TURN_MILLIS, easing = FastOutSlowInEasing))
+                leaf.animateTo(
+                    direction.toFloat(),
+                    tween(TURN_MILLIS, easing = FastOutSlowInEasing)
+                )
                 finish()
             } else {
                 leaf.animateTo(STUCK * direction, Motion.crisp())

@@ -20,13 +20,14 @@ private const val SHADOW_ALPHA = 0.42f
 
 /** The soft shadow of paper held [height] above the sheet behind it. [draw] fills the shape of that paper. */
 @Composable
-fun PaperShadow(modifier: Modifier = Modifier, height: Dp = 14.dp, draw: DrawScope.() -> Unit) = Canvas(
-    modifier
-        .offset(y = height)
-        .graphicsLayer { alpha = SHADOW_ALPHA }
-        .blur(height, BlurredEdgeTreatment.Unbounded),
-    draw,
-)
+fun PaperShadow(modifier: Modifier = Modifier, height: Dp = 14.dp, draw: DrawScope.() -> Unit) =
+    Canvas(
+        modifier
+            .offset(y = height)
+            .graphicsLayer { alpha = SHADOW_ALPHA }
+            .blur(height, BlurredEdgeTreatment.Unbounded),
+        draw,
+    )
 
 /** The shadow of a folded [figure]. Goes underneath a [FoldedPaper]. */
 @Composable

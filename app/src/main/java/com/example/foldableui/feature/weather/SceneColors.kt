@@ -12,7 +12,13 @@ private val maple = Color(0xFFE8552B)
 private val bark = Color(0xFF8C2F1B)
 
 /** Sheets of sky at sunset from the top down. Blue mixed straight into peach would turn grey, so it goes by way of violet. */
-private val sunsetSky = listOf(Sheet.Cerulean.front, Color(0xFF4B7DB4), Color(0xFF9D8CC4), Color(0xFFF0A3A0), Color(0xFFFFC493))
+private val sunsetSky = listOf(
+    Sheet.Cerulean.front,
+    Color(0xFF4B7DB4),
+    Color(0xFF9D8CC4),
+    Color(0xFFF0A3A0),
+    Color(0xFFFFC493)
+)
 internal val SKY_SHEETS = sunsetSky.size
 
 /** What everything in the picture is mixed from at one moment. */
@@ -41,7 +47,11 @@ internal class SceneColors(val light: SkyLight, val cloud: Float) {
         } else {
             lerp(sheet.front, pale, (distance - 0.5f) * 1.1f)
         }
-        return lerp(lerp(byDay, slate, cloud * 0.4f), sheet.deep, light.night * (0.74f - distance * 0.3f))
+        return lerp(
+            lerp(byDay, slate, cloud * 0.4f),
+            sheet.deep,
+            light.night * (0.74f - distance * 0.3f)
+        )
     }
 
     /** A slope at [distance] that faces the sun by [facing], from 1 to -1 for one that is turned away from it. */
@@ -49,7 +59,11 @@ internal class SceneColors(val light: SkyLight, val cloud: Float) {
         val day = 0.3f + 0.7f * (1f - light.night)
         // The last light only reaches the far hills; the near ones are already in the shade.
         val reach = lerp(0.15f + 0.15f * distance, 0.7f * distance * distance * distance, glow)
-        return if (facing > 0f) lerp(land(distance), sunlight, facing * reach * day) else lerp(land(distance), dark, -facing * 0.26f * day)
+        return if (facing > 0f) lerp(land(distance), sunlight, facing * reach * day) else lerp(
+            land(
+                distance
+            ), dark, -facing * 0.26f * day
+        )
     }
 
     /** The two halves of a tree that has turned from gold to [red]. */

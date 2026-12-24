@@ -31,11 +31,21 @@ private const val CAMERA_DISTANCE = 40f
  * All leaves have to be the same size, so that nothing below the pad moves. [shade] is their dark ink.
  */
 @Composable
-fun <T> LeafPad(leaf: T, order: (T) -> Long, shade: Color, modifier: Modifier = Modifier, content: @Composable (T) -> Unit) {
+fun <T> LeafPad(
+    leaf: T,
+    order: (T) -> Long,
+    shade: Color,
+    modifier: Modifier = Modifier,
+    content: @Composable (T) -> Unit
+) {
     val pad = updateTransition(leaf, label = "pad")
     pad.AnimatedContent(modifier, transitionSpec = { stacked(order) }) { shown ->
-        val lift = transition.animateFloat({ tween(TURN_MILLIS, easing = FastOutSlowInEasing) }, label = "lift") { state ->
-            val other = if (state == EnterExitState.PreEnter) pad.segment.initialState else pad.targetState
+        val lift = transition.animateFloat(
+            { tween(TURN_MILLIS, easing = FastOutSlowInEasing) },
+            label = "lift"
+        ) { state ->
+            val other =
+                if (state == EnterExitState.PreEnter) pad.segment.initialState else pad.targetState
             if (state != EnterExitState.Visible && order(shown) < order(other)) 1f else 0f
         }
         Box(Modifier.turnUp(shade) { lift.value }) { content(shown) }
@@ -57,7 +67,8 @@ private fun Modifier.turnUp(shade: Color, lift: () -> Float): Modifier = graphic
     cameraDistance = CAMERA_DISTANCE
     rotationX = EDGE_ON * lifted
     // The shade must only fall on the paper itself, which needs a layer of its own while it turns.
-    compositingStrategy = if (lifted > 0f) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+    compositingStrategy =
+        if (lifted > 0f) CompositingStrategy.Offscreen else CompositingStrategy.Auto
 }.drawWithContent {
     drawContent()
     val lifted = lift()

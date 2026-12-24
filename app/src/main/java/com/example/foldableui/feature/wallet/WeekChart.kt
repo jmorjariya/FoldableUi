@@ -65,20 +65,42 @@ private const val MAX_LABEL_SCALE = 1.5f
 
 /** What was spent on each of the last seven days, against the budget for a day. Tapping one lists its payments. */
 @Composable
-internal fun WeekChart(wallet: WalletState, modifier: Modifier = Modifier, height: Dp = ChartHeight) {
+internal fun WeekChart(
+    wallet: WalletState,
+    modifier: Modifier = Modifier,
+    height: Dp = ChartHeight
+) {
     val ink = Orime.sheet.onGroundSoft
     Column(modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
         ChartHeader(wallet, ink)
-        Box(Modifier.sevenAcross().height(height)) {
+        Box(Modifier
+            .sevenAcross()
+            .height(height)) {
             Canvas(Modifier.fillMaxSize()) {
                 drawBudget(ink, size.height * (1f - wallet.dailyBudget / SCALE_TOP))
-                drawLine(ink.copy(alpha = 0.4f), Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
+                drawLine(
+                    ink.copy(alpha = 0.4f),
+                    Offset(0f, size.height),
+                    Offset(size.width, size.height),
+                    1.dp.toPx()
+                )
             }
             Bars(wallet)
         }
         CapFontScale(MAX_LABEL_SCALE) {
-            Row(Modifier.sevenAcross().clearAndSetSemantics {}) {
-                wallet.week.forEach { FittingText(it.long().take(3), Orime.type.small, Modifier.weight(1f), ink, TextAlign.Center, maxLines = 1) }
+            Row(Modifier
+                .sevenAcross()
+                .clearAndSetSemantics {}) {
+                wallet.week.forEach {
+                    FittingText(
+                        it.long().take(3),
+                        Orime.type.small,
+                        Modifier.weight(1f),
+                        ink,
+                        TextAlign.Center,
+                        maxLines = 1
+                    )
+                }
             }
         }
     }
@@ -88,39 +110,79 @@ internal fun WeekChart(wallet: WalletState, modifier: Modifier = Modifier, heigh
 private fun ChartHeader(wallet: WalletState, ink: Color) {
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         FittingText("This week", Orime.type.title, Modifier.weight(1f))
-        Canvas(Modifier.width(22.dp).height(2.dp)) { drawBudget(ink, center.y) }
+        Canvas(Modifier
+            .width(22.dp)
+            .height(2.dp)) { drawBudget(ink, center.y) }
         Text("${wallet.dailyBudget.yen()} a day", color = ink, style = Orime.type.small)
     }
 }
 
 @Composable
 private fun Bars(wallet: WalletState) {
-    Row(Modifier.fillMaxSize().selectableGroup()) {
-        wallet.week.forEachIndexed { index, date -> DayBar(index, wallet, date, Modifier.weight(1f)) { wallet.day = date } }
+    Row(Modifier
+        .fillMaxSize()
+        .selectableGroup()) {
+        wallet.week.forEachIndexed { index, date ->
+            DayBar(
+                index,
+                wallet,
+                date,
+                Modifier.weight(1f)
+            ) { wallet.day = date }
+        }
     }
 }
 
 @Composable
-private fun DayBar(index: Int, wallet: WalletState, date: LocalDate, modifier: Modifier, onChoose: () -> Unit) {
+private fun DayBar(
+    index: Int,
+    wallet: WalletState,
+    date: LocalDate,
+    modifier: Modifier,
+    onChoose: () -> Unit
+) {
     val sheet = Orime.sheet
     val isChosen = date == wallet.day
     val spent = wallet.spentOn(date)
     val over = spent - wallet.dailyBudget
-    val color by animateColorAsState(if (isChosen) sheet.mark else lerp(sheet.mark, sheet.ground, MUTED), Motion.settle(), label = "bar")
+    val color by animateColorAsState(
+        if (isChosen) sheet.mark else lerp(
+            sheet.mark,
+            sheet.ground,
+            MUTED
+        ), Motion.settle(), label = "bar"
+    )
     val entrance = LocalEntrance.current
     val share = spent / SCALE_TOP
     Box(
         modifier
             .fillMaxHeight()
             .selectable(isChosen, onClick = onChoose)
-            .semantics { contentDescription = "${date.long()}, ${spent.yen()}" + if (over > 0) ", ${over.yen()} over budget" else "" }
-            .drawBehind { drawBar(color, size.height * share * entranceProgress(entrance(), FIRST_BAR + index)) },
+            .semantics {
+                contentDescription =
+                    "${date.long()}, ${spent.yen()}" + if (over > 0) ", ${over.yen()} over budget" else ""
+            }
+            .drawBehind {
+                drawBar(
+                    color,
+                    size.height * share * entranceProgress(entrance(), FIRST_BAR + index)
+                )
+            },
     ) {
-        val shown by animateFloatAsState(if (isChosen) 1f else 0f, Motion.settle(), label = "number")
+        val shown by animateFloatAsState(
+            if (isChosen) 1f else 0f,
+            Motion.settle(),
+            label = "number"
+        )
         Text(
             text = spent.yen(),
             modifier = Modifier
-                .align { label, bar, _ -> IntOffset((bar.width - label.width) / 2, ((1f - share) * bar.height).toInt() - label.height) }
+                .align { label, bar, _ ->
+                    IntOffset(
+                        (bar.width - label.width) / 2,
+                        ((1f - share) * bar.height).toInt() - label.height
+                    )
+                }
                 .wrapContentWidth(unbounded = true)
                 .padding(bottom = 4.dp)
                 .alpha(shown)

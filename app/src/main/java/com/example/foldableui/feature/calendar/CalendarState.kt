@@ -45,7 +45,11 @@ class CalendarState(private val agenda: Agenda) {
     val adding = PendingAction()
 
     /** What is still free on the chosen day. Today only counts from now on. */
-    val freeTimes: List<FreeTime> get() = agenda.freeTimes(selected, after = if (selected == Day.date) Day.now else LocalTime.MIN)
+    val freeTimes: List<FreeTime>
+        get() = agenda.freeTimes(
+            selected,
+            after = if (selected == Day.date) Day.now else LocalTime.MIN
+        )
     val comingUp: List<Event> get() = agenda.after(selected)
 
     fun on(date: LocalDate): List<Event> = agenda.on(date)
@@ -73,7 +77,11 @@ class CalendarState(private val agenda: Agenda) {
 
     /** What else is planned for that time. The event that has just been made of the [draft] is not something else. */
     fun clashOf(draft: EventDraft): Event? =
-        agenda.clash(draft.date, draft.starts, draft.ends, itself = lastAdded.takeIf { adding.phase == ActionPhase.Done })
+        agenda.clash(
+            draft.date,
+            draft.starts,
+            draft.ends,
+            itself = lastAdded.takeIf { adding.phase == ActionPhase.Done })
 
     /** Adds what has been written so far. It is added once, even if the screen is left before it is done. */
     suspend fun add() {
@@ -103,7 +111,8 @@ class CalendarState(private val agenda: Agenda) {
     }
 
     private fun firstFreeHour(): Int {
-        val from = if (selected == Day.date) nextQuarter(minutesAt(Day.now)) else EventDraft.USUAL_START
+        val from =
+            if (selected == Day.date) nextQuarter(minutesAt(Day.now)) else EventDraft.USUAL_START
         return generateSequence(from) { it + EventDraft.QUARTER }
             .takeWhile { it + EventDraft.USUAL_LENGTH <= EventDraft.LATEST }
             .firstOrNull { clashOf(EventDraft(selected, it)) == null }

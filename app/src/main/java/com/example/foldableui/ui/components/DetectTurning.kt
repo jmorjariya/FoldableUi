@@ -39,7 +39,8 @@ internal suspend fun PointerInputScope.detectTurning(
         }
     }
 
-private fun Offset.goesAround(arm: Offset): Boolean = abs(x * arm.y - y * arm.x) > abs(x * arm.x + y * arm.y)
+private fun Offset.goesAround(arm: Offset): Boolean =
+    abs(x * arm.y - y * arm.x) > abs(x * arm.x + y * arm.y)
 
 private fun angleBetween(from: Offset, to: Offset): Float {
     val angle = atan2(to.y, to.x) - atan2(from.y, from.x)

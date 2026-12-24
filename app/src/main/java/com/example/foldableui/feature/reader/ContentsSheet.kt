@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -31,7 +32,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.LocalContentColor
 import com.example.foldableui.R
 import com.example.foldableui.ui.components.paperShadow
 import com.example.foldableui.ui.motion.Motion
@@ -73,7 +73,11 @@ internal fun ContentsSheet(
                 .padding(12.dp),
         ) {
             repeat(CHAPTERS) { chapter ->
-                ChapterRow(numeral(chapter), book.title(chapter), isCurrent = chapter == state.place.chapter) {
+                ChapterRow(
+                    numeral(chapter),
+                    book.title(chapter),
+                    isCurrent = chapter == state.place.chapter
+                ) {
                     onOpen(Place(chapter, offset = 0))
                 }
             }
@@ -95,7 +99,11 @@ private fun ChapterRow(numeral: String, title: String, isCurrent: Boolean, onCli
     ) {
         Text(numeral, Modifier.width(40.dp), style = Orime.type.label)
         Text(title, Modifier.weight(1f), style = Orime.type.heading)
-        if (isCurrent) Icon(painterResource(R.drawable.ic_check), "You are here", Modifier.size(20.dp))
+        if (isCurrent) Icon(
+            painterResource(R.drawable.ic_check),
+            "You are here",
+            Modifier.size(20.dp)
+        )
     }
 }
 
@@ -103,11 +111,15 @@ private fun ChapterRow(numeral: String, title: String, isCurrent: Boolean, onCli
 private fun Marks(book: TypesetBook, marks: List<Place>, onOpen: (Place) -> Unit) {
     Column(Modifier.padding(horizontal = 12.dp, vertical = 16.dp), Arrangement.spacedBy(4.dp)) {
         Text("Folded corners", Modifier.semantics { heading() }, style = Orime.type.label)
-        if (marks.isEmpty()) Text("Fold the corner of a page to find it again here.", style = Orime.type.body)
+        if (marks.isEmpty()) Text(
+            "Fold the corner of a page to find it again here.",
+            style = Orime.type.body
+        )
     }
     marks.forEach { mark ->
         val text = book.text(mark.chapter)
-        val snippet = text.spoken(mark.offset, (mark.offset + SNIPPET_LENGTH).coerceAtMost(text.length))
+        val snippet =
+            text.spoken(mark.offset, (mark.offset + SNIPPET_LENGTH).coerceAtMost(text.length))
         ChapterRowForMark(numeral(mark.chapter), snippet) { onOpen(mark) }
     }
 }
@@ -123,6 +135,12 @@ private fun ChapterRowForMark(numeral: String, snippet: String, onClick: () -> U
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         Text(numeral, Modifier.width(40.dp), style = Orime.type.label)
-        Text(snippet, Modifier.weight(1f), style = Orime.type.body, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(
+            snippet,
+            Modifier.weight(1f),
+            style = Orime.type.body,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }

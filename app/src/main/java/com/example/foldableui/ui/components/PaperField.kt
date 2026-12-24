@@ -33,7 +33,13 @@ import com.example.foldableui.ui.theme.SmallShape
  * It is always [lines] tall and scrolls inside, so writing more never pushes anything around.
  */
 @Composable
-fun PaperField(state: TextFieldState, label: String, modifier: Modifier = Modifier, lines: Int = 1, isLocked: Boolean = false) {
+fun PaperField(
+    state: TextFieldState,
+    label: String,
+    modifier: Modifier = Modifier,
+    lines: Int = 1,
+    isLocked: Boolean = false
+) {
     val sheet = Orime.sheet
     val interactions = remember { MutableInteractionSource() }
     val isFocused by interactions.collectIsFocusedAsState()
@@ -44,7 +50,10 @@ fun PaperField(state: TextFieldState, label: String, modifier: Modifier = Modifi
         modifier = modifier.semantics { hintText = label },
         textStyle = Orime.type.body.copy(color = sheet.onGround),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-        lineLimits = if (lines == 1) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(lines, lines),
+        lineLimits = if (lines == 1) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(
+            lines,
+            lines
+        ),
         cursorBrush = SolidColor(sheet.mark),
         interactionSource = interactions,
         decorator = { field ->
@@ -57,11 +66,21 @@ fun PaperField(state: TextFieldState, label: String, modifier: Modifier = Modifi
                         val y = size.height - 1.dp.toPx()
                         drawLine(sheet.line, Offset(0f, y), Offset(size.width, y), 2.dp.toPx())
                         val reach = size.width / 2 * crease.value
-                        drawLine(sheet.mark, Offset(center.x - reach, y), Offset(center.x + reach, y), 2.dp.toPx())
+                        drawLine(
+                            sheet.mark,
+                            Offset(center.x - reach, y),
+                            Offset(center.x + reach, y),
+                            2.dp.toPx()
+                        )
                     }
                     .padding(horizontal = 14.dp, vertical = 12.dp),
             ) {
-                if (state.text.isEmpty()) Text(label, Modifier.clearAndSetSemantics {}, sheet.onGroundSoft, style = Orime.type.body)
+                if (state.text.isEmpty()) Text(
+                    label,
+                    Modifier.clearAndSetSemantics {},
+                    sheet.onGroundSoft,
+                    style = Orime.type.body
+                )
                 field()
             }
         },

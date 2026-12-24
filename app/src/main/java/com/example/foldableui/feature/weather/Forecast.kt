@@ -25,7 +25,14 @@ data class DayForecast(
 )
 
 internal val weekAhead: List<DayForecast> = listOf(
-    forecast(0, 16, 6, Sky.Clear, humidity = 52, wind = 2).copy(note = "It will be 10° when Kiyomizu closes at 19:00. Take the thick scarf."),
+    forecast(
+        0,
+        16,
+        6,
+        Sky.Clear,
+        humidity = 52,
+        wind = 2
+    ).copy(note = "It will be 10° when Kiyomizu closes at 19:00. Take the thick scarf."),
     forecast(1, 17, 7, Sky.Clear, humidity = 49, wind = 2),
     forecast(2, 14, 8, Sky.Cloudy, humidity = 63, wind = 3),
     forecast(3, 12, 9, Sky.Rain, humidity = 86, wind = 5),
@@ -40,4 +47,22 @@ private fun forecast(daysAhead: Long, high: Int, low: Int, sky: Sky, humidity: I
 internal val HOURS_SHOWN = 6..22
 
 /** How warm each of [HOURS_SHOWN] is, from the low (0) to the high (1) of its day. */
-internal val warmthByHour = listOf(0f, 0f, 0.1f, 0.3f, 0.5f, 0.7f, 0.8f, 0.9f, 1f, 0.9f, 0.8f, 0.6f, 0.5f, 0.4f, 0.3f, 0.2f, 0.2f)
+internal val warmthByHour = listOf(
+    0f,
+    0f,
+    0.1f,
+    0.3f,
+    0.5f,
+    0.7f,
+    0.8f,
+    0.9f,
+    1f,
+    0.9f,
+    0.8f,
+    0.6f,
+    0.5f,
+    0.4f,
+    0.3f,
+    0.2f,
+    0.2f
+)

@@ -65,16 +65,38 @@ internal fun HeatDial(heater: Heater?, onChange: (Int) -> Unit, modifier: Modifi
     val degrees = heater?.degrees ?: HEAT.first
     val canHeat = heater != null
     Row(modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp), Alignment.Bottom) {
-        PaperIconButton(R.drawable.ic_remove, "Cooler", { onChange(degrees - 1) }, container = sheet.line, enabled = canHeat && degrees > HEAT.first)
-        Box(Modifier.weight(1f).height(DialHeight).turnedBy(heater, onChange), Alignment.BottomCenter) {
+        PaperIconButton(
+            R.drawable.ic_remove,
+            "Cooler",
+            { onChange(degrees - 1) },
+            container = sheet.line,
+            enabled = canHeat && degrees > HEAT.first
+        )
+        Box(
+            Modifier
+                .weight(1f)
+                .height(DialHeight)
+                .turnedBy(heater, onChange),
+            Alignment.BottomCenter
+        ) {
             Pennants(heater, Modifier.fillMaxSize())
             if (heater == null) {
                 Text("No heater here", color = sheet.onGroundSoft, style = Orime.type.label)
             } else {
-                RollingText("$degrees°", Orime.type.display, color = if (heater.isOn) sheet.onGround else sheet.onGroundSoft)
+                RollingText(
+                    "$degrees°",
+                    Orime.type.display,
+                    color = if (heater.isOn) sheet.onGround else sheet.onGroundSoft
+                )
             }
         }
-        PaperIconButton(R.drawable.ic_add, "Warmer", { onChange(degrees + 1) }, container = sheet.line, enabled = canHeat && degrees < HEAT.last)
+        PaperIconButton(
+            R.drawable.ic_add,
+            "Warmer",
+            { onChange(degrees + 1) },
+            container = sheet.line,
+            enabled = canHeat && degrees < HEAT.last
+        )
     }
 }
 
@@ -92,8 +114,13 @@ private fun Modifier.turnedBy(heater: Heater?, onChange: (Int) -> Unit): Modifie
     val isOff = if (heater?.isOn == false) ", off" else ""
     val spoken = clearAndSetSemantics {
         contentDescription = "Temperature"
-        stateDescription = if (heater == null) "No heater here" else "${heater.degrees} degrees$isOff"
-        progressBarRangeInfo = ProgressBarRangeInfo(current.toFloat(), HEAT.first.toFloat()..HEAT.last.toFloat(), STEPS - 1)
+        stateDescription =
+            if (heater == null) "No heater here" else "${heater.degrees} degrees$isOff"
+        progressBarRangeInfo = ProgressBarRangeInfo(
+            current.toFloat(),
+            HEAT.first.toFloat()..HEAT.last.toFloat(),
+            STEPS - 1
+        )
         if (heater != null) setProgress { change(it.roundToInt()); true }
     }
     if (heater == null) return spoken
@@ -101,7 +128,10 @@ private fun Modifier.turnedBy(heater: Heater?, onChange: (Int) -> Unit): Modifie
         .pointerInput(Unit) { detectTapGestures { change(degreesAt(it, size)) } }
         .pointerInput(Unit) {
             detectTurning(onHold = { if (it) held = current.toFloat() }, axis = ::axisOf) { angle ->
-                held = (held + angle / HALF_CIRCLE * STEPS).coerceIn(HEAT.first.toFloat(), HEAT.last.toFloat())
+                held = (held + angle / HALF_CIRCLE * STEPS).coerceIn(
+                    HEAT.first.toFloat(),
+                    HEAT.last.toFloat()
+                )
                 change(held.roundToInt())
             }
         }
@@ -111,15 +141,26 @@ private fun axisOf(size: IntSize) = Offset(size.width / 2f, size.height.toFloat(
 
 private fun degreesAt(place: Offset, size: IntSize): Int {
     val arm = place - axisOf(size)
-    return HEAT.first + (atan2(-arm.y, -arm.x).coerceIn(0f, HALF_CIRCLE) / HALF_CIRCLE * STEPS).roundToInt()
+    return HEAT.first + (atan2(-arm.y, -arm.x).coerceIn(
+        0f,
+        HALF_CIRCLE
+    ) / HALF_CIRCLE * STEPS).roundToInt()
 }
 
 @Composable
 private fun Pennants(heater: Heater?, modifier: Modifier) {
     val sheet = Orime.sheet
     val entrance = LocalEntrance.current
-    val degrees by animateFloatAsState((heater?.degrees ?: HEAT.first).toFloat(), Motion.settle(), label = "degrees")
-    val warmth by animateFloatAsState(if (heater?.isOn == true) 1f else 0f, Motion.settle(), label = "warmth")
+    val degrees by animateFloatAsState(
+        (heater?.degrees ?: HEAT.first).toFloat(),
+        Motion.settle(),
+        label = "degrees"
+    )
+    val warmth by animateFloatAsState(
+        if (heater?.isOn == true) 1f else 0f,
+        Motion.settle(),
+        label = "warmth"
+    )
     val path = remember { Path() }
     Canvas(modifier) {
         val opened = Motion.Unfold.transform(entrance())
@@ -132,16 +173,27 @@ private fun Pennants(heater: Heater?, modifier: Modifier) {
 }
 
 /** A triangle folded down its middle. The one at the set temperature is longer than the others. */
-private fun DrawScope.drawPennant(path: Path, step: Int, warmth: Float, nearness: Float, sheet: SheetColors) {
+private fun DrawScope.drawPennant(
+    path: Path,
+    step: Int,
+    warmth: Float,
+    nearness: Float,
+    sheet: SheetColors
+) {
     val radius = min(size.width / 2, size.height)
     val axis = Offset(center.x, size.height)
     val angle = HALF_CIRCLE * (step + 0.5f) / (STEPS + 1)
     val halfWidth = HALF_CIRCLE / (STEPS + 1) * 0.42f
-    fun at(angle: Float, distance: Float) = axis - Offset(cos(angle), sin(angle)) * (distance * radius)
+    fun at(angle: Float, distance: Float) =
+        axis - Offset(cos(angle), sin(angle)) * (distance * radius)
+
     val tip = at(angle, STRING + PENNANT * (1f + 0.4f * nearness))
     val seam = at(angle, STRING * cos(halfWidth))
     val color = lerp(sheet.line, sheet.front, warmth)
-    listOf(-1 to lerp(color, Color.White, 0.16f), 1 to lerp(color, sheet.shadow, 0.16f)).forEach { (side, tone) ->
+    listOf(
+        -1 to lerp(color, Color.White, 0.16f),
+        1 to lerp(color, sheet.shadow, 0.16f)
+    ).forEach { (side, tone) ->
         val corner = at(angle + side * halfWidth, STRING)
         path.rewind()
         path.moveTo(tip.x, tip.y)

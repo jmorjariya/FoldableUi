@@ -77,13 +77,26 @@ private val ScissorsSize = 26.dp
 private const val ICON_TURN = 90f
 
 /** Where a screen reader punches its holes, one after the other: along the middle of the packet first, and then beside it. */
-private val holes = listOf(0.5f, 0.25f, 0.75f).flatMap { across -> listOf(0.6f, 0.4f, 0.8f, 0.5f, 0.7f).map { Offset(across, it) } }
+private val holes = listOf(0.5f, 0.25f, 0.75f).flatMap { across ->
+    listOf(
+        0.6f,
+        0.4f,
+        0.8f,
+        0.5f,
+        0.7f
+    ).map { Offset(across, it) }
+}
 
 /** Part of a layer: whatever paper there is inside the [outline]. */
 private class Piece(val paper: PaperPicture, val outline: Path)
 
 /** The folded paper as it lies on the table with its tip at [tip]. Finds the cuts that take some of it away. */
-private class Packet(private val wedge: Wedge, private val cuts: List<Cut>, private val tip: Offset, private val radius: Float) {
+private class Packet(
+    private val wedge: Wedge,
+    private val cuts: List<Cut>,
+    private val tip: Offset,
+    private val radius: Float
+) {
 
     fun cutAt(points: List<Offset>, isTap: Boolean): Cut? {
         val places = points.map { wedge.pointAt((it - tip) / radius) }
@@ -91,7 +104,8 @@ private class Packet(private val wedge: Wedge, private val cuts: List<Cut>, priv
         return cut?.takeIf { it.removesPaper(cuts, wedge) }
     }
 
-    fun nextHole(): Cut? = holes.map { punch(it, wedge) }.firstOrNull { it.removesPaper(cuts, wedge) }
+    fun nextHole(): Cut? =
+        holes.map { punch(it, wedge) }.firstOrNull { it.removesPaper(cuts, wedge) }
 }
 
 /** The piece that has just been cut out, on its way down. */
@@ -117,14 +131,21 @@ internal fun CuttingTable(kirigami: KirigamiState, modifier: Modifier = Modifier
     val density = LocalDensity.current
     val sheet = Orime.sheet
     val scissors = painterResource(R.drawable.ic_content_cut)
-    val angle by animateFloatAsState(wedgeOf(kirigami.design.layers).angle, Motion.settle(), label = "angle")
+    val angle by animateFloatAsState(
+        wedgeOf(kirigami.design.layers).angle,
+        Motion.settle(),
+        label = "angle"
+    )
     val wedge = Wedge(angle)
     val scrap = remember { Scrap() }
     var stroke by remember { mutableStateOf(emptyList<Offset>()) }
     BoxWithConstraints(modifier) {
         val margin = with(density) { TableMargin.toPx() }
         val tip = Offset(constraints.maxWidth / 2f, constraints.maxHeight - margin)
-        val radius = min(tip.y - margin / 2, (constraints.maxWidth / 2f - margin) / sin(wedge.angle / 2)).coerceAtLeast(1f)
+        val radius = min(
+            tip.y - margin / 2,
+            (constraints.maxWidth / 2f - margin) / sin(wedge.angle / 2)
+        ).coerceAtLeast(1f)
         val cuts = kirigami.design.cuts
         val paper = remember(cuts, wedge, radius) { PaperPicture(wedge, cuts, radius) }
         val packet = remember(paper, tip) { Packet(wedge, cuts, tip, radius) }
@@ -134,14 +155,26 @@ internal fun CuttingTable(kirigami: KirigamiState, modifier: Modifier = Modifier
             scope.launch { scrap.drop(Piece(paper, outlineOf(cut, wedge, radius))) }
             Unit
         }
-        PaperShadow(Modifier.fillMaxSize(), height = 9.dp) { translate(tip.x, tip.y) { drawPaper(paper, sheet.shadow) } }
-        Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+        PaperShadow(Modifier.fillMaxSize(), height = 9.dp) {
+            translate(tip.x, tip.y) {
+                drawPaper(
+                    paper,
+                    sheet.shadow
+                )
+            }
+        }
+        Canvas(
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
             translate(tip.x, tip.y) { drawPacket(paper, radius, sheet) }
         }
         Canvas(
             Modifier
                 .fillMaxSize()
-                .cutting(onStroke = { stroke = it }, onFinish = { points, isTap -> packet.cutAt(points, isTap)?.let(take) })
+                .cutting(
+                    onStroke = { stroke = it },
+                    onFinish = { points, isTap -> packet.cutAt(points, isTap)?.let(take) })
                 .semantics {
                     contentDescription = "Folded paper"
                     onClick("Punch a hole") {
@@ -158,13 +191,23 @@ internal fun CuttingTable(kirigami: KirigamiState, modifier: Modifier = Modifier
 }
 
 @Composable
-private fun Modifier.cutting(onStroke: (List<Offset>) -> Unit, onFinish: (List<Offset>, isTap: Boolean) -> Unit): Modifier {
+private fun Modifier.cutting(
+    onStroke: (List<Offset>) -> Unit,
+    onFinish: (List<Offset>, isTap: Boolean) -> Unit
+): Modifier {
     val latestStroke by rememberUpdatedState(onStroke)
     val latestFinish by rememberUpdatedState(onFinish)
-    return pointerInput(Unit) { detectStrokes({ latestStroke(it) }, { points, isTap -> latestFinish(points, isTap) }) }
+    return pointerInput(Unit) {
+        detectStrokes(
+            { latestStroke(it) },
+            { points, isTap -> latestFinish(points, isTap) })
+    }
 }
 
-private suspend fun PointerInputScope.detectStrokes(onStroke: (List<Offset>) -> Unit, onFinish: (List<Offset>, isTap: Boolean) -> Unit) {
+private suspend fun PointerInputScope.detectStrokes(
+    onStroke: (List<Offset>) -> Unit,
+    onFinish: (List<Offset>, isTap: Boolean) -> Unit
+) {
     val step = StrokeStep.toPx()
     awaitEachGesture {
         val down = awaitFirstDown()
@@ -188,11 +231,20 @@ private suspend fun PointerInputScope.detectStrokes(onStroke: (List<Offset>) -> 
 private fun DrawScope.drawPacket(paper: PaperPicture, radius: Float, sheet: SheetColors) {
     (LAYERS_SHOWN downTo 0).forEach { layer ->
         val step = LayerStep.toPx() * layer
-        translate(step, step * 0.7f) { drawPaper(paper, sheet.facet(-0.12f * layer, backness = (layer % 2).toFloat())) }
+        translate(step, step * 0.7f) {
+            drawPaper(
+                paper,
+                sheet.facet(-0.12f * layer, backness = (layer % 2).toFloat())
+            )
+        }
     }
     val across = radius * 0.4f
     val light = Brush.linearGradient(
-        colors = listOf(Color.White.copy(alpha = 0.16f), Color.Transparent, sheet.shadow.copy(alpha = 0.2f)),
+        colors = listOf(
+            Color.White.copy(alpha = 0.16f),
+            Color.Transparent,
+            sheet.shadow.copy(alpha = 0.2f)
+        ),
         start = Offset(-across, -radius),
         end = Offset(across, 0f),
     )
@@ -209,22 +261,52 @@ private fun DrawScope.drawScrap(piece: Piece, fall: Float, sheet: SheetColors) {
         rotate(SPIN * fall, middle)
         scale(width, 1f, middle)
         clipPath(piece.outline)
-    }) { drawPaper(piece.paper, sheet.facet(0.1f, backness = if (width < 0f) 1f else 0f), alpha = 1f - fall * fall) }
+    }) {
+        drawPaper(
+            piece.paper,
+            sheet.facet(0.1f, backness = if (width < 0f) 1f else 0f),
+            alpha = 1f - fall * fall
+        )
+    }
 }
 
 /** The line cut so far, how it would close if the finger left now, and the scissors at its end. */
 private fun DrawScope.drawStroke(points: List<Offset>, scissors: Painter, sheet: SheetColors) {
-    val path = Path().apply { points.forEachIndexed { index, point -> if (index == 0) moveTo(point.x, point.y) else lineTo(point.x, point.y) } }
+    val path = Path().apply {
+        points.forEachIndexed { index, point ->
+            if (index == 0) moveTo(
+                point.x,
+                point.y
+            ) else lineTo(point.x, point.y)
+        }
+    }
     drawPath(path, sheet.ground, alpha = 0.5f)
     val width = 2.5.dp.toPx()
-    drawPath(path, sheet.onGround, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(
+        path,
+        sheet.onGround,
+        style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    )
     val dashes = PathEffect.dashPathEffect(floatArrayOf(width * 2, width * 2.4f))
-    drawLine(sheet.onGround, points.last(), points.first(), width * 0.7f, StrokeCap.Round, dashes, alpha = 0.6f)
+    drawLine(
+        sheet.onGround,
+        points.last(),
+        points.first(),
+        width * 0.7f,
+        StrokeCap.Round,
+        dashes,
+        alpha = 0.6f
+    )
     val along = points.last() - points[(points.lastIndex - 3).coerceAtLeast(0)]
     val side = ScissorsSize.toPx()
     rotate(atan2(along.y, along.x) * 180f / PI.toFloat() + ICON_TURN, points.last()) {
         translate(points.last().x - side / 2, points.last().y - side * 0.2f) {
-            with(scissors) { draw(Size(side, side), colorFilter = ColorFilter.tint(sheet.onGround)) }
+            with(scissors) {
+                draw(
+                    Size(side, side),
+                    colorFilter = ColorFilter.tint(sheet.onGround)
+                )
+            }
         }
     }
 }

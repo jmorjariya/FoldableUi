@@ -57,14 +57,25 @@ internal fun HourChart(weather: WeatherState, modifier: Modifier = Modifier) {
     val haptics = LocalHapticFeedback.current
     val forecast = weather.forecast
     Column(modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp)) {
-        TitleLine("Hour by hour", "High ${forecast.high}°, low ${forecast.low}°", Orime.type.title, detailColor = sheet.onGroundSoft)
+        TitleLine(
+            "Hour by hour",
+            "High ${forecast.high}°, low ${forecast.low}°",
+            Orime.type.title,
+            detailColor = sheet.onGroundSoft
+        )
         val time = timeAt(weather.minute.toInt()).clock()
         Ridge(
             weather,
-            Modifier.slideAlong(weather.share, "Time of day", "$time, ${weather.temperature} degrees") { share ->
+            Modifier.slideAlong(
+                weather.share,
+                "Time of day",
+                "$time, ${weather.temperature} degrees"
+            ) { share ->
                 val hour = weather.minute.toInt() / 60
                 weather.share = share
-                if (weather.minute.toInt() / 60 != hour) haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+                if (weather.minute.toInt() / 60 != hour) haptics.performHapticFeedback(
+                    HapticFeedbackType.SegmentFrequentTick
+                )
             },
         )
         CapFontScale(MAX_LABEL_SCALE) { HourLabels() }
@@ -76,8 +87,13 @@ internal fun HourChart(weather: WeatherState, modifier: Modifier = Modifier) {
 private fun HourLabels() {
     val ink = Orime.sheet.onGroundSoft
     Layout(
-        content = { HOURS_SHOWN.step(HOURS_BETWEEN_LABELS).forEach { FittingText("$it:00", Orime.type.small, color = ink, maxLines = 1) } },
-        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
+        content = {
+            HOURS_SHOWN.step(HOURS_BETWEEN_LABELS)
+                .forEach { FittingText("$it:00", Orime.type.small, color = ink, maxLines = 1) }
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .clearAndSetSemantics {},
     ) { texts, constraints ->
         // The last label moves in by half its width, towards the one before it.
         val widest = (constraints.maxWidth / texts.lastIndex - LabelGap.roundToPx()) * 2 / 3
@@ -85,7 +101,12 @@ private fun HourLabels() {
         layout(constraints.maxWidth, labels.maxOf { it.height }) {
             labels.forEachIndexed { index, label ->
                 val middle = constraints.maxWidth * index / labels.lastIndex
-                label.place((middle - label.width / 2).coerceIn(0, constraints.maxWidth - label.width), 0)
+                label.place(
+                    (middle - label.width / 2).coerceIn(
+                        0,
+                        constraints.maxWidth - label.width
+                    ), 0
+                )
             }
         }
     }
@@ -97,12 +118,18 @@ private fun Ridge(weather: WeatherState, modifier: Modifier) {
     val measurer = rememberTextMeasurer()
     val entrance = LocalEntrance.current
     // Every hour lies between the high and the low, so animating those two bends the whole ridge.
-    val high by animateFloatAsState(weather.forecast.high.toFloat(), Motion.settle(), label = "high")
+    val high by animateFloatAsState(
+        weather.forecast.high.toFloat(),
+        Motion.settle(),
+        label = "high"
+    )
     val low by animateFloatAsState(weather.forecast.low.toFloat(), Motion.settle(), label = "low")
     val share by animateFloatAsState(weather.share, Motion.crisp(), label = "share")
     val number = measurer.measure("${weather.temperature}°", Orime.type.heading)
     val path = remember { Path() }
-    Canvas(modifier.fillMaxWidth().height(ChartHeight)) {
+    Canvas(modifier
+        .fillMaxWidth()
+        .height(ChartHeight)) {
         val rise = Motion.Unfold.transform(entrance())
         val points = warmthByHour.mapIndexed { index, warmth ->
             val scaled = (lerp(low, high, warmth) - coldest) / (warmest - coldest)
@@ -125,7 +152,10 @@ private fun DrawScope.drawFolds(path: Path, points: List<Offset>, color: Color) 
         path.lineTo(to.x + 0.6f, size.height)
         path.lineTo(from.x, size.height)
         path.close()
-        drawPath(path, if (index % 2 == 0) lerp(color, Color.White, 0.14f) else lerp(color, Color.Black, 0.07f))
+        drawPath(
+            path,
+            if (index % 2 == 0) lerp(color, Color.White, 0.14f) else lerp(color, Color.Black, 0.07f)
+        )
     }
 }
 
@@ -141,5 +171,9 @@ private fun DrawScope.drawMarker(top: Offset, number: TextLayoutResult, sheet: S
     drawCircle(sheet.ground, radius + 2.dp.toPx(), top)
     drawCircle(sheet.onGround, radius, top)
     val left = (top.x - number.size.width / 2f).coerceIn(0f, size.width - number.size.width)
-    drawText(number, sheet.onGround, Offset(left, top.y - radius - 4.dp.toPx() - number.size.height))
+    drawText(
+        number,
+        sheet.onGround,
+        Offset(left, top.y - radius - 4.dp.toPx() - number.size.height)
+    )
 }

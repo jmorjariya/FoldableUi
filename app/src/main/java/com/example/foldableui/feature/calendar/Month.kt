@@ -60,10 +60,22 @@ internal fun MonthHeader(calendar: CalendarState, modifier: Modifier = Modifier)
             RoomFor(monthNames, Orime.type.title, Modifier.fillMaxWidth()) {
                 Replacing(calendar.month.format(monthName)) { FittingText(it, Orime.type.title) }
             }
-            Replacing("${calendar.month.year}") { Text(it, Modifier.fillMaxWidth(), Orime.sheet.onGroundSoft, style = Orime.type.label) }
+            Replacing("${calendar.month.year}") {
+                Text(
+                    it,
+                    Modifier.fillMaxWidth(),
+                    Orime.sheet.onGroundSoft,
+                    style = Orime.type.label
+                )
+            }
         }
         val isAway = calendar.selected != Day.date || calendar.month != YearMonth.from(Day.date)
-        PaperIconButton(R.drawable.ic_today, "Back to today", calendar::backToToday, enabled = isAway)
+        PaperIconButton(
+            R.drawable.ic_today,
+            "Back to today",
+            calendar::backToToday,
+            enabled = isAway
+        )
         PaperIconButton(R.drawable.ic_chevron_left, "Previous month", { calendar.turn(-1) })
         PaperIconButton(R.drawable.ic_chevron_right, "Next month", { calendar.turn(1) })
     }
@@ -72,9 +84,18 @@ internal fun MonthHeader(calendar: CalendarState, modifier: Modifier = Modifier)
 /** Six weeks of days. Dragging sideways turns to the month before or after. */
 @Composable
 internal fun MonthDays(calendar: CalendarState, dayHeight: Dp, modifier: Modifier = Modifier) {
-    val size = modifier.sevenAcross().turnBySwiping(calendar)
+    val size = modifier
+        .sevenAcross()
+        .turnBySwiping(calendar)
     LeafPad(calendar.month, ::orderOf, Orime.sheet.shadow, size) { month ->
-        Column(Modifier.fillMaxWidth().paperShadow().clip(CardShape).background(Orime.sheet.raised).padding(vertical = 10.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .paperShadow()
+                .clip(CardShape)
+                .background(Orime.sheet.raised)
+                .padding(vertical = 10.dp)
+        ) {
             Weekdays()
             Days(remember(month) { daysAround(month) }, month, calendar, dayHeight)
         }
@@ -96,8 +117,19 @@ private fun Modifier.turnBySwiping(calendar: CalendarState): Modifier {
 @Composable
 private fun Weekdays() {
     CapFontScale(MAX_LABEL_SCALE) {
-        Row(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
-            weekdays.forEach { FittingText(it, Orime.type.small, Modifier.weight(1f), Orime.sheet.onGroundSoft, TextAlign.Center, maxLines = 1) }
+        Row(Modifier
+            .fillMaxWidth()
+            .clearAndSetSemantics {}) {
+            weekdays.forEach {
+                FittingText(
+                    it,
+                    Orime.type.small,
+                    Modifier.weight(1f),
+                    Orime.sheet.onGroundSoft,
+                    TextAlign.Center,
+                    maxLines = 1
+                )
+            }
         }
     }
 }
@@ -108,13 +140,19 @@ private fun Days(days: List<LocalDate>, month: YearMonth, calendar: CalendarStat
     Box {
         if (chosen >= 0) ChosenSlip(chosen, Modifier.matchParentSize())
         Column {
-            days.chunked(DAYS_IN_WEEK).forEach { Week(it, month, calendar, Modifier.height(dayHeight)) }
+            days.chunked(DAYS_IN_WEEK)
+                .forEach { Week(it, month, calendar, Modifier.height(dayHeight)) }
         }
     }
 }
 
 @Composable
-private fun Week(days: List<LocalDate>, month: YearMonth, calendar: CalendarState, modifier: Modifier) {
+private fun Week(
+    days: List<LocalDate>,
+    month: YearMonth,
+    calendar: CalendarState,
+    modifier: Modifier
+) {
     Row(modifier.fillMaxWidth()) {
         days.forEach { date ->
             DayCell(

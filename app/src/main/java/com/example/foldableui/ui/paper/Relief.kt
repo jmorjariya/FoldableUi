@@ -28,15 +28,26 @@ internal fun toneOf(triangle: List<Corner>, relief: Float): Float {
 }
 
 /** The two halves of each cell in a grid of corners, split along alternate diagonals. */
-internal fun trianglesBetween(columns: Int, rows: Int, corner: (column: Int, row: Int) -> Corner): List<List<Corner>> =
+internal fun trianglesBetween(
+    columns: Int,
+    rows: Int,
+    corner: (column: Int, row: Int) -> Corner
+): List<List<Corner>> =
     (0 until rows * columns).flatMap { cell ->
         val (row, column) = cell / columns to cell % columns
         val (a, b) = corner(column, row) to corner(column + 1, row)
         val (c, d) = corner(column, row + 1) to corner(column + 1, row + 1)
-        if ((row + column) % 2 == 0) listOf(listOf(a, b, c), listOf(b, d, c)) else listOf(listOf(a, b, d), listOf(a, d, c))
+        if ((row + column) % 2 == 0) listOf(listOf(a, b, c), listOf(b, d, c)) else listOf(
+            listOf(
+                a,
+                b,
+                d
+            ), listOf(a, d, c)
+        )
     }
 
 internal fun Path.add(triangle: List<Corner>, place: (Offset) -> Offset = { it }) {
-    triangle.map { place(it.at) }.forEachIndexed { index, at -> if (index == 0) moveTo(at.x, at.y) else lineTo(at.x, at.y) }
+    triangle.map { place(it.at) }
+        .forEachIndexed { index, at -> if (index == 0) moveTo(at.x, at.y) else lineTo(at.x, at.y) }
     close()
 }

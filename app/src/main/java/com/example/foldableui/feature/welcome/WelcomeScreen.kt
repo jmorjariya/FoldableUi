@@ -58,7 +58,10 @@ fun WelcomeScreen(onStart: () -> Unit) {
     val onPress: () -> Unit = { if (state.isFolded) onStart() else scope.launch { state.finish() } }
     StatusBarOver(front, navigationBar = front)
     LaunchedEffect(angle) { angle?.let { state.bend(it) } }
-    Box(Modifier.fillMaxSize().background(front).foldedAcross(isFacing)) {
+    Box(Modifier
+        .fillMaxSize()
+        .background(front)
+        .foldedAcross(isFacing)) {
         FoldingSheet(state, angle)
         FoldPages(
             first = { if (isFacing) Foot { Words(state) } },
@@ -81,29 +84,50 @@ private fun Modifier.foldedAcross(isFacing: Boolean): Modifier {
         Spread.Single -> 0.5f
     }
     return drawBehind {
-        val start = if (isFacing) Offset(size.width * crease, 0f) else Offset(0f, size.height * crease)
-        drawRect(Color.Black, start, Size(size.width - start.x, size.height - start.y), alpha = 0.09f)
-        drawRect(Color.White, size = if (isFacing) Size(start.x, size.height) else Size(size.width, start.y), alpha = 0.05f)
+        val start =
+            if (isFacing) Offset(size.width * crease, 0f) else Offset(0f, size.height * crease)
+        drawRect(
+            Color.Black,
+            start,
+            Size(size.width - start.x, size.height - start.y),
+            alpha = 0.09f
+        )
+        drawRect(
+            Color.White,
+            size = if (isFacing) Size(start.x, size.height) else Size(size.width, start.y),
+            alpha = 0.05f
+        )
     }
 }
 
 /** Content that rests at the bottom of its page. */
 @Composable
 private fun Foot(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().pagePadding(28.dp, 28.dp), Alignment.BottomStart) { content() }
+    Box(Modifier
+        .fillMaxSize()
+        .pagePadding(28.dp, 28.dp), Alignment.BottomStart) { content() }
 }
 
 /** Under one another on a phone, side by side on the wide lower half of a tabletop. */
 @Composable
 private fun WordsAndButton(state: WelcomeState, onPress: () -> Unit) {
     if (LocalFold.current.window.width >= FacingMinWidth) {
-        Row(horizontalArrangement = Arrangement.spacedBy(56.dp), verticalAlignment = Alignment.Bottom) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(56.dp),
+            verticalAlignment = Alignment.Bottom
+        ) {
             Box(Modifier.weight(1f)) { Words(state) }
             Box(Modifier.weight(1f)) { StartButton(state, onPress) }
         }
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(26.dp)) {
-            Box(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { Words(state) }
+            Box(Modifier
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState())) {
+                Words(
+                    state
+                )
+            }
             StartButton(state, onPress)
         }
     }
@@ -112,10 +136,16 @@ private fun WordsAndButton(state: WelcomeState, onPress: () -> Unit) {
 /** What the sheet is before it is folded, and what it becomes after. Both keep their space throughout. */
 @Composable
 private fun Words(state: WelcomeState) {
-    val turned = animateFloatAsState(if (state.isFolded) 1f else 0f, Motion.settle(), label = "words")
-    val hint = if (state.canBend) "Bend your device, or drag the sheet, to fold it." else "Drag the sheet to fold it."
+    val turned =
+        animateFloatAsState(if (state.isFolded) 1f else 0f, Motion.settle(), label = "words")
+    val hint =
+        if (state.canBend) "Bend your device, or drag the sheet, to fold it." else "Drag the sheet to fold it."
     Box(Modifier.unfoldIn(3)) {
-        Paragraph("Orime", "One day in Kyoto on twelve sheets of paper. $hint", isShown = !state.isFolded, Modifier.foldAway { turned.value })
+        Paragraph(
+            "Orime",
+            "One day in Kyoto on twelve sheets of paper. $hint",
+            isShown = !state.isFolded,
+            Modifier.foldAway { turned.value })
         Paragraph(
             title = "${greeting(Day.now)}, ${Day.TRAVELLER}",
             text = "It is ${Day.date.long()}, and the maples are at their best.",
@@ -140,7 +170,9 @@ private fun StartButton(state: WelcomeState, onPress: () -> Unit) {
     PaperButton(
         text = if (state.isFolded) "Start the day" else "Fold it for me",
         onClick = onPress,
-        modifier = Modifier.fillMaxWidth().unfoldIn(5),
+        modifier = Modifier
+            .fillMaxWidth()
+            .unfoldIn(5),
         icon = if (state.isFolded) R.drawable.ic_wb_twilight else null,
         tone = ButtonTone.Back,
     )

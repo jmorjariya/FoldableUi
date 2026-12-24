@@ -33,25 +33,57 @@ internal fun TimerView(kitchen: KitchenState, modifier: Modifier = Modifier) {
     val isServed = kitchen.isServed
     val served by animateFloatAsState(if (isServed) 1f else 0f, Motion.glide(), label = "served")
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
-            PaperFan(kitchen.share, kitchen.isTimeUp, Modifier.fillMaxSize().graphicsLayer { alpha = 1f - served })
+        Box(Modifier
+            .weight(1f)
+            .fillMaxWidth(), Alignment.Center) {
+            PaperFan(
+                kitchen.share,
+                kitchen.isTimeUp,
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = 1f - served })
             FoldedPaper(
                 Figures.Bowl,
-                Modifier.fillMaxSize().padding(8.dp).graphicsLayer { alpha = served },
+                Modifier
+                    .fillMaxSize()
+                    .padding(8.dp)
+                    .graphicsLayer { alpha = served },
                 Orime.sheet.turnedOver(),
                 progress = { served },
             )
         }
         Box(Modifier.padding(top = 6.dp), Alignment.Center) {
             val seconds = ceil(kitchen.remaining).toInt()
-            RollingText(seconds.asTimer(), Orime.type.hero, Modifier.foldAway { served }.spokenIf(!isServed), isClock = true)
-            FittingText("Itadakimasu", Orime.type.display, Modifier.foldAway { 1f - served }.spokenIf(isServed))
+            RollingText(
+                seconds.asTimer(),
+                Orime.type.hero,
+                Modifier
+                    .foldAway { served }
+                    .spokenIf(!isServed),
+                isClock = true
+            )
+            FittingText(
+                "Itadakimasu",
+                Orime.type.display,
+                Modifier
+                    .foldAway { 1f - served }
+                    .spokenIf(isServed)
+            )
         }
-        Replacing(kitchen.caption, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { FittingText(it, Orime.type.label, maxLines = 1) }
+        Replacing(
+            kitchen.caption,
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+            FittingText(
+                it,
+                Orime.type.label,
+                maxLines = 1
+            )
+        }
     }
 }
 
-private fun Modifier.spokenIf(isShown: Boolean): Modifier = if (isShown) this else clearAndSetSemantics {}
+private fun Modifier.spokenIf(isShown: Boolean): Modifier =
+    if (isShown) this else clearAndSetSemantics {}
 
 private val KitchenState.caption: String
     get() = when {

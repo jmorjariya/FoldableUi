@@ -84,10 +84,12 @@ private fun Heading(title: String, modifier: Modifier, detail: @Composable () ->
 }
 
 @Composable
-private fun Detail(text: String) = FittingText(text, Orime.type.small, color = Orime.sheet.onGroundSoft, maxLines = 1)
+private fun Detail(text: String) =
+    FittingText(text, Orime.type.small, color = Orime.sheet.onGroundSoft, maxLines = 1)
 
 @Composable
-private fun PageCount(text: String) = RollingText(text, Orime.type.small, color = Orime.sheet.onGroundSoft)
+private fun PageCount(text: String) =
+    RollingText(text, Orime.type.small, color = Orime.sheet.onGroundSoft)
 
 @Composable
 private fun TextSize(state: ReaderState) {
@@ -97,8 +99,18 @@ private fun TextSize(state: ReaderState) {
 
 @Composable
 private fun SmallerText(state: ReaderState) =
-    PaperIconButton(R.drawable.ic_text_decrease, "Smaller text", state::reduce, enabled = state.canReduce)
+    PaperIconButton(
+        R.drawable.ic_text_decrease,
+        "Smaller text",
+        state::reduce,
+        enabled = state.canReduce
+    )
 
 @Composable
 private fun LargerText(state: ReaderState) =
-    PaperIconButton(R.drawable.ic_text_increase, "Larger text", state::enlarge, enabled = state.canEnlarge)
+    PaperIconButton(
+        R.drawable.ic_text_increase,
+        "Larger text",
+        state::enlarge,
+        enabled = state.canEnlarge
+    )

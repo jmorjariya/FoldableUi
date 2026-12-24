@@ -47,14 +47,24 @@ private const val LAST_TO_UNFOLD = 7
 
 /** The letter box. [selected] is the letter lying open beside it, if there is room for one. */
 @Composable
-internal fun LetterList(mail: MailState, selected: Letter?, scroll: LazyGridState, modifier: Modifier = Modifier) {
+internal fun LetterList(
+    mail: MailState,
+    selected: Letter?,
+    scroll: LazyGridState,
+    modifier: Modifier = Modifier
+) {
     val letters = mail.shown
     LazyPage(modifier, scroll) {
         item(key = "title") {
             PageTitle("Mail", unreadLetters(mail.unread), Modifier.unfoldIn(0))
         }
         item(key = "filter") {
-            ChipRow(MailFilter.entries.map { it.label }, mail.filter.ordinal, { mail.choose(MailFilter.entries[it]) }, Modifier.unfoldIn(1))
+            ChipRow(
+                MailFilter.entries.map { it.label },
+                mail.filter.ordinal,
+                { mail.choose(MailFilter.entries[it]) },
+                Modifier.unfoldIn(1)
+            )
         }
         itemsIndexed(letters, key = { _, letter -> letter.id }) { index, letter ->
             LetterRow(
@@ -84,15 +94,38 @@ private fun Empty(filter: MailFilter) {
         MailFilter.Unread -> "You have read everything."
         MailFilter.Starred -> "Star a letter to keep it here."
     }
-    Text(text, Modifier.padding(vertical = 24.dp), color = Orime.sheet.onGroundSoft, style = Orime.type.body)
+    Text(
+        text,
+        Modifier.padding(vertical = 24.dp),
+        color = Orime.sheet.onGroundSoft,
+        style = Orime.type.body
+    )
 }
 
 @Composable
-private fun LetterRow(letter: Letter, isSelected: Boolean, onOpen: () -> Unit, onArchive: () -> Unit, modifier: Modifier) {
+private fun LetterRow(
+    letter: Letter,
+    isSelected: Boolean,
+    onOpen: () -> Unit,
+    onArchive: () -> Unit,
+    modifier: Modifier
+) {
     val sheet = Orime.sheet
-    val paper by animateColorAsState(if (isSelected) sheet.front else sheet.raised, Motion.settle(), label = "paper")
-    val ink by animateColorAsState(if (isSelected) sheet.onFront else sheet.onGround, Motion.settle(), label = "ink")
-    val soft by animateColorAsState(if (isSelected) sheet.onFront else sheet.onGroundSoft, Motion.settle(), label = "soft")
+    val paper by animateColorAsState(
+        if (isSelected) sheet.front else sheet.raised,
+        Motion.settle(),
+        label = "paper"
+    )
+    val ink by animateColorAsState(
+        if (isSelected) sheet.onFront else sheet.onGround,
+        Motion.settle(),
+        label = "ink"
+    )
+    val soft by animateColorAsState(
+        if (isSelected) sheet.onFront else sheet.onGroundSoft,
+        Motion.settle(),
+        label = "soft"
+    )
     Row(
         modifier
             .fillMaxWidth()
@@ -111,13 +144,31 @@ private fun LetterRow(letter: Letter, isSelected: Boolean, onOpen: () -> Unit, o
     ) {
         Portrait(letter.from, Modifier.size(46.dp))
         Column(Modifier.weight(1f)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(letter.from.name, Modifier.weight(1f, fill = false), soft, style = Orime.type.label)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    letter.from.name,
+                    Modifier.weight(1f, fill = false),
+                    soft,
+                    style = Orime.type.label
+                )
                 if (letter.isUnread) UnreadDot(if (isSelected) ink else sheet.mark)
             }
             FittingText(letter.subject, Orime.type.heading, color = ink)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(letter.body.first(), Modifier.weight(1f), soft, style = Orime.type.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    letter.body.first(),
+                    Modifier.weight(1f),
+                    soft,
+                    style = Orime.type.body,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
                 Text(letter.received, color = soft, style = Orime.type.small)
             }
         }
@@ -126,7 +177,10 @@ private fun LetterRow(letter: Letter, isSelected: Boolean, onOpen: () -> Unit, o
 
 @Composable
 private fun UnreadDot(color: Color) =
-    Box(Modifier.size(9.dp).semantics { contentDescription = "Not read yet" }.background(color, CircleShape))
+    Box(Modifier
+        .size(9.dp)
+        .semantics { contentDescription = "Not read yet" }
+        .background(color, CircleShape))
 
 /** The origami figure that stands for somebody, folded from their own paper. */
 @Composable

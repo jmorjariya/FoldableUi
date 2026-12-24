@@ -62,7 +62,8 @@ private fun sliceOf(wedge: Wedge, radius: Float) = Path().apply {
 /** The line around a cut in pixels from the tip, drawn at [scale] of its size around its own middle. */
 internal fun outlineOf(cut: Cut, wedge: Wedge, radius: Float, scale: Float = 1f): Path {
     val corners = cut.outline.map { wedge.place(it) * radius }
-    val middle = Offset(corners.map { it.x }.average().toFloat(), corners.map { it.y }.average().toFloat())
+    val middle =
+        Offset(corners.map { it.x }.average().toFloat(), corners.map { it.y }.average().toFloat())
     return Path().apply {
         corners.map { middle + (it - middle) * scale }.forEachIndexed { index, corner ->
             if (index == 0) moveTo(corner.x, corner.y) else lineTo(corner.x, corner.y)

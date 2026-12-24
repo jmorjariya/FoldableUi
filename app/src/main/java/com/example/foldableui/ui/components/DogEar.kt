@@ -18,7 +18,11 @@ import androidx.compose.ui.unit.dp
 
 /** A rounded sheet whose top right corner has been folded away along a line [ear] long. */
 class DogEarShape(private val radius: Dp, private val ear: Dp) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density
+    ): Outline {
         val r = with(density) { radius.toPx() }
         val fold = with(density) { ear.toPx() }
         return Outline.Generic(sheetWithoutCorner(size, r, fold))

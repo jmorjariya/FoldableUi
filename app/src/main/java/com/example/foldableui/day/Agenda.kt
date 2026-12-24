@@ -62,7 +62,8 @@ class Agenda(events: List<Event> = tripPlan) {
 
     fun next(date: LocalDate, time: LocalTime): Event? = on(date).firstOrNull { it.start > time }
 
-    fun after(date: LocalDate): List<Event> = events.filter { it.date > date }.sortedWith(compareBy({ it.date }, { it.start }))
+    fun after(date: LocalDate): List<Event> =
+        events.filter { it.date > date }.sortedWith(compareBy({ it.date }, { it.start }))
 
     /** Whatever else is going on for some of the time from [start] to [end], apart from [itself]. */
     fun clash(date: LocalDate, start: LocalTime, end: LocalTime, itself: Event? = null): Event? =
@@ -72,7 +73,12 @@ class Agenda(events: List<Event> = tripPlan) {
     fun freeTimes(date: LocalDate, after: LocalTime): List<FreeTime> {
         val day = on(date)
         return day.drop(1)
-            .mapIndexed { index, next -> FreeTime(day.take(index + 1).maxOf { it.end }, next.start) }
+            .mapIndexed { index, next ->
+                FreeTime(
+                    day.take(index + 1).maxOf { it.end },
+                    next.start
+                )
+            }
             .filter { it.start >= after && it.minutes >= HOUR }
     }
 

@@ -51,8 +51,13 @@ internal fun DayCell(
     val sheet = Orime.sheet
     val haptics = LocalHapticFeedback.current
     val resting = if (isInMonth) sheet.onGround else sheet.onGroundSoft
-    val ink by animateColorAsState(if (isChosen) sheet.onFront else resting, Motion.settle(), label = "ink")
-    val marks = events.take(MOST_MARKS).map { if (isChosen) ink else it.kind.sheet.colors(sheet.isDark).front }
+    val ink by animateColorAsState(
+        if (isChosen) sheet.onFront else resting,
+        Motion.settle(),
+        label = "ink"
+    )
+    val marks = events.take(MOST_MARKS)
+        .map { if (isChosen) ink else it.kind.sheet.colors(sheet.isDark).front }
     Box(
         modifier
             .fillMaxHeight()
@@ -60,9 +65,16 @@ internal fun DayCell(
                 haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                 onChoose()
             }
-            .semantics { contentDescription = "${date.long()}, ${countOf(events).replaceFirstChar(Char::lowercase)}" }
+            .semantics {
+                contentDescription =
+                    "${date.long()}, ${countOf(events).replaceFirstChar(Char::lowercase)}"
+            }
             .drawBehind {
-                if (date == Day.date) drawSlip(Rect(Offset.Zero, size), sheet.mark, Stroke(2.dp.toPx()))
+                if (date == Day.date) drawSlip(
+                    Rect(Offset.Zero, size),
+                    sheet.mark,
+                    Stroke(2.dp.toPx())
+                )
                 drawMarks(marks)
             },
         contentAlignment = Alignment.Center,
@@ -103,7 +115,14 @@ private fun DrawScope.drawMarks(colors: List<Color>) {
     val side = 5.5.dp.toPx()
     val gap = 9.dp.toPx()
     colors.forEachIndexed { index, color ->
-        val middle = Offset(center.x + (index - (colors.size - 1) / 2f) * gap, center.y + 13.dp.toPx())
-        rotate(45f, middle) { drawRect(color, middle - Offset(side / 2, side / 2), Size(side, side)) }
+        val middle =
+            Offset(center.x + (index - (colors.size - 1) / 2f) * gap, center.y + 13.dp.toPx())
+        rotate(45f, middle) {
+            drawRect(
+                color,
+                middle - Offset(side / 2, side / 2),
+                Size(side, side)
+            )
+        }
     }
 }

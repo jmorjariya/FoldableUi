@@ -56,7 +56,14 @@ fun FlapSwitch(
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(TrackSize).alpha(if (enabled) 1f else DISABLED_ALPHA)) { drawSwitch(turn.value.coerceIn(0f, 1f), sheet) }
+        Canvas(Modifier
+            .size(TrackSize)
+            .alpha(if (enabled) 1f else DISABLED_ALPHA)) {
+            drawSwitch(
+                turn.value.coerceIn(0f, 1f),
+                sheet
+            )
+        }
     }
 }
 
@@ -66,7 +73,11 @@ private fun DrawScope.drawSwitch(turn: Float, sheet: SheetColors) {
     val inset = 3.dp.toPx()
     val reach = (size.width / 2 - inset) * cos(turn * PI).toFloat()
     val standing = 1f - abs(cos(turn * PI)).toFloat()
-    val face = lerp(if (sheet.isDark) sheet.onGroundSoft else Color.White, sheet.back, if (turn > 0.5f) 1f else 0f)
+    val face = lerp(
+        if (sheet.isDark) sheet.onGroundSoft else Color.White,
+        sheet.back,
+        if (turn > 0.5f) 1f else 0f
+    )
     drawFlap(reach, inset, radius - inset / 2, lerp(face, Color.Black, 0.25f * standing))
     drawLine(
         color = Color.Black.copy(alpha = 0.16f),
@@ -80,7 +91,8 @@ private fun DrawScope.drawSwitch(turn: Float, sheet: SheetColors) {
 private fun DrawScope.drawFlap(reach: Float, inset: Float, radius: Float, color: Color) {
     val hinge = size.width / 2
     val outer = CornerRadius(minOf(radius, abs(reach)))
-    val bounds = Rect(Offset(minOf(hinge, hinge - reach), inset), Size(abs(reach), size.height - 2 * inset))
+    val bounds =
+        Rect(Offset(minOf(hinge, hinge - reach), inset), Size(abs(reach), size.height - 2 * inset))
     val shape = if (reach > 0) {
         RoundRect(bounds, topLeft = outer, bottomLeft = outer)
     } else {

@@ -43,7 +43,11 @@ internal fun ReplyBox(reply: Reply, onSend: () -> Unit, modifier: Modifier) {
         Arrangement.spacedBy(8.dp),
     ) {
         if (!LocalFold.current.isLetterPageLow) Suggestions(reply.draft, isIdle)
-        Row(Modifier.padding(horizontal = PageMargin), Arrangement.spacedBy(10.dp), Alignment.Bottom) {
+        Row(
+            Modifier.padding(horizontal = PageMargin),
+            Arrangement.spacedBy(10.dp),
+            Alignment.Bottom
+        ) {
             PaperField(reply.draft, "Write back", Modifier.weight(1f), lines = 2)
             PaperButton(
                 text = "Send",
@@ -58,7 +62,12 @@ internal fun ReplyBox(reply: Reply, onSend: () -> Unit, modifier: Modifier) {
 
 @Composable
 private fun Suggestions(draft: TextFieldState, isEnabled: Boolean) {
-    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = PageMargin), Arrangement.spacedBy(8.dp)) {
+    Row(
+        Modifier
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = PageMargin),
+        Arrangement.spacedBy(8.dp)
+    ) {
         suggestions.forEach { suggestion ->
             PaperButton(
                 text = suggestion,

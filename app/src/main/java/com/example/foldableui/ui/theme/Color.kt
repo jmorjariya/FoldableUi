@@ -79,7 +79,8 @@ data class SheetColors(
     val mark: Color = markOn(front, onGround, listOf(ground, raised))
 
     /** For what can be pressed on a notice, which is a slip of [onGround]: light on a dark one, coloured on a light one. */
-    val onNotice: Color = markOn(if (isDark) front else back, ground, listOf(onGround), LEAST_TEXT_CONTRAST)
+    val onNotice: Color =
+        markOn(if (isDark) front else back, ground, listOf(onGround), LEAST_TEXT_CONTRAST)
 
     /** The colour of the shade inside a fold. */
     val shadow: Color get() = if (isDark) Color.Black else deep
@@ -185,11 +186,23 @@ private fun Sheet.inkOn(surface: Color): Color =
     if (contrast(Color.White, surface) >= contrast(deep, surface)) Color.White else deep
 
 /** [front] in its own hue, only as much darker or lighter as it takes to show on every one of [papers]. */
-private fun markOn(front: Color, ink: Color, papers: List<Color>, least: Float = LEAST_MARK_CONTRAST): Color {
+private fun markOn(
+    front: Color,
+    ink: Color,
+    papers: List<Color>,
+    least: Float = LEAST_MARK_CONTRAST
+): Color {
     val (lightness, a, b) = front.convert(ColorSpaces.Oklab)
     val end = if (ink.luminance() < papers.first().luminance()) 0f else 1f
     return (0 until MARK_STEPS).asSequence()
-        .map { step -> Color(lerp(lightness, end, step / MARK_STEPS.toFloat()), a, b, colorSpace = ColorSpaces.Oklab).convert(ColorSpaces.Srgb) }
+        .map { step ->
+            Color(
+                lerp(lightness, end, step / MARK_STEPS.toFloat()),
+                a,
+                b,
+                colorSpace = ColorSpaces.Oklab
+            ).convert(ColorSpaces.Srgb)
+        }
         .firstOrNull { mark -> papers.all { contrast(mark, it) >= least } }
         ?: ink
 }

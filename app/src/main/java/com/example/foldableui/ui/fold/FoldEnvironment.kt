@@ -45,8 +45,12 @@ data class FoldEnvironment(
         get() = when (spread) {
             is Spread.Facing -> {
                 val underDock = if (dock == DockSide.Bottom) UnderDock else 0.dp
-                insets.copy(end = 0.dp) to insets.copy(start = 0.dp, bottom = insets.bottom - underDock)
+                insets.copy(end = 0.dp) to insets.copy(
+                    start = 0.dp,
+                    bottom = insets.bottom - underDock
+                )
             }
+
             else -> insets.copy(bottom = 0.dp) to insets.copy(top = 0.dp)
         }
 }
@@ -90,7 +94,12 @@ fun currentHinge(): Hinge? {
     return with(LocalDensity.current) {
         val bounds = info.bounds
         Hinge(
-            bounds = DpRect(bounds.left.toDp(), bounds.top.toDp(), bounds.right.toDp(), bounds.bottom.toDp()),
+            bounds = DpRect(
+                bounds.left.toDp(),
+                bounds.top.toDp(),
+                bounds.right.toDp(),
+                bounds.bottom.toDp()
+            ),
             isVertical = info.isVertical,
             isHalfOpen = !info.isFlat,
         )

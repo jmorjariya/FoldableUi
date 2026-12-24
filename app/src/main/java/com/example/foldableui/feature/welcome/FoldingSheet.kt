@@ -42,8 +42,8 @@ import com.example.foldableui.ui.paper.FigureShadow
 import com.example.foldableui.ui.paper.Figures
 import com.example.foldableui.ui.paper.FoldedPaper
 import com.example.foldableui.ui.theme.Orime
-import kotlin.math.PI
 import kotlinx.coroutines.launch
+import kotlin.math.PI
 
 /** Dragging this far, in any direction, folds the whole crane. */
 private val FullFold = 210.dp
@@ -70,9 +70,15 @@ internal fun FoldingSheet(state: WelcomeState, hingeAngle: Float?) {
                 .glide(this)
                 .size(side)
                 .pointerInput(state) {
-                    detectFold(state::grab, onDrag = { scope.launch { state.drag(it) } }, onEnd = { scope.launch { state.letGo() } })
+                    detectFold(
+                        state::grab,
+                        onDrag = { scope.launch { state.drag(it) } },
+                        onEnd = { scope.launch { state.letGo() } })
                 }
-                .semantics { contentDescription = if (state.isFolded) "Paper crane" else "Flat sheet of paper" }
+                .semantics {
+                    contentDescription =
+                        if (state.isFolded) "Paper crane" else "Flat sheet of paper"
+                }
                 .graphicsLayer {
                     val arrived = entranceProgress(entrance(), 0)
                     alpha = arrived
@@ -81,28 +87,49 @@ internal fun FoldingSheet(state: WelcomeState, hingeAngle: Float?) {
                     if (state.isFolded) translationY = hover * HoverHeight.toPx() * state.progress
                 },
         ) {
-            Paper(progress = { if (state.progress > 0f) state.progress else nudge }, light = lightFrom(hingeAngle))
+            Paper(
+                progress = { if (state.progress > 0f) state.progress else nudge },
+                light = lightFrom(hingeAngle)
+            )
         }
     }
 }
 
 /** Bending the device swings the light across the paper, as it would with a real sheet in your hands. */
-private fun lightFrom(hingeAngle: Float?): Float = (1f - openForHinge(hingeAngle ?: FLAT)) * LIGHT_SWING
+private fun lightFrom(hingeAngle: Float?): Float =
+    (1f - openForHinge(hingeAngle ?: FLAT)) * LIGHT_SWING
 
 @Composable
 private fun Paper(progress: () -> Float, light: Float) {
     FigureShadow(Figures.Crane, Modifier.fillMaxSize(), progress = progress)
-    FoldedPaper(Figures.Crane, Modifier.fillMaxSize(), Orime.sheet.turnedOver(), light = { light }, progress = progress)
+    FoldedPaper(
+        Figures.Crane,
+        Modifier.fillMaxSize(),
+        Orime.sheet.turnedOver(),
+        light = { light },
+        progress = progress
+    )
 }
 
 /** Centre and size of the sheet: across the hinge when open, on the upper page otherwise. */
 private fun FoldEnvironment.sheetPlace(): Pair<DpOffset, Dp> = when (val spread = spread) {
     is Spread.Facing ->
-        DpOffset(spread.first + spread.gutter / 2, window.height * 0.4f) to minOf(window.width * 0.6f, window.height * 0.56f)
+        DpOffset(
+            spread.first + spread.gutter / 2,
+            window.height * 0.4f
+        ) to minOf(window.width * 0.6f, window.height * 0.56f)
+
     is Spread.Stacked ->
-        DpOffset(window.width / 2, (spread.first + insets.top) / 2) to minOf(window.width, spread.first - insets.top) * 0.76f
+        DpOffset(window.width / 2, (spread.first + insets.top) / 2) to minOf(
+            window.width,
+            spread.first - insets.top
+        ) * 0.76f
+
     Spread.Single ->
-        DpOffset(window.width / 2, window.height * 0.33f) to minOf(window.width * 0.76f, window.height * 0.44f)
+        DpOffset(window.width / 2, window.height * 0.33f) to minOf(
+            window.width * 0.76f,
+            window.height * 0.44f
+        )
 }
 
 /** A click under the finger at every step of the fold, like a crease being pressed flat. */
@@ -120,7 +147,11 @@ private fun StepTicks(state: WelcomeState) {
     }
 }
 
-private suspend fun PointerInputScope.detectFold(onStart: () -> Unit, onDrag: (Float) -> Unit, onEnd: () -> Unit) {
+private suspend fun PointerInputScope.detectFold(
+    onStart: () -> Unit,
+    onDrag: (Float) -> Unit,
+    onEnd: () -> Unit
+) {
     var from = Offset.Zero
     detectDragGestures(
         onDragStart = { from = it; onStart() },
@@ -139,25 +170,30 @@ private const val NUDGE = 0.085f
 
 /** A corner lifts now and then to show that the sheet can be folded. */
 @Composable
-private fun rememberNudge(): State<Float> = rememberInfiniteTransition(label = "nudge").animateFloat(
-    initialValue = 0f,
-    targetValue = 0f,
-    animationSpec = infiniteRepeatable(
-        keyframes {
-            durationMillis = NUDGE_MILLIS
-            0f at NUDGE_MILLIS / 2
-            NUDGE at NUDGE_MILLIS * 2 / 3
-            0f at NUDGE_MILLIS * 5 / 6
-        },
-    ),
-    label = "nudge",
-)
+private fun rememberNudge(): State<Float> =
+    rememberInfiniteTransition(label = "nudge").animateFloat(
+        initialValue = 0f,
+        targetValue = 0f,
+        animationSpec = infiniteRepeatable(
+            keyframes {
+                durationMillis = NUDGE_MILLIS
+                0f at NUDGE_MILLIS / 2
+                NUDGE at NUDGE_MILLIS * 2 / 3
+                0f at NUDGE_MILLIS * 5 / 6
+            },
+        ),
+        label = "nudge",
+    )
 
 /** The finished crane rides gently up and down. */
 @Composable
-private fun rememberHover(): State<Float> = rememberInfiniteTransition(label = "hover").animateFloat(
-    initialValue = -1f,
-    targetValue = 1f,
-    animationSpec = infiniteRepeatable(tween(HOVER_MILLIS, easing = LinearEasing), RepeatMode.Reverse),
-    label = "hover",
-)
+private fun rememberHover(): State<Float> =
+    rememberInfiniteTransition(label = "hover").animateFloat(
+        initialValue = -1f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            tween(HOVER_MILLIS, easing = LinearEasing),
+            RepeatMode.Reverse
+        ),
+        label = "hover",
+    )

@@ -21,7 +21,8 @@ private const val COVER_ANGLE = 40f
 private const val CLOSED_ANGLE = 10f
 
 /** How much of the paper on it a device open to [degrees] has folded: none when flat, all near a right angle. */
-fun foldForHinge(degrees: Float): Float = ((FLAT_ANGLE - degrees) / (FLAT_ANGLE - FOLDED_ANGLE)).coerceIn(0f, 1f)
+fun foldForHinge(degrees: Float): Float =
+    ((FLAT_ANGLE - degrees) / (FLAT_ANGLE - FOLDED_ANGLE)).coerceIn(0f, 1f)
 
 /** How far a sheet is open that opens and closes along with the device. On the cover of a closed one it lies flat again. */
 fun openForHinge(degrees: Float): Float {
@@ -44,7 +45,11 @@ fun rememberHingeAngle(): State<Float?> {
 
             override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) = Unit
         }
-        if (sensor != null) manager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
+        if (sensor != null) manager.registerListener(
+            listener,
+            sensor,
+            SensorManager.SENSOR_DELAY_UI
+        )
         onPauseOrDispose { manager?.unregisterListener(listener) }
     }
     return angle

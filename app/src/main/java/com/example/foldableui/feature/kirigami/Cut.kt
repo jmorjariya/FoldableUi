@@ -50,13 +50,19 @@ private fun List<Offset>.surrounds(point: Offset): Boolean = indices.sumOf<Int> 
 
 /** Points spread over a layer, close enough together for even the smallest hole to meet some of them. */
 private val probes: List<Offset> = (1 until PROBES_ACROSS).flatMap { column ->
-    (1 until PROBES_ALONG).map { row -> Offset(column / PROBES_ACROSS.toFloat(), row / PROBES_ALONG.toFloat()) }
+    (1 until PROBES_ALONG).map { row ->
+        Offset(
+            column / PROBES_ACROSS.toFloat(),
+            row / PROBES_ALONG.toFloat()
+        )
+    }
 }
 
 /** What a stroke of the scissors goes around, or a slit if that is next to nothing. Null if they have hardly moved. */
 internal fun cutAlong(stroke: List<Offset>, wedge: Wedge): Cut? {
     val corners = stroke.map(wedge::place)
-    val area = corners.zip(corners.drop(1) + corners.first()) { a, b -> a.x * b.y - b.x * a.y }.sum() / 2
+    val area =
+        corners.zip(corners.drop(1) + corners.first()) { a, b -> a.x * b.y - b.x * a.y }.sum() / 2
     if (abs(area) >= SMALLEST_AREA) return Cut(stroke)
     val start = corners.first()
     val end = corners.maxBy { (it - start).getDistance() }

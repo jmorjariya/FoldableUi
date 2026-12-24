@@ -35,14 +35,18 @@ internal data class BookFrame(val first: DpRect, val second: DpRect?, val isUpri
     val isFacing: Boolean get() = second != null && isUpright
 
     /** Everything from the first page to the last. */
-    val whole: DpRect get() = second?.let { first.copy(right = it.right, bottom = it.bottom) } ?: first
+    val whole: DpRect
+        get() = second?.let { first.copy(right = it.right, bottom = it.bottom) } ?: first
 
     /** Size of the block of text on each page. */
     val column: DpSize
         get() {
             val width = min(first.width, second?.width ?: first.width)
             val height = min(first.height, second?.height ?: first.height)
-            return DpSize((width - SideMargin * 2).coerceAtMost(WidestLine), height - TopMargin - FolioHeight)
+            return DpSize(
+                (width - SideMargin * 2).coerceAtMost(WidestLine),
+                height - TopMargin - FolioHeight
+            )
         }
 }
 
@@ -64,11 +68,16 @@ internal fun bookFrame(fold: FoldEnvironment): BookFrame {
             isUpright = false,
         )
 
-        Spread.Single -> BookFrame(DpRect(left, top, right, bottom), second = null, isUpright = true)
+        Spread.Single -> BookFrame(
+            DpRect(left, top, right, bottom),
+            second = null,
+            isUpright = true
+        )
     }
 }
 
-internal fun Modifier.at(rect: DpRect): Modifier = offset(rect.left, rect.top).size(rect.width, rect.height)
+internal fun Modifier.at(rect: DpRect): Modifier =
+    offset(rect.left, rect.top).size(rect.width, rect.height)
 
 internal fun Modifier.above(rect: DpRect, height: Dp = StripHeight): Modifier =
     offset(rect.left, rect.top - height).size(rect.width, height)

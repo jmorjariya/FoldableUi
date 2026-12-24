@@ -43,5 +43,8 @@ internal fun Modifier.foldAwayToArchive(onArchive: () -> Unit): Modifier {
                 dragged.animateTo(0f, Motion.settle())
             }
         })
-        .openFromCrease(Crease(position = 0.5f, isVertical = true), shade) { 1f - abs(dragged.value) }
+        .openFromCrease(
+            Crease(position = 0.5f, isVertical = true),
+            shade
+        ) { 1f - abs(dragged.value) }
 }

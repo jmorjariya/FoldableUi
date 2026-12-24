@@ -37,7 +37,9 @@ import kotlinx.coroutines.launch
  * one half catching the light while the other falls into shade. Keyboard focus draws a ring.
  */
 object CreaseIndication : IndicationNodeFactory {
-    override fun create(interactionSource: InteractionSource): DelegatableNode = CreaseNode(interactionSource)
+    override fun create(interactionSource: InteractionSource): DelegatableNode =
+        CreaseNode(interactionSource)
+
     override fun equals(other: Any?) = other === this
     override fun hashCode() = System.identityHashCode(this)
 }
@@ -63,7 +65,8 @@ private class CreaseNode(private val source: InteractionSource) :
             source.interactions.filterIsInstance<PressInteraction>().collectLatest(::react)
         }
         coroutineScope.launch {
-            source.interactions.filterIsInstance<FocusInteraction>().collect { isFocused = it is FocusInteraction.Focus }
+            source.interactions.filterIsInstance<FocusInteraction>()
+                .collect { isFocused = it is FocusInteraction.Focus }
         }
     }
 
@@ -101,7 +104,13 @@ private fun DrawScope.drawCrease(depth: Float) {
     val half = Size(size.width / 2, size.height)
     drawRect(Color.White, size = half, alpha = LIGHT * depth, blendMode = BlendMode.SrcAtop)
     val middle = Offset(half.width, 0f)
-    drawRect(Color.Black, topLeft = middle, size = half, alpha = SHADE * depth, blendMode = BlendMode.SrcAtop)
+    drawRect(
+        Color.Black,
+        topLeft = middle,
+        size = half,
+        alpha = SHADE * depth,
+        blendMode = BlendMode.SrcAtop
+    )
 }
 
 private fun DrawScope.drawFocusRing(color: Color) {

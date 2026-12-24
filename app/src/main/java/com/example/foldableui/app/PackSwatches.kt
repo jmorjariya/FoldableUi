@@ -69,12 +69,26 @@ private const val FIGURE_SHARE = 0.62f
 /** The twelve sheets as swatches. [position] is the sheet the large page currently shows. */
 @Composable
 internal fun SwatchPage(position: () -> Float, onOpen: (Destination) -> Unit) {
-    Column(Modifier.fillMaxSize().pagePadding(horizontal = PageMargin - RingReach, vertical = 10.dp)) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .pagePadding(horizontal = PageMargin - RingReach, vertical = 10.dp)
+    ) {
         if (!isPageFullWidth) {
-            PageTitle(Destination.Pack.title, Destination.Pack.blurb, Modifier.padding(horizontal = RingReach, vertical = 10.dp))
+            PageTitle(
+                Destination.Pack.title,
+                Destination.Pack.blurb,
+                Modifier.padding(horizontal = RingReach, vertical = 10.dp)
+            )
         }
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            Swatches(room = DpSize(maxWidth - RingReach * 2, maxHeight - RingReach * 2), position, onOpen)
+        BoxWithConstraints(Modifier
+            .weight(1f)
+            .fillMaxWidth()) {
+            Swatches(
+                room = DpSize(maxWidth - RingReach * 2, maxHeight - RingReach * 2),
+                position,
+                onOpen
+            )
         }
     }
 }
@@ -84,9 +98,19 @@ private fun Swatches(room: DpSize, position: () -> Float, onOpen: (Destination) 
     val sheets = Destination.packed
     val columns = columnsFor(room, sheets.size)
     val side = swatchSide(room, sheets.size, columns).coerceAtLeast(SmallestSwatch)
-    DealtGrid(columns, room.height, Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(RingReach)) {
+    DealtGrid(
+        columns,
+        room.height,
+        Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(RingReach)
+    ) {
         sheets.forEachIndexed { index, destination ->
-            Swatch(destination, side, closeness = { 1f - (position() - index).absoluteValue }) { onOpen(destination) }
+            Swatch(
+                destination,
+                side,
+                closeness = { 1f - (position() - index).absoluteValue }) { onOpen(destination) }
         }
     }
 }
@@ -111,7 +135,12 @@ private const val DEAL_DEGREES = 26f
  * out from a pile in the middle when the screen enters.
  */
 @Composable
-private fun DealtGrid(columns: Int, height: Dp, modifier: Modifier, content: @Composable () -> Unit) {
+private fun DealtGrid(
+    columns: Int,
+    height: Dp,
+    modifier: Modifier,
+    content: @Composable () -> Unit
+) {
     val clock = LocalEntrance.current
     Layout(content, modifier) { measurables, constraints ->
         val gap = SwatchGap.roundToPx()
@@ -140,7 +169,12 @@ private fun DealtGrid(columns: Int, height: Dp, modifier: Modifier, content: @Co
 }
 
 @Composable
-private fun Swatch(destination: Destination, side: Dp, closeness: () -> Float, onClick: () -> Unit) {
+private fun Swatch(
+    destination: Destination,
+    side: Dp,
+    closeness: () -> Float,
+    onClick: () -> Unit
+) {
     val dark = Orime.paper.isDark
     val colors = remember(destination, dark) { destination.sheet.colors(dark) }
     val interactions = remember { MutableInteractionSource() }
@@ -148,7 +182,13 @@ private fun Swatch(destination: Destination, side: Dp, closeness: () -> Float, o
     val ear = animateDpAsState(side * if (isPressed) 0.42f else 0.2f, Motion.crisp(), label = "ear")
     Column(
         Modifier
-            .clickable(interactions, LocalIndication.current, role = Role.Button, onClickLabel = "Open", onClick = onClick)
+            .clickable(
+                interactions,
+                LocalIndication.current,
+                role = Role.Button,
+                onClickLabel = "Open",
+                onClick = onClick
+            )
             .semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -172,7 +212,10 @@ private fun Swatch(destination: Destination, side: Dp, closeness: () -> Float, o
         FittingText(
             text = destination.title,
             style = Orime.type.small,
-            modifier = Modifier.height(CaptionHeight).fillMaxWidth().wrapContentHeight(Alignment.Bottom),
+            modifier = Modifier
+                .height(CaptionHeight)
+                .fillMaxWidth()
+                .wrapContentHeight(Alignment.Bottom),
             textAlign = TextAlign.Center,
             maxLines = 1,
         )

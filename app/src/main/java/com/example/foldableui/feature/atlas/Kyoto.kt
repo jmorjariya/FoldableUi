@@ -33,34 +33,63 @@ internal val whereabouts: Map<String, Offset> = mapOf(
 )
 
 internal val kamo = listOf(
-    kyoto(35.1120, 135.7500), kyoto(35.0850, 135.7440), kyoto(35.0720, 135.7480), kyoto(35.0560, 135.7560), kyoto(35.0440, 135.7625), kyoto(35.0300, 135.7718),
-    kyoto(35.0170, 135.7712), kyoto(35.0038, 135.7712), kyoto(34.9957, 135.7678), kyoto(34.9890, 135.7675),
-    kyoto(34.9790, 135.7650), kyoto(34.9700, 135.7590), kyoto(34.9600, 135.7500), kyoto(34.9420, 135.7390),
+    kyoto(35.1120, 135.7500),
+    kyoto(35.0850, 135.7440),
+    kyoto(35.0720, 135.7480),
+    kyoto(35.0560, 135.7560),
+    kyoto(35.0440, 135.7625),
+    kyoto(35.0300, 135.7718),
+    kyoto(35.0170, 135.7712),
+    kyoto(35.0038, 135.7712),
+    kyoto(34.9957, 135.7678),
+    kyoto(34.9890, 135.7675),
+    kyoto(34.9790, 135.7650),
+    kyoto(34.9700, 135.7590),
+    kyoto(34.9600, 135.7500),
+    kyoto(34.9420, 135.7390),
 )
 
 internal val takano = listOf(
-    kyoto(35.1120, 135.8160), kyoto(35.0850, 135.8060), kyoto(35.0720, 135.8010), kyoto(35.0570, 135.7930), kyoto(35.0430, 135.7800), kyoto(35.0300, 135.7718),
+    kyoto(35.1120, 135.8160),
+    kyoto(35.0850, 135.8060),
+    kyoto(35.0720, 135.8010),
+    kyoto(35.0570, 135.7930),
+    kyoto(35.0430, 135.7800),
+    kyoto(35.0300, 135.7718),
 )
 
 internal val katsura = listOf(
-    kyoto(35.0100, 135.6900), kyoto(34.9960, 135.7030), kyoto(34.9800, 135.7130), kyoto(34.9640, 135.7270), kyoto(34.9420, 135.7390),
+    kyoto(35.0100, 135.6900),
+    kyoto(34.9960, 135.7030),
+    kyoto(34.9800, 135.7130),
+    kyoto(34.9640, 135.7270),
+    kyoto(34.9420, 135.7390),
 )
 
 /** The railway line that passes Kyoto Station, and the one that turns off it to the south. */
 internal val railwayLines = listOf(
     listOf(
-        kyoto(34.9560, 135.6900), kyoto(34.9790, 135.7280), kyoto(34.9858, 135.7450), kyoto(34.9858, 135.7690),
-        kyoto(34.9920, 135.7850), kyoto(34.9900, 135.8300),
+        kyoto(34.9560, 135.6900),
+        kyoto(34.9790, 135.7280),
+        kyoto(34.9858, 135.7450),
+        kyoto(34.9858, 135.7690),
+        kyoto(34.9920, 135.7850),
+        kyoto(34.9900, 135.8300),
     ),
-    listOf(kyoto(34.9858, 135.7588), kyoto(34.9812, 135.7690), kyoto(34.9671, 135.7718), kyoto(34.9420, 135.7680)),
+    listOf(
+        kyoto(34.9858, 135.7588),
+        kyoto(34.9812, 135.7690),
+        kyoto(34.9671, 135.7718),
+        kyoto(34.9420, 135.7680)
+    ),
 )
 
 /** The avenues of the old grid, from edge to edge of the part of town that they cross. */
 internal val avenueLines: List<Pair<Offset, Offset>> =
     listOf(35.0440, 35.0300, 35.0170, 35.0110, 35.0038, 34.9957, 34.9890, 34.9790)
         .map { kyoto(it, 135.7220) to kyoto(it, 135.7780) } +
-        listOf(135.7320, 135.7420, 135.7515, 135.7595, 135.7690, 135.7780)
-            .map { kyoto(35.0440, it) to kyoto(34.9720, it) }
+            listOf(135.7320, 135.7420, 135.7515, 135.7595, 135.7690, 135.7780)
+                .map { kyoto(35.0440, it) to kyoto(34.9720, it) }
 
 private const val LANES = 26
 
@@ -68,7 +97,10 @@ private const val LANES = 26
 internal val laneLines: List<Pair<Offset, Offset>> = (0..LANES).flatMap { index ->
     val latitude = 34.9790 + (35.0440 - 34.9790) * index / LANES
     val longitude = 135.7320 + (135.7690 - 135.7320) * index / LANES
-    listOf(kyoto(latitude, 135.7320) to kyoto(latitude, 135.7690), kyoto(35.0440, longitude) to kyoto(34.9790, longitude))
+    listOf(
+        kyoto(latitude, 135.7320) to kyoto(latitude, 135.7690),
+        kyoto(35.0440, longitude) to kyoto(34.9790, longitude)
+    )
 }
 
 /** Palace, castle, shrine and temple grounds, large enough to be seen from above. */

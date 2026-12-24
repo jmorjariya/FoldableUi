@@ -11,7 +11,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
@@ -52,10 +51,15 @@ private val SoftEdge = 3.dp
 internal class MapColors(sheet: SheetColors) {
     private val isDark = sheet.isDark
     val desk: Color = if (isDark) lerp(sheet.front, sheet.deep, 0.55f) else sheet.front
-    val land: Color = if (isDark) lerp(sheet.deep, sheet.front, 0.34f) else lerp(sheet.ground, sheet.front, 0.08f)
+    val land: Color =
+        if (isDark) lerp(sheet.deep, sheet.front, 0.34f) else lerp(sheet.ground, sheet.front, 0.08f)
     val street: Color = if (isDark) lerp(land, Color.White, 0.1f) else Color.White
     val garden: Color = lerp(land, Sheet.Matcha.front, if (isDark) 0.4f else 0.32f)
-    val water: Color = if (isDark) lerp(Sheet.Cerulean.front, sheet.deep, 0.35f) else lerp(Sheet.Cerulean.front, Color.White, 0.5f)
+    val water: Color = if (isDark) lerp(Sheet.Cerulean.front, sheet.deep, 0.35f) else lerp(
+        Sheet.Cerulean.front,
+        Color.White,
+        0.5f
+    )
     val ink: Color = if (isDark) sheet.onGround else sheet.deep
     val route: Color = sheet.back
     val casing: Color = if (isDark) sheet.deep else Color.White
@@ -85,7 +89,12 @@ internal class PrintedMap {
 }
 
 private fun Path.add(line: List<Offset>) =
-    line.forEachIndexed { index, point -> if (index == 0) moveTo(point.x, point.y) else lineTo(point.x, point.y) }
+    line.forEachIndexed { index, point ->
+        if (index == 0) moveTo(
+            point.x,
+            point.y
+        ) else lineTo(point.x, point.y)
+    }
 
 /** Draws the map as [camera] sees it through [port]. */
 internal class MapDrawing(
@@ -119,10 +128,22 @@ internal class MapDrawing(
                 values[Matrix.SkewY] = slope
                 values[Matrix.TranslateY] = start - slope * left
             }
-            scope.withTransform({ transform(folded); clipRect(left, -Float.MAX_VALUE, left + strip, Float.MAX_VALUE) }) {
+            scope.withTransform({
+                transform(folded); clipRect(
+                left,
+                -Float.MAX_VALUE,
+                left + strip,
+                Float.MAX_VALUE
+            )
+            }) {
                 draw()
                 val tint = if (leansUp) Color.White else colors.shade
-                drawRect(tint, Offset(left, -strip * 9), Size(strip, strip * 18), alpha = sin(angle) * if (leansUp) 0.2f else 0.42f)
+                drawRect(
+                    tint,
+                    Offset(left, -strip * 9),
+                    Size(strip, strip * 18),
+                    alpha = sin(angle) * if (leansUp) 0.2f else 0.42f
+                )
             }
         }
     }
@@ -133,7 +154,12 @@ internal class MapDrawing(
         val size = mapSheet.size * camera.scale
         (1..SHADE_STEPS).forEach { step ->
             val reach = with(scope) { SoftEdge.toPx() } * step
-            scope.drawRect(colors.shade, Offset(left - reach, top - reach), Size(size.width + reach * 2, size.height + reach * 2), alpha = 0.07f)
+            scope.drawRect(
+                colors.shade,
+                Offset(left - reach, top - reach),
+                Size(size.width + reach * 2, size.height + reach * 2),
+                alpha = 0.07f
+            )
         }
         print()
     }
@@ -166,28 +192,62 @@ internal class MapDrawing(
             val (row, column) = panel / columns to panel % columns
             val corner = mapSheet.topLeft + Offset(column * FOLD_WIDTH, row * FOLD_HEIGHT)
             val isLit = (row + column) % 2 == 0
-            drawRect(if (isLit) Color.White else colors.shade, corner, Size(FOLD_WIDTH, FOLD_HEIGHT), alpha = if (isLit) colors.creaseLight / 3 else 0.05f)
+            drawRect(
+                if (isLit) Color.White else colors.shade,
+                corner,
+                Size(FOLD_WIDTH, FOLD_HEIGHT),
+                alpha = if (isLit) colors.creaseLight / 3 else 0.05f
+            )
         }
         val width = 1.5f * scope.density * pixel
-        (1 until columns).forEach { fold(Offset(mapSheet.left + it * FOLD_WIDTH, mapSheet.top), Offset(0f, mapSheet.height), width) }
-        (1 until rows).forEach { fold(Offset(mapSheet.left, mapSheet.top + it * FOLD_HEIGHT), Offset(mapSheet.width, 0f), width) }
+        (1 until columns).forEach {
+            fold(
+                Offset(mapSheet.left + it * FOLD_WIDTH, mapSheet.top),
+                Offset(0f, mapSheet.height),
+                width
+            )
+        }
+        (1 until rows).forEach {
+            fold(
+                Offset(mapSheet.left, mapSheet.top + it * FOLD_HEIGHT),
+                Offset(mapSheet.width, 0f),
+                width
+            )
+        }
     }
 
     private fun DrawScope.fold(from: Offset, along: Offset, width: Float) {
         val beside = Offset(width / 2, width / 2)
-        drawLine(Color.White, from - beside, from + along - beside, width, alpha = colors.creaseLight)
+        drawLine(
+            Color.White,
+            from - beside,
+            from + along - beside,
+            width,
+            alpha = colors.creaseLight
+        )
         drawLine(colors.shade, from + beside, from + along + beside, width, alpha = 0.12f)
     }
 
     /** Prints the [names], except for those that would lie under the clock in the [statusBar]. */
     fun names(names: List<Pair<MapName, TextLayoutResult>>, statusBar: Float) {
-        val shown = ((camera.scale / scope.density - NAMES_FROM) / (NAMES_FULL - NAMES_FROM)).coerceIn(0f, 1f)
+        val shown =
+            ((camera.scale / scope.density - NAMES_FROM) / (NAMES_FULL - NAMES_FROM)).coerceIn(
+                0f,
+                1f
+            )
         if (shown == 0f) return
         names.forEach { (name, text) ->
             val at = camera.project(name.at, port)
             val size = text.size.toSize()
             val ink = shown * name.shareShown(at.y, size, statusBar)
-            scope.rotate(name.degrees, at) { drawText(text, colors.ink, at - size.center, alpha = 0.62f * ink) }
+            scope.rotate(name.degrees, at) {
+                drawText(
+                    text,
+                    colors.ink,
+                    at - size.center,
+                    alpha = 0.62f * ink
+                )
+            }
         }
     }
 
@@ -198,17 +258,36 @@ internal class MapDrawing(
         trace(route.between(0f, boat - 1f), Trail.toPx())
         val strip = route.between(boat - 1f, boat)
         trace(strip, (Ribbon + Casing * 2).toPx(), color = colors.casing)
-        strip.zipWithNext { from, to -> drawFold(camera.project(from, port), camera.project(to, port)) }
+        strip.zipWithNext { from, to ->
+            drawFold(
+                camera.project(from, port),
+                camera.project(to, port)
+            )
+        }
         route.stops.map { camera.project(it.at, port) }.forEach { stop ->
             drawCircle(colors.route, Post.toPx(), stop)
             drawCircle(colors.casing, Post.toPx() - Casing.toPx(), stop)
         }
     }
 
-    private fun trace(way: List<Offset>, width: Float, effect: PathEffect? = null, color: Color = colors.route) {
+    private fun trace(
+        way: List<Offset>,
+        width: Float,
+        effect: PathEffect? = null,
+        color: Color = colors.route
+    ) {
         if (way.size < 2) return
         val path = Path().apply { add(way.map { camera.project(it, port) }) }
-        scope.drawPath(path, color, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = effect))
+        scope.drawPath(
+            path,
+            color,
+            style = Stroke(
+                width,
+                cap = StrokeCap.Round,
+                join = StrokeJoin.Round,
+                pathEffect = effect
+            )
+        )
     }
 
     /** One straight piece of the strip. It is folded wherever it turns, so each piece gets a light of its own. */

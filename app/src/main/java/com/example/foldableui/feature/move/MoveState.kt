@@ -13,7 +13,13 @@ import java.util.Locale
 import kotlin.math.ceil
 
 /** What a day on foot is measured by. [thisMorning] is what the climb and the market came to. */
-enum class Measure(val unit: String, val inWords: String, val goal: Int, val thisMorning: Int, @param:DrawableRes val icon: Int) {
+enum class Measure(
+    val unit: String,
+    val inWords: String,
+    val goal: Int,
+    val thisMorning: Int,
+    @param:DrawableRes val icon: Int
+) {
     Steps("steps", "steps", goal = 12_000, thisMorning = 14_208, R.drawable.ic_footprint),
     Floors("floors", "floors", goal = 80, thisMorning = 64, R.drawable.ic_stairs),
     Minutes("minutes", "minutes on your feet", goal = 150, thisMorning = 131, R.drawable.ic_timer),

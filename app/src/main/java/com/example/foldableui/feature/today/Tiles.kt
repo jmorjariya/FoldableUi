@@ -64,7 +64,9 @@ internal fun TilePage(glance: Glance, onOpen: (Destination) -> Unit, onPlay: (Bo
         when {
             isWide -> Page { WideTiles(glance, onOpen, onPlay) }
             maxHeight < leastHeight -> Page { Tiles(glance, onOpen, onPlay) }
-            else -> Column(Modifier.fillMaxSize().pagePadding(), Arrangement.spacedBy(Gap)) {
+            else -> Column(Modifier
+                .fillMaxSize()
+                .pagePadding(), Arrangement.spacedBy(Gap)) {
                 UpperTiles(glance, onOpen, onPlay) { row -> Modifier.weight(row.height.value) }
                 LowerTiles(glance, onOpen) { row -> Modifier.weight(row.height.value) }
             }
@@ -75,8 +77,16 @@ internal fun TilePage(glance: Glance, onOpen: (Destination) -> Unit, onPlay: (Bo
 @Composable
 internal fun Tiles(glance: Glance, onOpen: (Destination) -> Unit, onPlay: (Boolean) -> Unit) {
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(Gap)) {
-        UpperTiles(glance, onOpen, onPlay) { row -> Modifier.height(IntrinsicSize.Min).heightIn(min = row.height) }
-        LowerTiles(glance, onOpen) { row -> Modifier.height(IntrinsicSize.Min).heightIn(min = row.height) }
+        UpperTiles(glance, onOpen, onPlay) { row ->
+            Modifier
+                .height(IntrinsicSize.Min)
+                .heightIn(min = row.height)
+        }
+        LowerTiles(glance, onOpen) { row ->
+            Modifier
+                .height(IntrinsicSize.Min)
+                .heightIn(min = row.height)
+        }
     }
 }
 
@@ -84,7 +94,9 @@ internal fun Tiles(glance: Glance, onOpen: (Destination) -> Unit, onPlay: (Boole
 @Composable
 private fun WideTiles(glance: Glance, onOpen: (Destination) -> Unit, onPlay: (Boolean) -> Unit) {
     val height = WideTilesHeight * LocalDensity.current.fontScale
-    Row(Modifier.fillMaxWidth().height(height), Arrangement.spacedBy(Gap)) {
+    Row(Modifier
+        .fillMaxWidth()
+        .height(height), Arrangement.spacedBy(Gap)) {
         Column(Modifier.weight(1f), Arrangement.spacedBy(Gap)) {
             UpperTiles(glance, onOpen, onPlay) { row -> Modifier.weight(row.height.value) }
         }
@@ -115,10 +127,26 @@ private fun ColumnScope.LowerTiles(
     height: ColumnScope.(TileRow) -> Modifier,
 ) {
     TwoTiles(height(TileRow.Numbers).unfoldIn(7)) {
-        WhiteTile(Destination.Wallet, onOpen, Modifier.weight(1f), glance.leftToday.yen(), "left for today") {
-            Meter(1f - glance.leftToday / glance.budget.toFloat(), "Budget used today", Modifier.padding(top = 8.dp))
+        WhiteTile(
+            Destination.Wallet,
+            onOpen,
+            Modifier.weight(1f),
+            glance.leftToday.yen(),
+            "left for today"
+        ) {
+            Meter(
+                1f - glance.leftToday / glance.budget.toFloat(),
+                "Budget used today",
+                Modifier.padding(top = 8.dp)
+            )
         }
-        WhiteTile(Destination.Move, onOpen, Modifier.weight(1f), glance.steps.grouped(), glance.stepsNote)
+        WhiteTile(
+            Destination.Move,
+            onOpen,
+            Modifier.weight(1f),
+            glance.steps.grouped(),
+            glance.stepsNote
+        )
     }
     TwoTiles(height(TileRow.Home).unfoldIn(9)) {
         WhiteTile(Destination.Rooms, onOpen, Modifier.weight(1f), glance.lamps, glance.warmth)
@@ -139,7 +167,12 @@ private fun WeatherTile(glance: Glance, onOpen: (Destination) -> Unit, modifier:
 }
 
 @Composable
-private fun MusicTile(glance: Glance, onOpen: (Destination) -> Unit, onPlay: (Boolean) -> Unit, modifier: Modifier) {
+private fun MusicTile(
+    glance: Glance,
+    onOpen: (Destination) -> Unit,
+    onPlay: (Boolean) -> Unit,
+    modifier: Modifier
+) {
     val colors = Destination.Music.sheet.colors(Orime.paper.isDark)
     val play = @Composable {
         PaperIconToggle(
@@ -153,7 +186,13 @@ private fun MusicTile(glance: Glance, onOpen: (Destination) -> Unit, onPlay: (Bo
             checkedTint = colors.onBack,
         )
     }
-    ColouredTile(Destination.Music, onOpen, modifier, turn = rememberTurning(glance.isPlaying), action = play) {
+    ColouredTile(
+        Destination.Music,
+        onOpen,
+        modifier,
+        turn = rememberTurning(glance.isPlaying),
+        action = play
+    ) {
         FittingText(glance.track, Orime.type.title, Modifier.padding(end = 20.dp))
         Text(glance.artist, style = Orime.type.small)
     }
@@ -164,7 +203,9 @@ private fun LettersTile(glance: Glance, onOpen: (Destination) -> Unit, modifier:
     WhitePaper(Destination.Mail, onOpen, modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxHeight(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
             FoldedPaper(Destination.Mail.figure, Modifier.size(56.dp))
-            Column(Modifier.weight(1f).padding(end = 16.dp)) {
+            Column(Modifier
+                .weight(1f)
+                .padding(end = 16.dp)) {
                 Text(newLetters(glance.unread), style = Orime.type.heading)
                 Text(glance.newestLetter, color = Orime.sheet.onGroundSoft, style = Orime.type.body)
             }
@@ -202,7 +243,13 @@ private fun ColouredTile(
             Spacer(Modifier.weight(1f))
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.Bottom) {
                 action()
-                Box(Modifier.weight(1f), Alignment.BottomEnd) { TurningFigure(destination, colors.turnedOver(), turn) }
+                Box(Modifier.weight(1f), Alignment.BottomEnd) {
+                    TurningFigure(
+                        destination,
+                        colors.turnedOver(),
+                        turn
+                    )
+                }
             }
         }
     }
@@ -217,9 +264,16 @@ private fun WhitePaper(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val paper = Orime.paper
-    val colors = remember(destination, paper) { destination.sheet.colors(paper.isDark).onDesk(paper) }
+    val colors =
+        remember(destination, paper) { destination.sheet.colors(paper.isDark).onDesk(paper) }
     OnSheet(colors) {
-        OpenableCard({ onOpen(destination) }, "Open ${destination.title}", modifier, earColor = colors.front, content = content)
+        OpenableCard(
+            { onOpen(destination) },
+            "Open ${destination.title}",
+            modifier,
+            earColor = colors.front,
+            content = content
+        )
     }
 }
 
@@ -235,8 +289,13 @@ private fun WhiteTile(
     val isLow = hasWidePages
     WhitePaper(destination, onOpen, modifier.fillMaxHeight()) {
         if (!isLow) FoldedPaper(destination.figure, Modifier.size(44.dp))
-        Spacer(Modifier.weight(1f).heightIn(min = 6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+        Spacer(Modifier
+            .weight(1f)
+            .heightIn(min = 6.dp))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.Bottom
+        ) {
             Column(Modifier.weight(1f)) {
                 FittingText(value, Orime.type.title)
                 Text(detail, color = Orime.sheet.onGroundSoft, style = Orime.type.small)
@@ -249,4 +308,11 @@ private fun WhiteTile(
 
 @Composable
 private fun TurningFigure(destination: Destination, colors: SheetColors, turn: () -> Float) =
-    FoldedPaper(destination.figure, Modifier.sizeIn(maxWidth = 64.dp, maxHeight = 64.dp).aspectRatio(1f).graphicsLayer { rotationZ = turn() }, colors)
+    FoldedPaper(
+        destination.figure,
+        Modifier
+            .sizeIn(maxWidth = 64.dp, maxHeight = 64.dp)
+            .aspectRatio(1f)
+            .graphicsLayer { rotationZ = turn() },
+        colors
+    )

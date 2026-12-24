@@ -29,7 +29,11 @@ internal class PlanView(turn: Float, picture: Rect) {
 
     private val sine = sin(turn)
     private val cosine = cos(turn)
-    private val tilt = lerp(FROM_ABOVE, FROM_THE_SIDE, ((picture.width / picture.height - TALL) / (WIDE - TALL)).coerceIn(0f, 1f))
+    private val tilt = lerp(
+        FROM_ABOVE,
+        FROM_THE_SIDE,
+        ((picture.width / picture.height - TALL) / (WIDE - TALL)).coerceIn(0f, 1f)
+    )
     private val depth = sin(tilt)
     private val upright = cos(tilt)
     private val above = (WALL_HEIGHT + LIFT) * upright
@@ -37,7 +41,8 @@ internal class PlanView(turn: Float, picture: Rect) {
     private val middle: Offset
 
     /** How many pixels a step measures. */
-    val scale: Float = min(picture.width / widest, picture.height / (widest * depth + above + below))
+    val scale: Float =
+        min(picture.width / widest, picture.height / (widest * depth + above + below))
 
     init {
         middle = picture.center + Offset(0f, (above - below) / 2 * scale)
@@ -45,13 +50,17 @@ internal class PlanView(turn: Float, picture: Rect) {
 
     fun project(point: Offset, height: Float = 0f): Offset {
         val (x, y) = point - middleOfHouse
-        return middle + Offset(x * cosine - y * sine, (x * sine + y * cosine) * depth - height * upright) * scale
+        return middle + Offset(
+            x * cosine - y * sine,
+            (x * sine + y * cosine) * depth - height * upright
+        ) * scale
     }
 
     fun roomAt(place: Offset): Room? {
         val across = (place.x - middle.x) / scale
         val back = (place.y - middle.y) / (scale * depth)
-        val point = middleOfHouse + Offset(across * cosine + back * sine, back * cosine - across * sine)
+        val point =
+            middleOfHouse + Offset(across * cosine + back * sine, back * cosine - across * sine)
         return Room.entries.find { it.floor.contains(point) }
     }
 
@@ -64,7 +73,11 @@ internal class PlanView(turn: Float, picture: Rect) {
     /** The picture area that a room takes up, for touching it. */
     fun bounds(room: Room): Rect {
         val corners = room.floor.corners().map { project(it) }
-        return Rect(corners.minOf { it.x }, corners.minOf { it.y }, corners.maxOf { it.x }, corners.maxOf { it.y })
+        return Rect(
+            corners.minOf { it.x },
+            corners.minOf { it.y },
+            corners.maxOf { it.x },
+            corners.maxOf { it.y })
     }
 }
 

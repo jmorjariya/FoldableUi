@@ -11,10 +11,17 @@ data class Place(val chapter: Int, val offset: Int)
 
 /** One page: the lines of its chapter it carries, and the part of the text they hold. */
 @Immutable
-data class BookPage(val chapter: Int, val number: Int, val lines: IntRange, val start: Int, val end: Int) {
+data class BookPage(
+    val chapter: Int,
+    val number: Int,
+    val lines: IntRange,
+    val start: Int,
+    val end: Int
+) {
     val place get() = Place(chapter, start)
 
-    operator fun contains(place: Place) = place.chapter == chapter && place.offset in start until end
+    operator fun contains(place: Place) =
+        place.chapter == chapter && place.offset in start until end
 }
 
 /** What lies open: the [index]th page of a chapter on a phone, or its [index]th pair of pages around a crease. */
@@ -83,16 +90,27 @@ class TypesetBook(
         return when {
             index in 0 until openings(from.chapter) -> from.copy(index = index)
             direction > 0 && from.chapter < book.lastIndex -> Opening(from.chapter + 1, 0)
-            direction < 0 && from.chapter > 0 -> Opening(from.chapter - 1, openings(from.chapter - 1) - 1)
+            direction < 0 && from.chapter > 0 -> Opening(
+                from.chapter - 1,
+                openings(from.chapter - 1) - 1
+            )
+
             else -> null
         }
     }
 
-    private fun openings(chapter: Int) = (pages(chapter).size + pagesPerOpening - 1) / pagesPerOpening
+    private fun openings(chapter: Int) =
+        (pages(chapter).size + pagesPerOpening - 1) / pagesPerOpening
 }
 
 private fun TextLayoutResult.pages(chapter: Int, area: TextArea): List<BookPage> =
-    breakIntoPages(lineCount, ::getLineTop, ::getLineBottom, area.height - area.titleHeight, area.height)
+    breakIntoPages(
+        lineCount,
+        ::getLineTop,
+        ::getLineBottom,
+        area.height - area.titleHeight,
+        area.height
+    )
         .mapIndexed { index, lines ->
             BookPage(chapter, index + 1, lines, getLineStart(lines.first), getLineEnd(lines.last))
         }

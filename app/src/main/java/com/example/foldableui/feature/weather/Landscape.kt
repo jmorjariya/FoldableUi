@@ -22,7 +22,6 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.util.lerp
 import com.example.foldableui.day.minutesAt
 import com.example.foldableui.ui.motion.LocalEntrance
@@ -62,6 +61,7 @@ private const val HIDDEN = 0.84f
 
 /** Where the sheets of sky are cut, each a little lower than the last. */
 private val skyEdges = listOf(0f, 0.375f, 0.445f, 0.51f, 0.565f)
+
 /** Kyoto cut from paper, under the sky of the day and the moment that [weather] is at. */
 @Composable
 internal fun Landscape(weather: WeatherState, modifier: Modifier = Modifier) {
@@ -78,10 +78,22 @@ internal fun Landscape(weather: WeatherState, modifier: Modifier = Modifier) {
         val now = lerp(minutesAt(sunrise).toFloat(), minute, Motion.Unfold.transform(entrance()))
         val colors = SceneColors(lightAt(now), cloud)
         drawSky(path, colors)
-        drawStars(path, Size(size.width, landY(HORIZON) * 0.82f), colors.moon, colors.light.night * (1f - cloud))
+        drawStars(
+            path,
+            Size(size.width, landY(HORIZON) * 0.82f),
+            colors.moon,
+            colors.light.night * (1f - cloud)
+        )
         drawArc(path, colors)
         drawSun(path, sunAt(now), sheet, colors)
-        drawMoon(path, placeUnder(cloud, moonAt(now)), size.minDimension * 0.07f, colors.moon, colors.sky(0), colors.light.night * (1f - cloud * 0.8f))
+        drawMoon(
+            path,
+            placeUnder(cloud, moonAt(now)),
+            size.minDimension * 0.07f,
+            colors.moon,
+            colors.sky(0),
+            colors.light.night * (1f - cloud * 0.8f)
+        )
         drawLand(path, colors, sunX = placeOf(sunAt(now)).x) { drawClouds(path, colors, now) }
         if (rain > 0f) drawRain(path, fall, rain)
     }
@@ -89,7 +101,12 @@ internal fun Landscape(weather: WeatherState, modifier: Modifier = Modifier) {
 
 @Composable
 private fun rememberFall(): State<Float> = rememberInfiniteTransition(label = "rain")
-    .animateFloat(0f, 1f, infiniteRepeatable(tween(RAIN_MILLIS, easing = LinearEasing)), label = "fall")
+    .animateFloat(
+        0f,
+        1f,
+        infiniteRepeatable(tween(RAIN_MILLIS, easing = LinearEasing)),
+        label = "fall"
+    )
 
 /** The way the sun takes, as a hint that it can be dragged along it. */
 private fun DrawScope.drawArc(path: Path, colors: SceneColors) {
@@ -100,7 +117,15 @@ private fun DrawScope.drawArc(path: Path, colors: SceneColors) {
     }
     val dash = 5f * density
     val shown = (1f - colors.light.night) * (1f - colors.cloud)
-    drawPath(path, Color.White, alpha = 0.4f * shown, style = Stroke(1.5f * density, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))))
+    drawPath(
+        path,
+        Color.White,
+        alpha = 0.4f * shown,
+        style = Stroke(
+            1.5f * density,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))
+        )
+    )
 }
 
 /** Under a closed sky the sun and the moon wait behind the hills, like the scenery of a paper theatre. */
@@ -111,7 +136,10 @@ private fun DrawScope.placeOf(place: Place): Offset {
     val arc = if (size.height > size.width * TALL) belowNumbers else besideNumbers
     val horizon = landY(HORIZON)
     val height = min(horizon * ARC_HEIGHT, size.width * arc.width * STEEPEST)
-    return Offset(size.width * (arc.start + arc.width * place.across), horizon - height * place.altitude)
+    return Offset(
+        size.width * (arc.start + arc.width * place.across),
+        horizon - height * place.altitude
+    )
 }
 
 private fun DrawScope.drawSky(path: Path, colors: SceneColors) {
@@ -144,13 +172,28 @@ private fun DrawScope.drawSun(path: Path, sun: Place, sheet: SheetColors, colors
         drawCircle(Color.White, radius * reach, middle, alpha = strength * brightness)
     }
     rotate(sun.across * 90f, middle) {
-        drawFacets(Figures.Sun.facets, sheet.turnedOver(), light = 0f, path, middle - Offset(radius, radius) * 1.15f, radius * 2.3f)
+        drawFacets(
+            Figures.Sun.facets,
+            sheet.turnedOver(),
+            light = 0f,
+            path,
+            middle - Offset(radius, radius) * 1.15f,
+            radius * 2.3f
+        )
     }
 }
 
 private class Drop(val x: Float, val phase: Float, val length: Float)
 
-private val drops: List<Drop> = Random(seed = 5).let { random -> List(46) { Drop(random.nextFloat() * 1.2f, random.nextFloat(), 0.05f + random.nextFloat() * 0.05f) } }
+private val drops: List<Drop> = Random(seed = 5).let { random ->
+    List(46) {
+        Drop(
+            random.nextFloat() * 1.2f,
+            random.nextFloat(),
+            0.05f + random.nextFloat() * 0.05f
+        )
+    }
+}
 
 /** Rain in thin strips of paper, all falling the same way. */
 private fun DrawScope.drawRain(path: Path, fall: Float, amount: Float) {

@@ -23,7 +23,8 @@ internal data class Wedge(val angle: Float) {
         return Offset(sin(direction), -cos(direction)) * point.y
     }
 
-    fun pointAt(place: Offset): Offset = Offset(atan2(place.x, -place.y) / angle + 0.5f, place.getDistance())
+    fun pointAt(place: Offset): Offset =
+        Offset(atan2(place.x, -place.y) / angle + 0.5f, place.getDistance())
 }
 
 internal fun wedgeOf(layers: Int) = Wedge(2 * PI.toFloat() / layers)
@@ -44,7 +45,8 @@ internal class Fan(private val wedge: Wedge, val layers: Int, private val open: 
     fun direction(layer: Int): Float = (fold(layer) + fold(layer + 1)) / 2
 
     /** How wide a layer looks compared to lying flat. Below zero it shows its other side. */
-    fun width(layer: Int): Float = if (layer % 2 == 0) 1f else (fold(layer + 1) - fold(layer)) / wedge.angle
+    fun width(layer: Int): Float =
+        if (layer % 2 == 0) 1f else (fold(layer + 1) - fold(layer)) / wedge.angle
 
     /** How far the sheet reaches down below its middle, as a share of its radius. */
     val depth: Float get() = (-cos(fold(0))).coerceAtLeast(0f)

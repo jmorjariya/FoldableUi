@@ -41,7 +41,13 @@ class AtlasState {
     internal var hasSailed = false
 
     /** The part of the screen that shows the map. */
-    internal var port by mutableStateOf(Viewport(Size(1f, 1f), clear = Rect(0f, 0f, 1f, 1f), zoom = 1f..1f))
+    internal var port by mutableStateOf(
+        Viewport(
+            Size(1f, 1f),
+            clear = Rect(0f, 0f, 1f, 1f),
+            zoom = 1f..1f
+        )
+    )
 
     /** How much of the way from [departure] to its new aim the camera has covered. */
     var arrival by mutableFloatStateOf(1f)
@@ -59,7 +65,15 @@ class AtlasState {
     internal val camera: Camera
         get() {
             val target = when (aim) {
-                Aim.Boat -> framing(areaAround(route.between(boat - 1f, boat) + route.pointAt(boat)), port)
+                Aim.Boat -> framing(
+                    areaAround(
+                        route.between(
+                            boat - 1f,
+                            boat
+                        ) + route.pointAt(boat)
+                    ), port
+                )
+
                 Aim.WholeDay -> framing(areaAround(route.legs.flatMap { it.path }), port)
                 Aim.Anywhere -> anywhere
             }
@@ -98,16 +112,23 @@ class AtlasState {
     }
 
     internal fun headline(stop: Int): String {
-        val leg = route.legs.getOrNull(stop - 1) ?: return "Set out at ${route.legs.first().leave.clock()}"
+        val leg = route.legs.getOrNull(stop - 1)
+            ?: return "Set out at ${route.legs.first().leave.clock()}"
         return when {
             leg.arrive <= Day.now -> "Arrived at ${leg.arrive.clock()}"
-            stop == next -> "Leave ${waitingTime(Day.now.until(leg.leave, ChronoUnit.MINUTES).toInt()).lowercase()}"
+            stop == next -> "Leave ${
+                waitingTime(
+                    Day.now.until(leg.leave, ChronoUnit.MINUTES).toInt()
+                ).lowercase()
+            }"
+
             else -> "Leave by ${leg.leave.clock()}"
         }
     }
 
     internal fun detail(stop: Int): String {
-        val leg = route.legs.getOrNull(stop - 1) ?: return "${route.length.kilometres()} through the city today"
+        val leg = route.legs.getOrNull(stop - 1)
+            ?: return "${route.length.kilometres()} through the city today"
         return "${leg.minutes} minutes ${leg.way.label}, ${leg.length.kilometres()}"
     }
 
@@ -122,7 +143,11 @@ class AtlasState {
 private fun Float.kilometres(): String = "%.1f km".format(Locale.UK, this)
 
 private fun areaAround(places: List<Offset>): Rect {
-    val area = Rect(places.minOf { it.x }, places.minOf { it.y }, places.maxOf { it.x }, places.maxOf { it.y })
+    val area = Rect(
+        places.minOf { it.x },
+        places.minOf { it.y },
+        places.maxOf { it.x },
+        places.maxOf { it.y })
     return Rect(
         left = area.left - ((CLOSEST - area.width) / 2).coerceAtLeast(0f),
         top = area.top - ((CLOSEST - area.height) / 2).coerceAtLeast(0f),

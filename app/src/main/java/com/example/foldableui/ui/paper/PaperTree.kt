@@ -6,7 +6,14 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 
 /** A tree folded once down the middle, so that its two halves catch the light differently. */
-fun DrawScope.drawPaperTree(path: Path, foot: Offset, height: Float, left: Color, right: Color, trunk: Color) {
+fun DrawScope.drawPaperTree(
+    path: Path,
+    foot: Offset,
+    height: Float,
+    left: Color,
+    right: Color,
+    trunk: Color
+) {
     drawLine(trunk, foot, foot - Offset(0f, height * 0.3f), height * 0.05f)
     drawHalves(path, left, right) { side ->
         moveTo(foot.x, foot.y - height)

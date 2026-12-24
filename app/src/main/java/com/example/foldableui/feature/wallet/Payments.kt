@@ -24,7 +24,13 @@ enum class PaymentKind(@param:DrawableRes val icon: Int) {
 }
 
 @Immutable
-data class Payment(val date: LocalDate, val title: String, val amount: Int, val kind: PaymentKind, val from: Purse)
+data class Payment(
+    val date: LocalDate,
+    val title: String,
+    val amount: Int,
+    val kind: PaymentKind,
+    val from: Purse
+)
 
 /** Seven days of spending in yen, up to lunchtime today. Five payments each, so that no day leaves a gap under its list. */
 internal val weekOfPayments: List<Payment> = listOf(
@@ -71,5 +77,11 @@ internal val weekOfPayments: List<Payment> = listOf(
     paid(19, "Miso and sansho", 820, PaymentKind.Groceries, Purse.Cash),
 )
 
-private fun paid(day: Int, title: String, amount: Int, kind: PaymentKind, from: Purse = Purse.Travel) =
+private fun paid(
+    day: Int,
+    title: String,
+    amount: Int,
+    kind: PaymentKind,
+    from: Purse = Purse.Travel
+) =
     Payment(Day.date.withDayOfMonth(day), title, amount, kind, from)

@@ -9,7 +9,8 @@ import java.time.LocalTime
 
 private const val MINUTES_IN_HOUR = 60
 
-internal fun nextQuarter(minutes: Int): Int = (minutes + EventDraft.QUARTER - 1) / EventDraft.QUARTER * EventDraft.QUARTER
+internal fun nextQuarter(minutes: Int): Int =
+    (minutes + EventDraft.QUARTER - 1) / EventDraft.QUARTER * EventDraft.QUARTER
 
 /** An event that is still being written. Its times are minutes of the day, in steps of a quarter of an hour. */
 @Immutable
@@ -23,11 +24,13 @@ data class EventDraft(
     val ends: LocalTime get() = timeAt(start + length)
     val longest: Int get() = (LATEST - start).coerceAtMost(LONGEST)
 
-    fun startingAt(minutes: Int): EventDraft = copy(start = minutes.coerceIn(EARLIEST, LATEST - QUARTER)).run { lasting(length) }
+    fun startingAt(minutes: Int): EventDraft =
+        copy(start = minutes.coerceIn(EARLIEST, LATEST - QUARTER)).run { lasting(length) }
 
     fun lasting(minutes: Int): EventDraft = copy(length = minutes.coerceIn(QUARTER, longest))
 
-    fun toEvent(name: String) = Event(date, starts, ends, name.trim().ifEmpty { kind.label }, "Added by you", "", kind)
+    fun toEvent(name: String) =
+        Event(date, starts, ends, name.trim().ifEmpty { kind.label }, "Added by you", "", kind)
 
     companion object {
         const val QUARTER = 15

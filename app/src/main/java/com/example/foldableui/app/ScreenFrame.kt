@@ -78,7 +78,10 @@ fun ScreenFrame(
                     .padding(start = if (fold.dock == DockSide.Start) RailWidth else 0.dp)
                     .semantics { paneTitle = destination.title },
             ) {
-                SystemBarIcons(isInFront = navigator.current == destination, colors.ground) { ScreenEntrance(content) }
+                SystemBarIcons(
+                    isInFront = navigator.current == destination,
+                    colors.ground
+                ) { ScreenEntrance(content) }
             }
         }
     }
@@ -106,7 +109,10 @@ internal fun Destination.colors(paper: PaperColors, sheet: Sheet = this.sheet): 
 
 /** A screen folds and unfolds only while it is the top sheet; one underneath lies still. */
 @Composable
-private fun Transition<EnterExitState>.openness(destination: Destination, navigator: Navigator): State<Float> =
+private fun Transition<EnterExitState>.openness(
+    destination: Destination,
+    navigator: Navigator
+): State<Float> =
     animateFloat(
         transitionSpec = {
             if (targetState == EnterExitState.PostExit) {
@@ -125,7 +131,10 @@ private fun Transition<EnterExitState>.openness(destination: Destination, naviga
     }
 
 @Composable
-private fun Transition<EnterExitState>.cover(destination: Destination, navigator: Navigator): State<Float> =
+private fun Transition<EnterExitState>.cover(
+    destination: Destination,
+    navigator: Navigator
+): State<Float> =
     animateFloat(transitionSpec = { tween(CLOSE_MILLIS) }, label = "cover") { state ->
         when (state) {
             EnterExitState.PreEnter -> if (navigator.isLaidOnTop(destination)) 0f else 1f
@@ -144,7 +153,12 @@ internal fun FoldEnvironment.crease(): Crease = when (spread) {
         val rail = if (dock == DockSide.Start) RailWidth else 0.dp
         Crease((spread.first + rail + spread.gutter / 2) / window.width, isVertical = true)
     }
-    is Spread.Stacked -> Crease((spread.first + spread.gutter / 2) / window.height, isVertical = false)
+
+    is Spread.Stacked -> Crease(
+        (spread.first + spread.gutter / 2) / window.height,
+        isVertical = false
+    )
+
     Spread.Single -> Crease(position = 0.5f, isVertical = false)
 }
 

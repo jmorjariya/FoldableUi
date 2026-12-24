@@ -65,7 +65,14 @@ internal fun Night(modifier: Modifier = Modifier) {
         val shown = entrance().coerceIn(0f, 1f)
         val radius = 15.dp.toPx()
         drawStars(path, Size(size.width, size.height * 0.5f), Color.White, shown * 0.6f)
-        drawMoon(path, Offset(size.width - radius * 1.2f, radius * 1.4f), radius, colors.flame, colors.night, shown)
+        drawMoon(
+            path,
+            Offset(size.width - radius * 1.2f, radius * 1.4f),
+            radius,
+            colors.flame,
+            colors.night,
+            shown
+        )
     }
 }
 
@@ -81,7 +88,12 @@ internal fun HousePicture(rooms: RoomsState, modifier: Modifier = Modifier) {
         modifier
             .semantics { contentDescription = "The house" }
             .pointerInput(rooms) {
-                detectTapGestures { place -> PlanView(rooms.turn, Rect(Offset.Zero, size.toSize())).roomAt(place)?.let(choose) }
+                detectTapGestures { place ->
+                    PlanView(
+                        rooms.turn,
+                        Rect(Offset.Zero, size.toSize())
+                    ).roomAt(place)?.let(choose)
+                }
             }
             .turning(rooms),
     ) {
@@ -144,7 +156,11 @@ private fun Modifier.turning(rooms: RoomsState): Modifier {
 
 private suspend fun DraggableState.glide(velocity: Float) = drag {
     var last = 0f
-    AnimationState(initialValue = 0f, initialVelocity = velocity).animateDecay(exponentialDecay(FRICTION)) {
+    AnimationState(initialValue = 0f, initialVelocity = velocity).animateDecay(
+        exponentialDecay(
+            FRICTION
+        )
+    ) {
         dragBy(value - last)
         last = value
     }
@@ -170,10 +186,18 @@ private fun RoomTargets(rooms: RoomsState, onChoose: (Room) -> Unit) {
     ) { targets, constraints ->
         val size = IntSize(constraints.maxWidth, constraints.maxHeight)
         layout(size.width, size.height) {
-            val view = PlanView(rooms.turn, Rect(Offset.Zero, Size(size.width.toFloat(), size.height.toFloat())))
+            val view = PlanView(
+                rooms.turn,
+                Rect(Offset.Zero, Size(size.width.toFloat(), size.height.toFloat()))
+            )
             targets.zip(Room.entries).forEach { (target, room) ->
                 val bounds = view.bounds(room)
-                target.measure(Constraints.fixed(bounds.width.roundToInt(), bounds.height.roundToInt()))
+                target.measure(
+                    Constraints.fixed(
+                        bounds.width.roundToInt(),
+                        bounds.height.roundToInt()
+                    )
+                )
                     .place(bounds.left.roundToInt(), bounds.top.roundToInt())
             }
         }

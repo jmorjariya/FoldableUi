@@ -50,11 +50,20 @@ fun rememberFoldSwap(): FoldSwap {
 @Composable
 fun FoldSwapHost(swap: FoldSwap, crease: Crease, content: @Composable () -> Unit) {
     Box(
-        Modifier.fillMaxSize().drawWithContent {
-            swap.layer.record { this@drawWithContent.drawContent() }
-            drawLayer(swap.layer)
-        },
+        Modifier
+            .fillMaxSize()
+            .drawWithContent {
+                swap.layer.record { this@drawWithContent.drawContent() }
+                drawLayer(swap.layer)
+            },
     ) { content() }
     val before = swap.before ?: return
-    Canvas(Modifier.fillMaxSize().openFromCrease(crease, Color.Black) { swap.open.value }) { drawImage(before) }
+    Canvas(
+        Modifier
+            .fillMaxSize()
+            .openFromCrease(crease, Color.Black) { swap.open.value }) {
+        drawImage(
+            before
+        )
+    }
 }

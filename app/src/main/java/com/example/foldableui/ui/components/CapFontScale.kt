@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.Density
 @Composable
 fun CapFontScale(most: Float, content: @Composable () -> Unit) {
     val density = LocalDensity.current
-    val capped = remember(density, most) { Density(density.density, density.fontScale.coerceAtMost(most)) }
+    val capped =
+        remember(density, most) { Density(density.density, density.fontScale.coerceAtMost(most)) }
     CompositionLocalProvider(LocalDensity provides capped, content = content)
 }

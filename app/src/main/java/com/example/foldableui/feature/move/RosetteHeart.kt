@@ -42,11 +42,26 @@ internal fun RosetteHeart(move: MoveState, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier) {
         val width = maxWidth
         LeafPad(leaf, { it.order }, Orime.sheet.shadow, Modifier.fillMaxSize()) { shown ->
-            Box(Modifier.fillMaxSize().background(Orime.sheet.raised, CircleShape), Alignment.Center) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Orime.sheet.raised, CircleShape),
+                Alignment.Center
+            ) {
                 when (shown) {
                     Leaf.Fox -> Fox()
-                    is Leaf.Count -> RollingText(shown.left.toString(), figures(width * DIGIT_SHARE), color = Orime.sheet.onGround)
-                    Leaf.Time -> RollingText(move.walked.toInt().asClock(), figures(width * TIME_SHARE), color = Orime.sheet.onGround, isClock = true)
+                    is Leaf.Count -> RollingText(
+                        shown.left.toString(),
+                        figures(width * DIGIT_SHARE),
+                        color = Orime.sheet.onGround
+                    )
+
+                    Leaf.Time -> RollingText(
+                        move.walked.toInt().asClock(),
+                        figures(width * TIME_SHARE),
+                        color = Orime.sheet.onGround,
+                        isClock = true
+                    )
                 }
             }
         }

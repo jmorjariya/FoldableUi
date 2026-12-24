@@ -86,21 +86,36 @@ private fun CounterPage(kitchen: KitchenState) = when {
 
 @Composable
 private fun TimerPanel(kitchen: KitchenState) {
-    Column(Modifier.fillMaxSize().pagePadding(vertical = 14.dp)) {
+    Column(Modifier
+        .fillMaxSize()
+        .pagePadding(vertical = 14.dp)) {
         TitleLine(kitchen.recipe.name, kitchen.ready, Orime.type.heading, Modifier.unfoldIn(0))
-        TimerView(kitchen, Modifier.weight(1f).fillMaxWidth().unfoldIn(1))
+        TimerView(kitchen, Modifier
+            .weight(1f)
+            .fillMaxWidth()
+            .unfoldIn(1))
     }
 }
 
 /** The step in letters that can be read from a distance, beside its time. */
 @Composable
 private fun WideTimerPanel(kitchen: KitchenState) {
-    Row(Modifier.fillMaxSize().pagePadding(28.dp, 20.dp), Arrangement.spacedBy(28.dp), Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).unfoldIn(0), Arrangement.spacedBy(10.dp)) {
+    Row(
+        Modifier
+            .fillMaxSize()
+            .pagePadding(28.dp, 20.dp),
+        Arrangement.spacedBy(28.dp),
+        Alignment.CenterVertically
+    ) {
+        Column(Modifier
+            .weight(1f)
+            .unfoldIn(0), Arrangement.spacedBy(10.dp)) {
             Text("${kitchen.recipe.name}, ${kitchen.ready}", style = Orime.type.label)
             StepWords(kitchen, title = Orime.type.display, text = Orime.type.title)
         }
-        TimerView(kitchen, Modifier.weight(1f).unfoldIn(1))
+        TimerView(kitchen, Modifier
+            .weight(1f)
+            .unfoldIn(1))
     }
 }
 
@@ -111,7 +126,13 @@ private fun CookingPanel(kitchen: KitchenState) {
         val wholePage = maxHeight - PageMargin * 2
         Page {
             Column(Modifier.heightIn(min = wholePage), Arrangement.SpaceBetween) {
-                TimerView(kitchen, Modifier.fillMaxWidth().height(min(TimerHeight, wholePage * TIMER_SHARE)).unfoldIn(0))
+                TimerView(
+                    kitchen,
+                    Modifier
+                        .fillMaxWidth()
+                        .height(min(TimerHeight, wholePage * TIMER_SHARE))
+                        .unfoldIn(0)
+                )
                 CookingStep(kitchen, Modifier.unfoldIn(2))
             }
         }
@@ -126,7 +147,9 @@ private fun SmallCounterPage(kitchen: KitchenState) {
             options = listOf("Cooking", "Ingredients"),
             selected = if (kitchen.showsIngredients) 1 else 0,
             onSelect = { kitchen.showsIngredients = it == 1 },
-            modifier = Modifier.padding(start = PageMargin, top = 10.dp, end = PageMargin).unfoldIn(2),
+            modifier = Modifier
+                .padding(start = PageMargin, top = 10.dp, end = PageMargin)
+                .unfoldIn(2),
         )
         CompositionLocalProvider(LocalPage provides LocalPage.current.copy(top = 0.dp)) {
             UnfoldOver(
@@ -154,8 +177,16 @@ private fun WideCounterPage(kitchen: KitchenState) = WideColumns(
 private fun RecipePage(kitchen: KitchenState) {
     Page {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PageTitle(kitchen.recipe.name, "${kitchen.recipe.detail}, ${kitchen.ready}", Modifier.weight(1f).unfoldIn(1))
-            FoldedPaper(Figures.Aubergine, Modifier.size(140.dp).unfoldIn(2))
+            PageTitle(
+                kitchen.recipe.name,
+                "${kitchen.recipe.detail}, ${kitchen.ready}",
+                Modifier
+                    .weight(1f)
+                    .unfoldIn(1)
+            )
+            FoldedPaper(Figures.Aubergine, Modifier
+                .size(140.dp)
+                .unfoldIn(2))
         }
         Ingredients(kitchen)
     }

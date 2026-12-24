@@ -64,9 +64,11 @@ class WelcomeState(isFolded: Boolean = false) {
     }
 
     companion object {
-        val Saver = Saver<WelcomeState, Boolean>(save = { it.isFolded }, restore = { WelcomeState(it) })
+        val Saver =
+            Saver<WelcomeState, Boolean>(save = { it.isFolded }, restore = { WelcomeState(it) })
     }
 }
 
 @Composable
-fun rememberWelcomeState(): WelcomeState = rememberSaveable(saver = WelcomeState.Saver) { WelcomeState() }
+fun rememberWelcomeState(): WelcomeState =
+    rememberSaveable(saver = WelcomeState.Saver) { WelcomeState() }

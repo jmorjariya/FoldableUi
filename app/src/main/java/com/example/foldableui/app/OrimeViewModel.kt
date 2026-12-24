@@ -52,7 +52,8 @@ class OrimeViewModel : ViewModel() {
             leftToday = wallet.leftToday,
             budget = wallet.dailyBudget,
             unread = mail.unread,
-            newestLetter = mail.newest?.let { "${it.from.name}: ${it.subject}" } ?: "The letter box is empty",
+            newestLetter = mail.newest?.let { "${it.from.name}: ${it.subject}" }
+                ?: "The letter box is empty",
             steps = move.count(Measure.Steps),
             stepsNote = move.remark(Measure.Steps),
         )

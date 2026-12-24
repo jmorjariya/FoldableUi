@@ -67,10 +67,20 @@ internal fun DayStrip(
     Column(modifier.fillMaxWidth()) {
         events.forEachIndexed { index, event ->
             val previousStart = events.getOrNull(index - 1)?.start ?: LocalTime.MIN
-            if (now in previousStart..event.start) Marker("Now, ${now.clock()}", R.drawable.ic_schedule)
-            if (sunset in previousStart..event.start) Marker("Sunset, ${sunset.clock()}", R.drawable.ic_wb_twilight)
+            if (now in previousStart..event.start) Marker(
+                "Now, ${now.clock()}",
+                R.drawable.ic_schedule
+            )
+            if (sunset in previousStart..event.start) Marker(
+                "Sunset, ${sunset.clock()}",
+                R.drawable.ic_wb_twilight
+            )
             val isAhead = event.progressAt(now) != Progress.Over
-            Panel(event, index, isAhead, isOpen = isAhead != (event.panel in turnedOver)) { onTurn(event.panel) }
+            Panel(event, index, isAhead, isOpen = isAhead != (event.panel in turnedOver)) {
+                onTurn(
+                    event.panel
+                )
+            }
         }
     }
 }
@@ -82,11 +92,18 @@ private val Event.panel: String get() = "$start $title"
 @Composable
 private fun Marker(text: String, icon: Int) {
     Row(
-        Modifier.fillMaxWidth().padding(start = 14.dp, top = 9.dp, bottom = 9.dp),
+        Modifier
+            .fillMaxWidth()
+            .padding(start = 14.dp, top = 9.dp, bottom = 9.dp),
         Arrangement.spacedBy(8.dp),
         Alignment.CenterVertically,
     ) {
-        Icon(painterResource(icon), contentDescription = null, Modifier.size(18.dp), tint = Orime.sheet.mark)
+        Icon(
+            painterResource(icon),
+            contentDescription = null,
+            Modifier.size(18.dp),
+            tint = Orime.sheet.mark
+        )
         Text(text, style = Orime.type.label)
     }
 }
@@ -98,15 +115,28 @@ private fun Panel(event: Event, index: Int, isAhead: Boolean, isOpen: Boolean, o
     Column(
         Modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = if (isOpen) "Fold up" else "Unfold", role = Role.Button, onClick = onTurn)
+            .clickable(
+                onClickLabel = if (isOpen) "Fold up" else "Unfold",
+                role = Role.Button,
+                onClick = onTurn
+            )
             .semantics { stateDescription = if (isOpen) "Unfolded" else "Folded up" }
-            .pleat(index, if (isAhead) sheet.raised else lerp(sheet.raised, sheet.ground, OVER_FADE), Orime.paper.shade)
+            .pleat(
+                index,
+                if (isAhead) sheet.raised else lerp(sheet.raised, sheet.ground, OVER_FADE),
+                Orime.paper.shade
+            )
             .heightIn(min = 50.dp)
             .padding(start = 14.dp, end = 18.dp, top = 12.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.Center,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(event.start.clock(), Modifier.width(clockWidth), color = ink, style = Orime.type.label)
+            Text(
+                event.start.clock(),
+                Modifier.width(clockWidth),
+                color = ink,
+                style = Orime.type.label
+            )
             FittingText(event.title, Orime.type.heading, Modifier.weight(1f), ink)
             PanelFigure(event, isOpen)
         }
@@ -116,7 +146,11 @@ private fun Panel(event: Event, index: Int, isAhead: Boolean, isOpen: Boolean, o
             exit = shrinkVertically(Motion.glide()) + fadeOut(Motion.crisp()),
         ) {
             Column(Modifier.padding(start = clockWidth, top = 3.dp)) {
-                FittingText("${event.place}, until ${event.end.clock()}", Orime.type.label, color = ink)
+                FittingText(
+                    "${event.place}, until ${event.end.clock()}",
+                    Orime.type.label,
+                    color = ink
+                )
                 FittingText(event.note, Orime.type.body, color = sheet.onGroundSoft)
             }
         }

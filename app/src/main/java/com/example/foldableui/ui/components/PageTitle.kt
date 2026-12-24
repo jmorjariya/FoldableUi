@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.example.foldableui.ui.components.FittingText
 import com.example.foldableui.ui.theme.Orime
 
 /** What a page is called and, underneath, the one thing worth knowing about it right now. */

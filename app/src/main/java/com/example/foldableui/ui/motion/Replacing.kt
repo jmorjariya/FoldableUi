@@ -19,7 +19,9 @@ fun <T> Replacing(value: T, modifier: Modifier = Modifier, content: @Composable 
         transitionSpec = {
             // Without a clip, a longer text is not cut off while the box still grows to its width.
             slideInVertically(Motion.glide()) { it / 2 } + fadeIn(Motion.settle()) togetherWith
-                slideOutVertically(Motion.glide()) { -it / 2 } + fadeOut(Motion.crisp()) using SizeTransform(clip = false)
+                    slideOutVertically(Motion.glide()) { -it / 2 } + fadeOut(Motion.crisp()) using SizeTransform(
+                clip = false
+            )
         },
         label = "replacing",
     ) { content(it) }

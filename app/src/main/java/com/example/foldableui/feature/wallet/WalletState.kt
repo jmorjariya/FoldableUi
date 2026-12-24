@@ -16,7 +16,11 @@ private const val DAYS_SHOWN = 7
 @Stable
 class WalletState(
     val dailyBudget: Int = 9_000,
-    balances: Map<Purse, Int> = mapOf(Purse.Transit to 2_350, Purse.Cash to 13_500, Purse.Travel to 48_210),
+    balances: Map<Purse, Int> = mapOf(
+        Purse.Transit to 2_350,
+        Purse.Cash to 13_500,
+        Purse.Travel to 48_210
+    ),
     private val payments: List<Payment> = weekOfPayments,
 ) {
     var balances: Map<Purse, Int> by mutableStateOf(balances)

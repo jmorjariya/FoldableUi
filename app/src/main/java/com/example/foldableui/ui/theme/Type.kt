@@ -40,8 +40,16 @@ fun mona(weight: Int, width: Int = TEXT_WIDTH): FontFamily {
 
 /** Literata was drawn for reading books on screens, so it only appears where there is a book. */
 val BookFamily = FontFamily(
-    Font(R.font.literata, FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(400))),
-    Font(R.font.literata, FontWeight.Medium, variationSettings = FontVariation.Settings(FontVariation.weight(560))),
+    Font(
+        R.font.literata,
+        FontWeight.Normal,
+        variationSettings = FontVariation.Settings(FontVariation.weight(400))
+    ),
+    Font(
+        R.font.literata,
+        FontWeight.Medium,
+        variationSettings = FontVariation.Settings(FontVariation.weight(560))
+    ),
 )
 
 @Immutable

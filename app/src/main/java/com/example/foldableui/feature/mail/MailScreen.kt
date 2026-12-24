@@ -58,11 +58,23 @@ fun MailScreen(mail: MailState) {
 
     Box(Modifier.fillMaxSize()) {
         when (spread) {
-            Spread.Single -> UnfoldOver(mail.opened, Orime.sheet.shadow, under = { list(null) }, over = letter)
-            is Spread.Facing -> FoldPages(first = { list(beside) }, second = { OpenLetter(beside, letter) })
-            is Spread.Stacked -> FoldPages(first = { OpenLetter(beside, letter) }, second = { list(beside) })
+            Spread.Single -> UnfoldOver(
+                mail.opened,
+                Orime.sheet.shadow,
+                under = { list(null) },
+                over = letter
+            )
+
+            is Spread.Facing -> FoldPages(
+                first = { list(beside) },
+                second = { OpenLetter(beside, letter) })
+
+            is Spread.Stacked -> FoldPages(
+                first = { OpenLetter(beside, letter) },
+                second = { list(beside) })
         }
-        PlaneFlight(current?.let { mail.replyTo(it.id).sending.phase } ?: ActionPhase.Idle) { replyBox }
+        PlaneFlight(current?.let { mail.replyTo(it.id).sending.phase }
+            ?: ActionPhase.Idle) { replyBox }
         PaperNotice(
             text = mail.lastArchived?.let { "Archived the letter from ${it.from.name}" },
             action = "Undo",
@@ -80,10 +92,11 @@ private fun OpenLetter(letter: Letter?, content: @Composable (Letter) -> Unit) =
 
 /** A letter that nobody picked, but which lies open beside the list, has been read after a while. */
 @Composable
-private fun ReadAfterAWhile(letter: Letter?, onRead: (String) -> Unit) = LaunchedEffect(letter?.id) {
-    delay(READING_MILLIS)
-    letter?.let { onRead(it.id) }
-}
+private fun ReadAfterAWhile(letter: Letter?, onRead: (String) -> Unit) =
+    LaunchedEffect(letter?.id) {
+        delay(READING_MILLIS)
+        letter?.let { onRead(it.id) }
+    }
 
 /** Writing back to a letter that nobody picked picks it, so that it stays in sight when the device is closed. */
 @Composable

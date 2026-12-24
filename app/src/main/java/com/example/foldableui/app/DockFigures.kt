@@ -26,14 +26,21 @@ private const val RESTING_FAN = 0.55f
 @Composable
 internal fun PackFigure(isActive: Boolean, sheet: Sheet, modifier: Modifier = Modifier) {
     val paper = Orime.paper
-    val open by animateFloatAsState(if (isActive) 1f else 0f, spring(dampingRatio = 0.55f, stiffness = 260f), label = "fan")
+    val open by animateFloatAsState(
+        if (isActive) 1f else 0f,
+        spring(dampingRatio = 0.55f, stiffness = 260f),
+        label = "fan"
+    )
     val dyed = listOf(Sheet.Cerulean, Sheet.Marigold, sheet).map { it.colors(paper.isDark) }
     Canvas(modifier) {
         val fan = FAN_DEGREES * (RESTING_FAN + (1f - RESTING_FAN) * open)
         dyed.forEachIndexed { index, colors ->
             val plain = colors.undyed(paper).facet(0.5f - index * 0.5f, 0f)
             val color = lerp(plain, colors.front, open.coerceIn(0f, 1f))
-            rotate(fan * (1 - index), pivot = Offset(size.width / 2, size.height)) { drawSheet(color) }
+            rotate(
+                fan * (1 - index),
+                pivot = Offset(size.width / 2, size.height)
+            ) { drawSheet(color) }
         }
     }
 }

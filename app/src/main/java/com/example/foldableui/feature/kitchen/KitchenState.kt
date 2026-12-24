@@ -38,7 +38,8 @@ class KitchenState(val recipe: Recipe = nasuDengaku) {
     val isTimeUp: Boolean get() = remaining <= 0f
 
     val minutesLeft: Int
-        get() = if (isServed) 0 else ceil(remaining / MINUTE).toInt() + recipe.steps.drop(index + 1).sumOf { it.minutes }
+        get() = if (isServed) 0 else ceil(remaining / MINUTE).toInt() + recipe.steps.drop(index + 1)
+            .sumOf { it.minutes }
 
     val ready: String
         get() = when {
@@ -59,7 +60,11 @@ class KitchenState(val recipe: Recipe = nasuDengaku) {
 
     /** What a step takes, in the right amounts: "3 tbsp white miso, 1 tbsp mirin". */
     fun needed(step: Int): String =
-        recipe.steps[step].uses.joinToString { "${it.amountFor(servings)} ${it.nameFor(servings).lowercase()}" }
+        recipe.steps[step].uses.joinToString {
+            "${it.amountFor(servings)} ${
+                it.nameFor(servings).lowercase()
+            }"
+        }
 
     fun gather(ingredient: Ingredient) {
         gathered = if (ingredient in gathered) gathered - ingredient else gathered + ingredient

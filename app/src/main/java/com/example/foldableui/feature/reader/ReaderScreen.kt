@@ -59,8 +59,16 @@ fun ReaderScreen(state: ReaderState, onBack: () -> Unit) {
     BackHandler(isContentsOpen) { isContentsOpen = false }
 
     Box(Modifier.fillMaxSize()) {
-        ReaderControls(state, book, opening, frame, onBack, onContents = { isContentsOpen = !isContentsOpen })
-        Box(Modifier.at(frame.whole).turnsPages(turn, frame))
+        ReaderControls(
+            state,
+            book,
+            opening,
+            frame,
+            onBack,
+            onContents = { isContentsOpen = !isContentsOpen })
+        Box(Modifier
+            .at(frame.whole)
+            .turnsPages(turn, frame))
         OpenBook(book, opening, turn, frame) { page, isSecond ->
             PagePaper(
                 page = page,
@@ -87,7 +95,8 @@ private fun titleHeight(frame: BookFrame): Dp =
 private fun rememberTypesetBook(frame: BookFrame, titleHeight: Dp, textSize: Int): TypesetBook {
     val resources = LocalResources.current
     val chapters = remember(resources) {
-        parseBook(resources.openRawResource(R.raw.book_of_tea).bufferedReader().use { it.readText() })
+        parseBook(
+            resources.openRawResource(R.raw.book_of_tea).bufferedReader().use { it.readText() })
     }
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer(cacheSize = 0)
@@ -101,7 +110,13 @@ private fun rememberTypesetBook(frame: BookFrame, titleHeight: Dp, textSize: Int
         with(density) {
             val area = TextArea(frame.column.height.toPx(), titleHeight.toPx())
             val width = Constraints.fixedWidth(frame.column.width.roundToPx())
-            TypesetBook(chapters, if (frame.second == null) 1 else 2, area) { measurer.measure(it, style, constraints = width) }
+            TypesetBook(chapters, if (frame.second == null) 1 else 2, area) {
+                measurer.measure(
+                    it,
+                    style,
+                    constraints = width
+                )
+            }
         }
     }
 }
@@ -110,13 +125,16 @@ private fun rememberTypesetBook(frame: BookFrame, titleHeight: Dp, textSize: Int
 private fun rememberPageTurn(state: ReaderState, book: TypesetBook, opening: Opening): PageTurn {
     val scope = rememberCoroutineScope()
     // The turn outlives this book: larger text or an unfolded device sets it anew, on other pages.
-    val next by rememberUpdatedState { direction: Int -> book.turned(opening, direction)?.firstPlace(book) }
+    val next by rememberUpdatedState { direction: Int ->
+        book.turned(opening, direction)?.firstPlace(book)
+    }
     return remember(state) {
         PageTurn(scope, canTurn = { next(it) != null }, onTurned = { next(it)?.let(state::open) })
     }
 }
 
-private fun Opening.firstPlace(book: TypesetBook): Place = book.pages(this).first()?.place ?: Place(chapter, offset = 0)
+private fun Opening.firstPlace(book: TypesetBook): Place =
+    book.pages(this).first()?.place ?: Place(chapter, offset = 0)
 
 private fun PageTurn.actions() = listOf(
     CustomAccessibilityAction("Next page") { turn(1); true },
@@ -135,7 +153,8 @@ private fun BookFrame.spineOf(isSecond: Boolean): Spine = when {
 private fun Modifier.turnsPages(turn: PageTurn, frame: BookFrame): Modifier {
     val density = LocalDensity.current
     val pages = if (frame.second == null) 1 else 2
-    val reach = with(density) { (if (frame.isUpright) frame.first.width else frame.first.height).toPx() } * pages
+    val reach =
+        with(density) { (if (frame.isUpright) frame.first.width else frame.first.height).toPx() } * pages
     val flickSpeed = with(density) { FlickSpeed.toPx() }
     val drag = rememberDraggableState { turn.drag(by = -it / reach) }
     return draggable(

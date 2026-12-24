@@ -32,12 +32,25 @@ fun WalletScreen(wallet: WalletState) {
             TopUp(wallet, topUp, Modifier.unfoldIn(5))
         }
 
-        is Spread.Facing -> FoldPages(first = { CardsPage(wallet, topUp) }, second = { SpendingPage(wallet) })
+        is Spread.Facing -> FoldPages(
+            first = { CardsPage(wallet, topUp) },
+            second = { SpendingPage(wallet) })
 
         // The week stands up where it can be read, the cards lie flat where they can be reached.
         is Spread.Stacked -> FoldPages(
-            first = { if (hasWidePages) WideSpendingPage(wallet) else ChartPage(wallet, TallChart) },
-            second = { if (hasWidePages) WideCardsPage(wallet, topUp) else CardsPage(wallet, topUp, showsPayments = true) },
+            first = {
+                if (hasWidePages) WideSpendingPage(wallet) else ChartPage(
+                    wallet,
+                    TallChart
+                )
+            },
+            second = {
+                if (hasWidePages) WideCardsPage(wallet, topUp) else CardsPage(
+                    wallet,
+                    topUp,
+                    showsPayments = true
+                )
+            },
         )
     }
 }
@@ -76,4 +89,6 @@ private fun ChartPage(wallet: WalletState, chartHeight: Dp) {
 
 @Composable
 private fun WideSpendingPage(wallet: WalletState) =
-    WideColumns(first = { ChartPage(wallet, LowChart) }, second = { Page { PaymentList(wallet, Modifier.unfoldIn(1)) } })
+    WideColumns(
+        first = { ChartPage(wallet, LowChart) },
+        second = { Page { PaymentList(wallet, Modifier.unfoldIn(1)) } })

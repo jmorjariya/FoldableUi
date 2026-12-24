@@ -57,13 +57,24 @@ fun PaperIconButton(
         modifier = modifier
             .size(size)
             .alpha(if (enabled) 1f else DISABLED)
-            .clickable(interactions, LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
+            .clickable(
+                interactions,
+                LocalIndication.current,
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick
+            )
             .semantics { contentDescription = label }
             .clip(ControlShape)
             .background(interactions.pressedTint(container)),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(icon), contentDescription = null, Modifier.size(size * ICON_SHARE), tint = tint)
+        Icon(
+            painterResource(icon),
+            contentDescription = null,
+            Modifier.size(size * ICON_SHARE),
+            tint = tint
+        )
     }
 }
 
@@ -92,7 +103,11 @@ fun PaperIconToggle(
     val haptics = LocalHapticFeedback.current
     val turn = animateFloatAsState(if (checked) HALF_TURN else 0f, Motion.settle(), label = "turn")
     val showsBack by remember { derivedStateOf { turn.value > HALF_TURN / 2 } }
-    val color by animateColorAsState(if (checked) checkedTint else tint, Motion.settle(), label = "tint")
+    val color by animateColorAsState(
+        if (checked) checkedTint else tint,
+        Motion.settle(),
+        label = "tint"
+    )
     val interactions = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
@@ -109,7 +124,11 @@ fun PaperIconToggle(
         Icon(
             painter = painterResource(if (showsBack) checkedIcon else icon),
             contentDescription = null,
-            modifier = Modifier.size(size * ICON_SHARE).graphicsLayer { rotationY = if (showsBack) turn.value - HALF_TURN else turn.value },
+            modifier = Modifier
+                .size(size * ICON_SHARE)
+                .graphicsLayer {
+                    rotationY = if (showsBack) turn.value - HALF_TURN else turn.value
+                },
             tint = color,
         )
     }

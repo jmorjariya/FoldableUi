@@ -71,8 +71,21 @@ private class SheetMotion(design: Design) {
                 spread.animateTo(0f, tween(FOLD_UP_MILLIS, easing = FastOutSlowInEasing))
                 shown = design
             }
-            design.cuts.size > before.cuts.size -> grow(design.cuts.last(), design, from = 0f, to = 1f)
-            design.cuts.size < before.cuts.size -> grow(before.cuts.last(), design, from = 1f, to = 0f)
+
+            design.cuts.size > before.cuts.size -> grow(
+                design.cuts.last(),
+                design,
+                from = 0f,
+                to = 1f
+            )
+
+            design.cuts.size < before.cuts.size -> grow(
+                before.cuts.last(),
+                design,
+                from = 1f,
+                to = 0f
+            )
+
             else -> {
                 moving = null
                 shown = design
@@ -96,7 +109,11 @@ private class SheetMotion(design: Design) {
 internal fun OpenedSheet(kirigami: KirigamiState, modifier: Modifier = Modifier) {
     val motion = remember(kirigami) { SheetMotion(kirigami.design) }
     LaunchedEffect(kirigami.design) { motion.follow(kirigami.design) }
-    val angle by animateFloatAsState(wedgeOf(motion.shown.layers).angle, Motion.settle(), label = "angle")
+    val angle by animateFloatAsState(
+        wedgeOf(motion.shown.layers).angle,
+        Motion.settle(),
+        label = "angle"
+    )
     val wedge = Wedge(angle)
     val entrance = LocalEntrance.current
     val sheet = Orime.sheet
@@ -110,7 +127,14 @@ internal fun OpenedSheet(kirigami: KirigamiState, modifier: Modifier = Modifier)
         val settled = motion.settled
         val paper = remember(settled, wedge, radius) { PaperPicture(wedge, settled, radius) }
         fun DrawScope.sheet(colorOf: Fan.(Int) -> Color) {
-            val hole = motion.moving?.let { outlineOf(it, wedge, radius, motion.growth.value.coerceAtLeast(0f)) }
+            val hole = motion.moving?.let {
+                outlineOf(
+                    it,
+                    wedge,
+                    radius,
+                    motion.growth.value.coerceAtLeast(0f)
+                )
+            }
             val open = kirigami.open * motion.spread.value * Motion.Unfold.transform(entrance())
             drawFan(Fan(wedge, motion.shown.layers, open), paper, hole, radius, colorOf)
         }
@@ -119,7 +143,13 @@ internal fun OpenedSheet(kirigami: KirigamiState, modifier: Modifier = Modifier)
     }
 }
 
-private fun DrawScope.drawFan(fan: Fan, paper: PaperPicture, hole: Path?, radius: Float, colorOf: Fan.(Int) -> Color) {
+private fun DrawScope.drawFan(
+    fan: Fan,
+    paper: PaperPicture,
+    hole: Path?,
+    radius: Float,
+    colorOf: Fan.(Int) -> Color
+) {
     translate(center.x, center.y + radius * (1f - fan.depth) / 2) {
         repeat(fan.layers) { layer ->
             if (abs(fan.width(layer)) < EDGE_ON) return@repeat

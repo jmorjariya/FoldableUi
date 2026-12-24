@@ -13,7 +13,15 @@ internal val patterns: List<Design> = listOf(
         name = "First snow",
         layers = 12,
         cuts = listOf(
-            rim(listOf(Offset(1f, 0.76f), Offset(0.78f, 0.84f), Offset(0.6f, 0.78f), Offset(0.3f, 0.96f), Offset(0f, 1f))),
+            rim(
+                listOf(
+                    Offset(1f, 0.76f),
+                    Offset(0.78f, 0.84f),
+                    Offset(0.6f, 0.78f),
+                    Offset(0.3f, 0.96f),
+                    Offset(0f, 1f)
+                )
+            ),
             leaf(at = 0f, from = 0.54f, to = 0.92f, width = 0.24f),
             diamond(at = 0f, from = 0.29f, to = 0.48f, width = 0.34f),
             leaf(at = 1f, from = 0.2f, to = 0.44f, width = 0.36f),
@@ -53,7 +61,13 @@ internal val patterns: List<Design> = listOf(
 
 /** Trims the outer edge down to a line that is given from the right fold to the left one. */
 private fun rim(edge: List<Offset>) =
-    Cut(listOf(Offset(-0.2f, 1.4f), Offset(1.2f, 1.4f), Offset(1.2f, edge.first().y)) + edge + Offset(-0.2f, edge.last().y))
+    Cut(
+        listOf(
+            Offset(-0.2f, 1.4f),
+            Offset(1.2f, 1.4f),
+            Offset(1.2f, edge.first().y)
+        ) + edge + Offset(-0.2f, edge.last().y)
+    )
 
 private fun petals(count: Int): List<Offset> = List(STEPS * count + 1) { step ->
     val share = 1f - step / (STEPS * count).toFloat()
@@ -61,7 +75,14 @@ private fun petals(count: Int): List<Offset> = List(STEPS * count + 1) { step ->
 }
 
 private fun diamond(at: Float, from: Float, to: Float, width: Float) =
-    Cut(listOf(Offset(at, from), Offset(at + width, (from + to) / 2), Offset(at, to), Offset(at - width, (from + to) / 2)))
+    Cut(
+        listOf(
+            Offset(at, from),
+            Offset(at + width, (from + to) / 2),
+            Offset(at, to),
+            Offset(at - width, (from + to) / 2)
+        )
+    )
 
 private fun leaf(at: Float, from: Float, to: Float, width: Float): Cut {
     fun side(sign: Float) = List(STEPS) { step ->
@@ -87,4 +108,12 @@ private fun bulge(share: Float): Float = sin(PI.toFloat() * share).coerceAtLeast
 
 /** Opens the tip, starting a little below it so that not even a speck is left. */
 private fun star(inner: Float, outer: Float) =
-    Cut(listOf(Offset(0.5f, -0.05f), Offset(-0.2f, outer), Offset(0f, outer), Offset(1f, inner), Offset(1.2f, inner)))
+    Cut(
+        listOf(
+            Offset(0.5f, -0.05f),
+            Offset(-0.2f, outer),
+            Offset(0f, outer),
+            Offset(1f, inner),
+            Offset(1.2f, inner)
+        )
+    )
