@@ -9,3 +9,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+# Notes and plans stay on this computer. Only READMEs are shared.
+*.md
+!README.md

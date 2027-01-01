@@ -106,8 +106,7 @@ app/src/main/java/com/example/foldableui
     └── theme       the twelve sheets, type, shapes
 ```
 
-State lives in plain classes owned by `OrimeViewModel`, and can be tested without any UI. The plans the app was
-built from are in [docs/superpowers/plans](docs/superpowers/plans).
+State lives in plain classes owned by `OrimeViewModel`, and can be tested without any UI.
 
 ## Credits
 
