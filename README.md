@@ -89,6 +89,8 @@ To see the fold without a foldable, create a *Pixel Fold* type emulator and move
 The tests run on the computer with Robolectric, no device needed. The coverage report is written to
 `app/build/reports/coverage`.
 
+GitHub runs the tests, lint and a release build for every pull request and every push to `main`.
+
 ## Where things are
 
 ```
