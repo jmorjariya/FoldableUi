@@ -75,7 +75,7 @@ fun FoldPages(
                 )
             }
             layout(constraints.maxWidth, constraints.maxHeight) {
-                pages.zip(bounds) { page, box -> page.place(box.topLeft) }
+                pages.zip(bounds).forEach { (page, box) -> page.place(box.topLeft) }
             }
         }
     }

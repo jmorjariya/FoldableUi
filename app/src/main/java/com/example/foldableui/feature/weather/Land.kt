@@ -103,7 +103,7 @@ internal fun DrawScope.drawLand(
 /** Each slope is a facet of its own, so the light moves over the hills with the sun. */
 private fun DrawScope.drawRidge(path: Path, ridge: Ridge, colors: SceneColors, sunX: Float) {
     val edge = Offset(0f, 2.5f * density)
-    ridge.edge.zipWithNext { from, to ->
+    ridge.edge.zipWithNext().forEach { (from, to) ->
         val start = Offset(from.x * size.width, landY(from.y))
         val end = Offset(to.x * size.width, landY(to.y))
         drawSlope(path, start - edge, end - edge, colors.dark.copy(alpha = 0.16f))

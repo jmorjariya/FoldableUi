@@ -44,10 +44,9 @@ internal fun PicturePage(
         val height = (constraints.minHeight - taken).coerceAtLeast(least.roundToPx())
         val middle = picture.map { it.measure(Constraints.fixed(constraints.maxWidth, height)) }
         layout(constraints.maxWidth, taken + height) {
-            (upper + middle + lower).fold(0) { top, item ->
-                item.placeRelative(0, top)
-                top + item.height + gap
-            }
+            val items = upper + middle + lower
+            val tops = items.runningFold(0) { top, item -> top + item.height + gap }
+            items.zip(tops).forEach { (item, top) -> item.placeRelative(0, top) }
         }
     }
 }

@@ -258,7 +258,7 @@ internal class MapDrawing(
         trace(route.between(0f, boat - 1f), Trail.toPx())
         val strip = route.between(boat - 1f, boat)
         trace(strip, (Ribbon + Casing * 2).toPx(), color = colors.casing)
-        strip.zipWithNext { from, to ->
+        strip.zipWithNext().forEach { (from, to) ->
             drawFold(
                 camera.project(from, port),
                 camera.project(to, port)
