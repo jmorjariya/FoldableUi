@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.time.Duration
 import org.junit.Assert.assertEquals
@@ -18,7 +19,7 @@ class RunningClocksTest {
 
     @Test
     fun `the kitchen timer goes on while the device sleeps`() = runComposeUiTest {
-        val model = OrimeViewModel()
+        val model = OrimeViewModel(SavedStateHandle())
         setContent { RunningClocks(model) }
         model.kitchen.startOrPause()
         waitForIdle()
@@ -33,7 +34,7 @@ class RunningClocksTest {
 
     @Test
     fun `the kitchen timer goes on while the activity is being recreated`() = runComposeUiTest {
-        val model = OrimeViewModel()
+        val model = OrimeViewModel(SavedStateHandle())
         var isThere by mutableStateOf(true)
         setContent { if (isThere) RunningClocks(model) }
         model.kitchen.startOrPause()
@@ -54,7 +55,7 @@ class RunningClocksTest {
 
     @Test
     fun `the time it was paused does not count`() = runComposeUiTest {
-        val model = OrimeViewModel()
+        val model = OrimeViewModel(SavedStateHandle())
         setContent { RunningClocks(model) }
         model.kitchen.startOrPause()
         waitForIdle()

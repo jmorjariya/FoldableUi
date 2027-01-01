@@ -1,9 +1,11 @@
 package com.example.foldableui.day
 
+import android.os.Bundle
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 import com.example.foldableui.ui.paper.Figures
 import com.example.foldableui.ui.paper.PaperFigure
@@ -89,7 +91,35 @@ class Agenda(events: List<Event> = tripPlan) {
     fun remove(event: Event) {
         events = events - event
     }
+
+    companion object {
+        /** Saves what was added. The rest of the trip is the same every time. */
+        val Saver: Saver<Agenda, ArrayList<Bundle>> = Saver(
+            save = { agenda -> ArrayList((agenda.events - tripPlan.toSet()).map(Event::toBundle)) },
+            restore = { added -> Agenda(tripPlan + added.map(Bundle::toEvent)) },
+        )
+    }
 }
+
+private fun Event.toBundle() = Bundle().apply {
+    putLong("date", date.toEpochDay())
+    putInt("start", start.toSecondOfDay())
+    putInt("end", end.toSecondOfDay())
+    putString("title", title)
+    putString("place", place)
+    putString("note", note)
+    putString("kind", kind.name)
+}
+
+private fun Bundle.toEvent() = Event(
+    date = LocalDate.ofEpochDay(getLong("date")),
+    start = LocalTime.ofSecondOfDay(getInt("start").toLong()),
+    end = LocalTime.ofSecondOfDay(getInt("end").toLong()),
+    title = getString("title", ""),
+    place = getString("place", ""),
+    note = getString("note", ""),
+    kind = EventKind.valueOf(getString("kind", EventKind.Walk.name)),
+)
 
 private const val HOUR = 60
 

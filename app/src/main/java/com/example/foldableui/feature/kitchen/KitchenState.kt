@@ -1,10 +1,12 @@
 package com.example.foldableui.feature.kitchen
 
+import android.os.Bundle
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 import com.example.foldableui.day.timeSpan
 import kotlin.math.ceil
@@ -112,5 +114,36 @@ class KitchenState(val recipe: Recipe = nasuDengaku) {
         if (!isRunning) return
         remaining = (remaining - seconds).coerceAtLeast(0f)
         if (isTimeUp) isRunning = false
+    }
+
+    companion object {
+        val Saver: Saver<KitchenState, Bundle> = Saver(
+            save = { kitchen ->
+                val ingredients = kitchen.recipe.ingredients
+                Bundle().apply {
+                    putInt("servings", kitchen.servings)
+                    putBoolean("showsIngredients", kitchen.showsIngredients)
+                    putIntArray("gathered", kitchen.gathered.map(ingredients::indexOf).toIntArray())
+                    putInt("index", kitchen.index)
+                    putBoolean("isServed", kitchen.isServed)
+                    putFloat("remaining", kitchen.remaining)
+                    putFloat("length", kitchen.length)
+                    putBoolean("isRunning", kitchen.isRunning)
+                }
+            },
+            restore = { saved ->
+                KitchenState().apply {
+                    servings = saved.getInt("servings")
+                    showsIngredients = saved.getBoolean("showsIngredients")
+                    gathered = saved.getIntArray("gathered")
+                        ?.map(recipe.ingredients::get).orEmpty().toSet()
+                    index = saved.getInt("index")
+                    isServed = saved.getBoolean("isServed")
+                    remaining = saved.getFloat("remaining")
+                    length = saved.getFloat("length")
+                    isRunning = saved.getBoolean("isRunning")
+                }
+            },
+        )
     }
 }

@@ -86,6 +86,7 @@ dependencies {
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.junit)
+    testImplementation(libs.androidx.lifecycle.viewmodel.testing)
     testImplementation(libs.androidx.window.testing)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

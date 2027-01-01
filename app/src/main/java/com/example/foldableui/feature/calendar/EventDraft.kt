@@ -1,5 +1,6 @@
 package com.example.foldableui.feature.calendar
 
+import android.os.Bundle
 import androidx.compose.runtime.Immutable
 import com.example.foldableui.day.Event
 import com.example.foldableui.day.EventKind
@@ -32,7 +33,21 @@ data class EventDraft(
     fun toEvent(name: String) =
         Event(date, starts, ends, name.trim().ifEmpty { kind.label }, "Added by you", "", kind)
 
+    fun toBundle() = Bundle().apply {
+        putLong("date", date.toEpochDay())
+        putInt("start", start)
+        putInt("length", length)
+        putString("kind", kind.name)
+    }
+
     companion object {
+        fun from(bundle: Bundle) = EventDraft(
+            date = LocalDate.ofEpochDay(bundle.getLong("date")),
+            start = bundle.getInt("start"),
+            length = bundle.getInt("length"),
+            kind = EventKind.valueOf(bundle.getString("kind", EventKind.Walk.name)),
+        )
+
         const val QUARTER = 15
         const val EARLIEST = 6 * MINUTES_IN_HOUR
         const val LATEST = 24 * MINUTES_IN_HOUR - QUARTER

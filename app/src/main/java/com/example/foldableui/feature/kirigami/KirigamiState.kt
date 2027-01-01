@@ -1,9 +1,11 @@
 package com.example.foldableui.feature.kirigami
 
+import android.os.Bundle
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 import com.example.foldableui.ui.fold.openForHinge
 import com.example.foldableui.ui.theme.Sheet
@@ -11,6 +13,9 @@ import kotlin.math.abs
 
 /** Degrees that a hinge moves by itself, while somebody taps on one half of the device. */
 private const val TREMBLE = 4f
+
+/** How many steps can still be undone, or redone, after Android has closed the app. */
+private const val STEPS_SAVED = 20
 
 /** The sheet being cut, everything that can be undone, and how far the sheet is open. */
 @Stable
@@ -81,5 +86,33 @@ class KirigamiState {
         past = past + design
         future = emptyList()
         design = next
+    }
+
+    companion object {
+        val Saver: Saver<KirigamiState, Bundle> = Saver(
+            save = { kirigami ->
+                val past = kirigami.past.takeLast(STEPS_SAVED)
+                val future = kirigami.future.takeLast(STEPS_SAVED)
+                Bundle().apply {
+                    putBundle("designs", (past + kirigami.design + future).toBundle())
+                    putInt("past", past.size)
+                    putInt("pattern", kirigami.pattern)
+                    putFloat("open", kirigami.open)
+                    putString("sheet", kirigami.sheet.name)
+                }
+            },
+            restore = { saved ->
+                val designs = saved.getBundle("designs")?.toDesigns().orEmpty()
+                val current = saved.getInt("past")
+                KirigamiState().apply {
+                    past = designs.take(current)
+                    design = designs.getOrElse(current) { design }
+                    future = designs.drop(current + 1)
+                    pattern = saved.getInt("pattern")
+                    open = saved.getFloat("open")
+                    sheet = Sheet.valueOf(saved.getString("sheet", sheet.name))
+                }
+            },
+        )
     }
 }

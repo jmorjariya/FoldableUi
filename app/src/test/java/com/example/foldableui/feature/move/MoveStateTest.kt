@@ -1,5 +1,6 @@
 package com.example.foldableui.feature.move
 
+import androidx.lifecycle.SavedStateHandle
 import com.example.foldableui.app.OrimeViewModel
 import com.example.foldableui.feature.move.WalkStage.CountingDown
 import com.example.foldableui.feature.move.WalkStage.Paused
@@ -141,7 +142,7 @@ class MoveStateTest {
 
     @Test
     fun `Today shows the steps of the walk that is going on`() {
-        val model = OrimeViewModel()
+        val model = OrimeViewModel(SavedStateHandle())
         model.move.startOrPause()
         model.move.advance(63f)
 

@@ -3,6 +3,7 @@ package com.example.foldableui.app
 import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.delay
 
@@ -23,7 +24,8 @@ internal fun RunningClocks(model: OrimeViewModel) {
 
 /**
  * Passes on the time that really went by, which is more than a tick whenever the app was in the background or
- * the device asleep. It remembers when it last did, and so has to outlive the activity.
+ * the device asleep. It remembers when it last did, and so has to outlive the activity, or be saved along with
+ * what it drives.
  */
 internal class RunningClock(private val onTick: (seconds: Float) -> Unit) {
     private var last: Long? = null
@@ -35,6 +37,13 @@ internal class RunningClock(private val onTick: (seconds: Float) -> Unit) {
 
     fun stop() {
         last = null
+    }
+
+    companion object {
+        fun saver(onTick: (seconds: Float) -> Unit): Saver<RunningClock, Long> = Saver(
+            save = { it.last },
+            restore = { last -> RunningClock(onTick).apply { this.last = last } },
+        )
     }
 }
 

@@ -1,9 +1,11 @@
 package com.example.foldableui.feature.reader
 
+import android.os.Bundle
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 
 private val textSizes = listOf(15, 17, 19, 22, 25)
@@ -45,5 +47,29 @@ class ReaderState {
         } else {
             (marks + page.place).sortedWith(compareBy(Place::chapter, Place::offset))
         }
+    }
+
+    companion object {
+        /** The first place is where the book lies open, and the others are marked. */
+        val Saver: Saver<ReaderState, Bundle> = Saver(
+            save = { reader ->
+                val places = listOf(reader.place) + reader.marks
+                Bundle().apply {
+                    putIntArray("chapters", places.map { it.chapter }.toIntArray())
+                    putIntArray("offsets", places.map { it.offset }.toIntArray())
+                    putInt("step", reader.step)
+                }
+            },
+            restore = { saved ->
+                val chapters = saved.getIntArray("chapters") ?: intArrayOf()
+                val offsets = saved.getIntArray("offsets") ?: intArrayOf()
+                val places = chapters.zip(offsets, ::Place)
+                ReaderState().apply {
+                    place = places.firstOrNull() ?: place
+                    marks = places.drop(1)
+                    step = saved.getInt("step")
+                }
+            },
+        )
     }
 }

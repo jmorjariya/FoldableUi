@@ -45,6 +45,9 @@ screen is written against that:
 Text and controls keep off the crease. Drafts, timers, cuts and whatever else you have started survive folding and
 unfolding.
 
+Drafts, added events, letters, bookmarks, cuts and the kitchen timer also come back when Android closes the app in the
+background. Swipe the app away and the day starts afresh.
+
 ![Half open on a table](docs/gallery/tabletop.webp)
 
 ## Motion that never moves the layout
@@ -101,8 +104,8 @@ app/src/main/java/com/example/foldableui
     └── theme       the twelve sheets, type, shapes
 ```
 
-State lives in plain classes owned by `OrimeViewModel`, and can be tested without any UI. The plan the app was
-built from is in [docs/superpowers/plans](docs/superpowers/plans/2026-12-23-orime.md).
+State lives in plain classes owned by `OrimeViewModel`, and can be tested without any UI. The plans the app was
+built from are in [docs/superpowers/plans](docs/superpowers/plans).
 
 ## Credits
 

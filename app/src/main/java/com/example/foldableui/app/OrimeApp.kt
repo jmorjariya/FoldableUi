@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
@@ -64,7 +65,7 @@ import kotlinx.coroutines.launch
 fun OrimeApp(
     start: List<Destination> = listOf(Destination.Welcome),
     hinge: Hinge? = currentHinge(),
-    model: OrimeViewModel = viewModel { OrimeViewModel() },
+    model: OrimeViewModel = viewModel { OrimeViewModel(createSavedStateHandle()) },
 ) {
     // English, on paper that is read from left to right: pages, tabs and digits keep that order on every device.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {

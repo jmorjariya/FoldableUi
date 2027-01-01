@@ -1,10 +1,13 @@
 package com.example.foldableui.feature.calendar
 
+import android.os.Bundle
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 import com.example.foldableui.day.Agenda
 import com.example.foldableui.day.Day
@@ -117,5 +120,29 @@ class CalendarState(private val agenda: Agenda) {
             .takeWhile { it + EventDraft.USUAL_LENGTH <= EventDraft.LATEST }
             .firstOrNull { clashOf(EventDraft(selected, it)) == null }
             ?: from
+    }
+
+    companion object {
+        fun saver(agenda: Agenda): Saver<CalendarState, Bundle> = Saver(
+            save = { calendar ->
+                // Once its event has been planned, a draft is only still there to show that it was.
+                val unfinished =
+                    calendar.draft.takeIf { calendar.adding.phase != ActionPhase.Done }
+                Bundle().apply {
+                    putLong("month", calendar.month.atDay(1).toEpochDay())
+                    putLong("selected", calendar.selected.toEpochDay())
+                    putBundle("draft", unfinished?.toBundle())
+                    putString("name", calendar.name.text.toString())
+                }
+            },
+            restore = { saved ->
+                CalendarState(agenda).apply {
+                    month = YearMonth.from(LocalDate.ofEpochDay(saved.getLong("month")))
+                    selected = LocalDate.ofEpochDay(saved.getLong("selected"))
+                    draft = saved.getBundle("draft")?.let(EventDraft::from)
+                    name.setTextAndPlaceCursorAtEnd(saved.getString("name", ""))
+                }
+            },
+        )
     }
 }
