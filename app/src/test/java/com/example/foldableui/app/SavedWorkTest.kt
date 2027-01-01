@@ -85,6 +85,23 @@ class SavedWorkTest {
     }
 
     @Test
+    fun `an event that was still being added is planned all the same`() = runTest {
+        orime().use { scenario ->
+            val calendar = scenario.viewModel.calendar
+            calendar.startAdding()
+            calendar.name.setTextAndPlaceCursorAtEnd("Flea market")
+            val adding = launch { calendar.add() }
+            advanceTimeBy(1)
+
+            scenario.recreate()
+
+            assertNull(scenario.viewModel.calendar.draft)
+            assertEquals(1, scenario.viewModel.agenda.events.count { it.title == "Flea market" })
+            adding.cancel()
+        }
+    }
+
+    @Test
     fun `letters stay read, starred, answered and archived`() = afterKill({
         mail.markRead("etsuko-today")
         mail.toggleStar("mum-plants")
@@ -145,6 +162,25 @@ class SavedWorkTest {
         listOf(before, this).forEach { model -> repeat(3) { model.kirigami.undo() } }
         assertEquals(before.kirigami.design, kirigami.design)
         assertTrue(kirigami.canUndo)
+    }
+
+    @Test
+    fun `only the last twenty steps can be undone afterwards`() = afterKill({
+        repeat(30) { kirigami.cut(stroke(it)) }
+    }) {
+        val undone = generateSequence { kirigami.takeIf { it.canUndo }?.undo() }.count()
+
+        assertEquals(20, undone)
+    }
+
+    @Test
+    fun `only the next twenty steps can be redone afterwards`() = afterKill({
+        repeat(30) { kirigami.cut(stroke(it)) }
+        repeat(30) { kirigami.undo() }
+    }) {
+        val redone = generateSequence { kirigami.takeIf { it.canRedo }?.redo() }.count()
+
+        assertEquals(20, redone)
     }
 
     @Test

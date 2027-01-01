@@ -99,6 +99,12 @@ class CalendarState(private val agenda: Agenda) {
         }
     }
 
+    /** Adds the event that was on its way into the [agenda] when Android closed the app. */
+    private fun finishAdding() {
+        draft?.toEvent(name.text.toString())?.let(agenda::add)
+        draft = null
+    }
+
     /** Puts the sheet away. While its event is being added it stays, because it closes by itself after that. */
     fun close() {
         if (adding.phase == ActionPhase.Idle) draft = null
@@ -133,6 +139,7 @@ class CalendarState(private val agenda: Agenda) {
                     putLong("selected", calendar.selected.toEpochDay())
                     putBundle("draft", unfinished?.toBundle())
                     putString("name", calendar.name.text.toString())
+                    putBoolean("isAdding", calendar.adding.phase == ActionPhase.Working)
                 }
             },
             restore = { saved ->
@@ -141,6 +148,7 @@ class CalendarState(private val agenda: Agenda) {
                     selected = LocalDate.ofEpochDay(saved.getLong("selected"))
                     draft = saved.getBundle("draft")?.let(EventDraft::from)
                     name.setTextAndPlaceCursorAtEnd(saved.getString("name", ""))
+                    if (saved.getBoolean("isAdding")) finishAdding()
                 }
             },
         )
